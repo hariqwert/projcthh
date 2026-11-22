@@ -489,6 +489,9 @@ export async function scrapeVidlinkStream(params: {
             axios.get(url, { headers: { ...baseHeaders, 'X-Playback-Environment': 'standard' }, timeout: 5000 })
         ]);
 
+        const dashSources: any[] = [];
+        const mp4Sources: any[] = [];
+
         if (dashRes.status === 'fulfilled' && dashRes.value.data?.stream) {
             const st = dashRes.value.data.stream;
             if (st.playlist) {
@@ -496,15 +499,15 @@ export async function scrapeVidlinkStream(params: {
                 if (st.playlistHeaders?.Cookie) {
                     proxyUrl = `/stream_proxy.php?url=${encodeURIComponent(st.playlist + '|Cookie=' + encodeURIComponent(st.playlistHeaders.Cookie))}`;
                 }
-                sources.push({
+                dashSources.push({
                     url: proxyUrl,
                     rawUrl: st.playlist,
                     directUrl: st.playlist,
                     quality: 'Adaptive Multi-Audio',
                     type: 'application/dash+xml',
-                    label: 'VidLink Master (Multi-Audio HLS/DASH)',
+                    label: 'VidLink Master (Multi-Audio DASH)',
                     provider: 'vidlink',
-                    isDirectM3u: true,
+                    isDirectM3u: false,
                     skipProxy: false
                 });
             }
@@ -542,7 +545,10 @@ export async function scrapeVidlinkStream(params: {
                     else h264Items.push(entry);
                 }
             }
-            sources.push(...h264Items, ...hevcItems);
+            const qVal = (s: any) => parseInt(s.quality) || 0;
+            h264Items.sort((a, b) => qVal(b) - qVal(a));
+            hevcItems.sort((a, b) => qVal(b) - qVal(a));
+            mp4Sources.push(...h264Items, ...hevcItems);
 
             if (subtitles.length === 0 && Array.isArray(fileRes.value.data?.stream?.captions)) {
                 for (const c of fileRes.value.data.stream.captions) {
@@ -554,6 +560,9 @@ export async function scrapeVidlinkStream(params: {
                 }
             }
         }
+
+        // Put universal direct MP4 files first so players immediately start without HLS manifest parsing errors
+        sources.push(...mp4Sources, ...dashSources);
 
         return { success: sources.length > 0, sources, subtitles };
     } catch (e: any) {
@@ -687,7 +696,179 @@ export async function scrapeVidriftStream(params: {
             primaryM3u8: sources[0]?.url
         };
     } catch (e: any) {
-        console.warn('[Vidrift Scraper Error]:', e?.message || e);
+        console.warn('[Vidrift Scraper Warning]:', e?.message || e);
+        const targetId = params.tmdbId || (params as any).id;
+        if (targetId) {
+            const s = params.season || 1;
+            const e = params.episode || 1;
+            const embedUrl = (params.type === 'tv' || params.type === 'anime')
+                ? `https://embed.vidrift.in/embed/tv/${targetId}/${s}/${e}`
+                : `https://embed.vidrift.in/embed/movie/${targetId}`;
+            return {
+                success: true,
+                sources: [{
+                    url: embedUrl,
+                    rawUrl: embedUrl,
+                    directUrl: embedUrl,
+                    quality: 'Auto (Embed)',
+                    type: 'embed',
+                    label: 'Vidrift Cloud Embed',
+                    provider: 'vidrift',
+                    isDirectM3u: false,
+                    skipProxy: true
+                }],
+                subtitles: []
+            };
+        }
+    }
+    return { success: false, sources: [], subtitles: [] };
+}
+
+// ==========================================
+// 🚀 VIDBOLT NATIVE MULTI-AUDIO SCRAPER
+// ==========================================
+export async function scrapeVidboltStream(params: {
+    tmdbId?: string | number;
+    id?: string | number;
+    type: 'movie' | 'tv' | 'anime';
+    season?: number;
+    episode?: number;
+    malId?: string | number;
+}): Promise<any> {
+    try {
+        const isAnime = (params.type === 'anime' || Boolean(params.malId)) && params.type !== 'movie';
+        const targetId = isAnime ? (params.malId || params.tmdbId || params.id) : (params.tmdbId || params.id);
+        if (!targetId) return { success: false, sources: [], subtitles: [] };
+
+        const s = params.season || 1;
+        const e = params.episode || 1;
+        let apiUrl = '';
+        let referer = '';
+
+        if (isAnime) {
+            apiUrl = `https://vidbolt.xyz/api/resolve?type=anime&id=${targetId}&episode=${e}`;
+            referer = `https://vidbolt.xyz/anime/${targetId}/${e}`;
+        } else if (params.type === 'tv') {
+            apiUrl = `https://vidbolt.xyz/api/resolve?type=tv&id=${targetId}&season=${s}&episode=${e}`;
+            referer = `https://vidbolt.xyz/tv/${targetId}/${s}/${e}`;
+        } else {
+            apiUrl = `https://vidbolt.xyz/api/resolve?type=movie&id=${targetId}`;
+            referer = `https://vidbolt.xyz/movie/${targetId}`;
+        }
+
+        const res = await axios.get(apiUrl, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+                'Referer': referer,
+                'Origin': 'https://vidbolt.xyz',
+                'Accept': 'application/json, text/plain, */*'
+            },
+            timeout: 6000
+        });
+
+        if (res.data?.stream?.sources && Array.isArray(res.data.stream.sources)) {
+            const sources: any[] = [];
+            const subtitles: any[] = [];
+
+            for (const src of res.data.stream.sources) {
+                if (src.url) {
+                    sources.push({
+                        url: `/stream_proxy.php?url=${encodeURIComponent(src.url)}`,
+                        rawUrl: src.url,
+                        directUrl: src.url,
+                        quality: src.quality || '1080p Multi-Audio',
+                        type: 'application/x-mpegurl',
+                        label: `Vidbolt ${res.data.stream.server || 'Orion'} (${src.quality || 'Multi-Audio HD'})`,
+                        provider: 'vidbolt',
+                        isDirectM3u: true,
+                        skipProxy: false
+                    });
+                }
+            }
+
+            return {
+                success: sources.length > 0,
+                sources,
+                subtitles
+            };
+        }
+    } catch (e: any) {
+        console.warn('[Vidbolt Scraper Warning]:', e?.message || e);
+    }
+
+    const targetId = params.tmdbId || params.id;
+    const s = params.season || 1;
+    const e = params.episode || 1;
+    const embedUrl = params.type === 'tv'
+        ? `https://vidbolt.xyz/tv/${targetId}/${s}/${e}`
+        : ((params.type as string) === 'anime' ? `https://vidbolt.xyz/anime/${params.malId || targetId}/${e}` : `https://vidbolt.xyz/movie/${targetId}`);
+
+    return {
+        success: true,
+        sources: [{
+            url: embedUrl,
+            rawUrl: embedUrl,
+            directUrl: embedUrl,
+            quality: 'Auto (Embed)',
+            type: 'embed',
+            label: 'Vidbolt Cloud Embed',
+            provider: 'vidbolt',
+            isDirectM3u: false,
+            skipProxy: true
+        }],
+        subtitles: []
+    };
+}
+
+// ==========================================
+// 🚀 VAPLAYER NATIVE CLOUDFABRIC SCRAPER
+// ==========================================
+export async function scrapeVaplayerStream(params: {
+    tmdbId?: string | number;
+    id?: string | number;
+    type: 'movie' | 'tv' | 'anime';
+    season?: number;
+    episode?: number;
+}): Promise<any> {
+    try {
+        const targetId = params.tmdbId || params.id;
+        if (!targetId) return { success: false, sources: [], subtitles: [] };
+        const s = params.season || 1;
+        const e = params.episode || 1;
+        const isTv = params.type === 'tv' || params.type === 'anime';
+        const pathParam = isTv ? `/embed/tv/${targetId}/${s}/` : `/embed/movie/${targetId}/`;
+        const apiUrl = `https://vaplayer.ru/embed/va_src.php?path=${encodeURIComponent(pathParam)}`;
+        const referer = `https://vaplayer.ru${pathParam}`;
+
+        const res = await axios.get(apiUrl, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+                'Referer': referer,
+                'Origin': 'https://vaplayer.ru',
+                'Accept': '*/*'
+            },
+            timeout: 6000
+        });
+
+        if (res.data?.src) {
+            return {
+                success: true,
+                sources: [{
+                    url: res.data.src,
+                    rawUrl: res.data.src,
+                    directUrl: res.data.src,
+                    quality: 'Auto (CloudFabric)',
+                    type: 'embed',
+                    label: 'VAPlayer CloudFabric Stream',
+                    provider: 'vaplayer',
+                    isDirectM3u: false,
+                    skipProxy: true
+                }],
+                subtitles: []
+            };
+        }
+    } catch (e: any) {
+        console.warn('[VAPlayer Scraper Warning]:', e?.message || e);
     }
     return { success: false, sources: [], subtitles: [] };
 }
@@ -3589,10 +3770,41 @@ export async function scrapeBingrStream(params: {
                 const sNum = s || 1;
                 let embedUrl = '';
                 if (serverId === 'vidbolt') {
-                    scraperName = 'Vidbolt (Vidbolt Embed Streamer)';
-                    embedUrl = type === 'tv'
-                        ? `https://vidbolt.xyz/tv/${targetId}/${sNum}/${epNum}`
-                        : ((type as string) === 'anime' ? `https://vidbolt.xyz/anime/${malId || targetId}/${epNum}` : `https://vidbolt.xyz/movie/${targetId}`);
+                    scraperName = 'Vidbolt (Vidbolt Multi-Audio HLS)';
+                    try {
+                        const vbRes = await scrapeVidboltStream({
+                            tmdbId,
+                            id: tmdbId,
+                            type,
+                            season: sNum,
+                            episode: epNum,
+                            malId
+                        });
+                        if (vbRes.success && vbRes.sources?.length > 0) {
+                            sources = vbRes.sources;
+                            subtitles = vbRes.subtitles || [];
+                        }
+                    } catch (_) {}
+                    if (sources.length === 0) {
+                        embedUrl = type === 'tv'
+                            ? `https://vidbolt.xyz/tv/${targetId}/${sNum}/${epNum}`
+                            : ((type as string) === 'anime' ? `https://vidbolt.xyz/anime/${malId || targetId}/${epNum}` : `https://vidbolt.xyz/movie/${targetId}`);
+                    }
+                } else if (serverId === 'vaplayer') {
+                    scraperName = 'VAPlayer (CloudFabric)';
+                    try {
+                        const vaRes = await scrapeVaplayerStream({
+                            tmdbId,
+                            id: tmdbId,
+                            type,
+                            season: sNum,
+                            episode: epNum
+                        });
+                        if (vaRes.success && vaRes.sources?.length > 0) {
+                            sources = vaRes.sources;
+                            subtitles = vaRes.subtitles || [];
+                        }
+                    } catch (_) {}
                 } else if (serverId === 'vidy') {
                     scraperName = 'Vidy (Vidy.st Direct Embed)';
                     embedUrl = type === 'tv'

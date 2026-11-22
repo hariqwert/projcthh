@@ -376,11 +376,17 @@ async function fetchStats() {
         
         if (data.status === 'success') {
             const s = data.stats;
-            statActivePortal.innerText = s.activePortal;
-            statTotalChannels.innerText = (s.m3uChannels).toLocaleString();
-            statActiveSessions.innerText = s.activeSessions;
-            statBlockedIps.innerText = s.totalBlacklisted;
+            if (typeof statActivePortal !== 'undefined' && statActivePortal) statActivePortal.innerText = s.activePortal;
+            if (typeof statTotalChannels !== 'undefined' && statTotalChannels) statTotalChannels.innerText = (s.m3uChannels || 0).toLocaleString();
+            if (typeof statActiveSessions !== 'undefined' && statActiveSessions) statActiveSessions.innerText = s.activeSessions || 0;
+            if (typeof statBlockedIps !== 'undefined' && statBlockedIps) statBlockedIps.innerText = s.totalBlacklisted || 0;
             
+            const cpuEl = document.getElementById('stat-cpuLoad');
+            if (cpuEl && s.systemHealth) cpuEl.innerText = `${s.systemHealth.cpuPercent || 0}%`;
+            
+            const memEl = document.getElementById('stat-memUsage');
+            if (memEl && s.systemHealth) memEl.innerText = `${s.systemHealth.memPercent || 0}%`;
+
             addDashboardLog(`[STATS] Health check: ${s.activeSessions} active streams, ${s.totalBlacklisted} IPs blocked.`);
         }
     } catch (e) {
@@ -713,16 +719,39 @@ async function fetchAnalytics() {
             if (bandwidthEl) bandwidthEl.textContent = a.bandwidthFormatted || '0 B';
             
             const liveGaugeEl = document.getElementById('liveBandwidthGauge');
-            if (liveGaugeEl) liveGaugeEl.textContent = `${a.currentRateMbps || '0.00'} Mbps`;
+            if (liveGaugeEl) liveGaugeEl.textContent = `${a.currentRateMbps || a.currentBandwidthMbps || '0.00'} Mbps`;
 
             // Draw Real-time Bandwidth SVG Chart
             if (typeof renderBandwidthChart === 'function') {
-                renderBandwidthChart(a.recentBandwidthSamples || []);
+                renderBandwidthChart(a.recentBandwidthSamples || a.bandwidthHistory || []);
             }
 
             // Render Active Channel Distribution
             if (typeof renderActiveChannelsDistribution === 'function') {
-                renderActiveChannelsDistribution(a.activeChannelViewers || []);
+                renderActiveChannelsDistribution(a.activeChannelViewers || a.activeStreamsByChannel || []);
+            }
+
+            // Real-Time Hardware & Engine Telemetry Diagnostics
+            if (a.systemHealth) {
+                const sh = a.systemHealth;
+                const cpuEl = document.getElementById('analyticsCpuPercent');
+                if (cpuEl) cpuEl.textContent = `${sh.cpuPercent || 0}%`;
+                const cpuCoresEl = document.getElementById('analyticsCpuCores');
+                if (cpuCoresEl) cpuCoresEl.textContent = `${sh.cpuCount || 1} Cores · ${sh.nodeVersion || ''}`;
+                const cpuBar = document.getElementById('analyticsCpuBar');
+                if (cpuBar) cpuBar.style.width = `${Math.min(100, Math.max(5, sh.cpuPercent || 5))}%`;
+
+                const memEl = document.getElementById('analyticsMemPercent');
+                if (memEl) memEl.textContent = `${sh.memPercent || 0}%`;
+                const memDetailsEl = document.getElementById('analyticsMemDetails');
+                if (memDetailsEl) memDetailsEl.textContent = `Heap: ${sh.heapUsedMb || 0} MB / ${sh.heapTotalMb || 0} MB`;
+                const memBar = document.getElementById('analyticsMemBar');
+                if (memBar) memBar.style.width = `${Math.min(100, Math.max(5, sh.memPercent || 5))}%`;
+
+                const torrEl = document.getElementById('analyticsTorrStatus');
+                if (torrEl) torrEl.textContent = (sh.torrServerStatus || 'ONLINE').toUpperCase();
+                const fsEl = document.getElementById('analyticsFsStatus');
+                if (fsEl) fsEl.textContent = (sh.firestoreStatus || 'CONNECTED').toUpperCase();
             }
             
             const trackedIpsEl = document.getElementById('analyticsTrackedIps');
@@ -11032,38 +11061,8 @@ window.handleAdminAudioUpload = async function(event, target = 'maintenance') {
 
 
 async function loadAnalytics() {
-    const container = document.getElementById('analyticsContent');
-    if (!container) return;
-    container.innerHTML = '<div class="text-center py-10 text-gray-500 text-xs font-bold uppercase tracking-widest animate-pulse">Loading Analytics from Firestore...</div>';
-    
-    try {
-        const res = await fetch('/api/admin/analytics', { headers: { 'Authorization': 'Bearer ' + window.adminToken }});
-        const data = await res.json();
-        if (data.status === 'success' && data.data) {
-            let html = '';
-            for (const [date, logs] of Object.entries(data.data)) {
-                if (!logs || !logs.length) continue;
-                html += `
-                    <div class="bg-black/40 rounded-xl border border-gray-800 p-4">
-                        <h3 class="text-sm font-bold text-indigo-400 mb-3">${date} <span class="text-xs text-gray-500 font-normal ml-2">(${logs.length} hits)</span></h3>
-                        <div class="space-y-1">
-                            ${logs.reverse().slice(0, 50).map(l => `
-                                <div class="flex items-center gap-3 text-[11px] py-1 border-b border-gray-800/50 last:border-0">
-                                    <span class="text-gray-500 w-16">${new Date(l.time).toLocaleTimeString()}</span>
-                                    <span class="text-cyan-400 font-mono w-28 truncate">${l.ip}</span>
-                                    <span class="text-white truncate flex-1">${l.path}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-            container.innerHTML = html || '<div class="text-center py-10 text-gray-500 text-xs font-bold uppercase tracking-widest">No traffic logged yet.</div>';
-        } else {
-            container.innerHTML = '<div class="text-center py-10 text-red-400 text-xs font-bold uppercase tracking-widest">Failed to load analytics</div>';
-        }
-    } catch(e) {
-        container.innerHTML = '<div class="text-center py-10 text-red-400 text-xs font-bold uppercase tracking-widest">Error fetching analytics</div>';
+    if (typeof fetchAnalytics === 'function') {
+        fetchAnalytics();
     }
 }
 

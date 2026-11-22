@@ -607,7 +607,8 @@ router.get('/analytics', requireAdmin, (req: Request, res: Response) => {
         const analytics = server.getAnalyticsData();
         res.json({
             status: "success",
-            analytics
+            analytics,
+            data: analytics
         });
     } catch (e: any) {
         res.status(500).json({ status: "error", message: e?.message || "Failed to fetch analytics" });
@@ -618,6 +619,7 @@ router.get('/analytics', requireAdmin, (req: Request, res: Response) => {
 router.get('/stats', requireAdmin, (req: Request, res: Response) => {
     const db = getDB();
     const activePortal = db.portals.find(p => p.isDefault);
+    const analytics = server.getAnalyticsData ? server.getAnalyticsData() : null;
     
     // Count M3U Channels
     let m3uChannelsCount = 0;
@@ -641,7 +643,10 @@ router.get('/stats', requireAdmin, (req: Request, res: Response) => {
             activeSessions: activeSessions.size,
             activePortal: activePortal ? activePortal.name : 'None',
             m3uChannels: m3uChannelsCount,
-            systemStatus: db.systemStatus || 'active'
+            systemStatus: db.systemStatus || 'active',
+            systemHealth: analytics?.systemHealth,
+            uptimeSeconds: analytics?.uptimeSeconds || Math.floor(process.uptime()),
+            bandwidthFormatted: analytics?.bandwidthFormatted || '0 B'
         }
     });
 });

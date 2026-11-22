@@ -3155,6 +3155,16 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 return;
             }
 
+            // 1.5 Auto-switch DASH manifests (.mpd) to native MP4 if available (Hls.js cannot parse MPEG-DASH)
+            if ((streamUrl.includes('.mpd') || (currentSrcObj && currentSrcObj.type === 'application/dash+xml')) && Array.isArray(window.bingrSources)) {
+                const mp4Alt = window.bingrSources.find(s => s && (s.type === 'video/mp4' || (s.url && s.url.toLowerCase().includes('.mp4'))));
+                if (mp4Alt && mp4Alt.url && mp4Alt.url !== streamUrl) {
+                    console.log('[Player Engine] DASH manifest detected. Hls.js requires HLS; auto-switching to native MP4:', mp4Alt.label || mp4Alt.quality);
+                    initHlsPlayer(mp4Alt.url);
+                    return;
+                }
+            }
+
             // 2. Direct progressive video detection (progressive MP4/MKV/WebM)
             const isTokyoInsider = streamUrl.includes('tokyoinsider.com') || (rawUrl && rawUrl.includes('tokyoinsider.com'));
             const isDirectVideo = !isEmbedUrl && (
@@ -3316,7 +3326,16 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 if (playerMode === 'embed') return;
                 clearHlsPlaybackWatchdog();
                 const allSrcs = (window.bingrSources || []).filter(s => s && s.type !== 'embed' && s.type !== 'text/html' && s.url && !s.url.includes('abyssplayer.com'));
-                const curIdx = allSrcs.findIndex(s => s.url === streamUrl || s.url === effectiveUrl || (s.url && streamUrl.includes(encodeURIComponent(s.url))) || (s.url && effectiveUrl.includes(encodeURIComponent(s.url))));
+                const cleanEff = (effectiveUrl || '').split('?')[0];
+                const curIdx = allSrcs.findIndex(s => {
+                    if (!s || !s.url) return false;
+                    const cleanS = (s.url || '').split('?')[0];
+                    return s.url === streamUrl || s.url === effectiveUrl ||
+                           (s.rawUrl && (effectiveUrl.includes(encodeURIComponent(s.rawUrl)) || effectiveUrl.includes(s.rawUrl))) ||
+                           (cleanS && cleanEff && cleanEff.includes(cleanS)) ||
+                           streamUrl.includes(encodeURIComponent(s.url)) ||
+                           effectiveUrl.includes(encodeURIComponent(s.url));
+                });
                 if (curIdx >= 0 && curIdx + 1 < allSrcs.length && allSrcs[curIdx + 1]?.url) {
                     console.log(`[HLS Failover] ${reason} on source #${curIdx + 1}; trying backup source #${curIdx + 2} on "${CURRENT_SERVER}"...`);
                     initHlsPlayer(allSrcs[curIdx + 1].url);

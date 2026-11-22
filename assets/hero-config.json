@@ -1,0 +1,64 @@
+{
+  "heroVideo": {
+    "type": "local",
+    "url": "/assets/hero_man_vr.mp4"
+  },
+  "heroImage": {
+    "type": "local",
+    "url": "/assets/hero_man_vr.jpg"
+  },
+  "serverVideo": {
+    "type": "local",
+    "url": "/assets/server_room_smoke.mp4"
+  },
+  "serverImage": {
+    "type": "local",
+    "url": "/assets/datacenter_cables.jpg"
+  },
+  "telemetryVideo": {
+    "type": "local",
+    "url": "/assets/holographic_dashboard.mp4"
+  },
+  "musicMedia": {
+    "sourceType": "local",
+    "title": "Studio Fidelity Continuum",
+    "artist": "Aetheris Acoustics",
+    "artworkUrl": "/assets/aetheris_logo.png",
+    "audioUrl": "/assets/music_cinematic_macro.mp4",
+    "videoBgUrl": "/assets/music_cinematic_macro.mp4",
+    "autoplay": true,
+    "mutedByDefault": true,
+    "volume": 0.9,
+    "playlist": [
+      {
+        "title": "Studio Fidelity Continuum",
+        "artist": "Aetheris Acoustics",
+        "audioUrl": "/assets/music_cinematic_macro.mp4",
+        "sourceType": "local"
+      },
+      {
+        "title": "Lofi Hip Hop Radio — Beats to Relax/Study",
+        "artist": "Lofi Girl (YouTube Live)",
+        "audioUrl": "/api/v1/youtube/stream?v=jfKfPfyJRdk&type=audio",
+        "ytId": "jfKfPfyJRdk",
+        "sourceType": "youtube"
+      },
+      {
+        "title": "Synthwave Radio — ChillSynth FM",
+        "artist": "Lofi Girl Synthwave (YouTube)",
+        "audioUrl": "/api/v1/youtube/stream?v=4xDzrJKXOOY&type=audio",
+        "ytId": "4xDzrJKXOOY",
+        "sourceType": "youtube"
+      }
+    ]
+  },
+  "tvVideo": {
+    "type": "local",
+    "url": "/assets/floating_glass_hud.mp4"
+  },
+  "tvImage": {
+    "type": "local",
+    "url": "/assets/television_living_room.jpg"
+  },
+  "lastUpdated": 1792930376229
+}

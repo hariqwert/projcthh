@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Title Overview &amp; Stream | Stalker Pro</title>
+  <script>
+    (function() {
+      const K_RE = /kaspersky|kis\.v2\.scr\.kaspersky-labs\.com|FD126C42-EBFA-4E12-B309-BB3FDD723AC1|AB890240-720E-417E-8A8B-53E427136F0B/i;
+      const cleanNode = (n) => {
+        if (!n || n.nodeType !== 1) return false;
+        const s = (n.src || '') + ' ' + (n.href || '') + ' ' + (n.id || '') + ' ' + (n.className || '');
+        if (K_RE.test(s)) { try { n.remove(); } catch(_) {} return true; }
+        return false;
+      };
+      const mo = new MutationObserver((list) => {
+        for (const m of list) {
+          for (const node of m.addedNodes) cleanNode(node);
+        }
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .surface-card {
+      background: #121215;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-scrim {
+      background: linear-gradient(180deg, rgba(9,9,11,0.25) 0%, rgba(9,9,11,0.82) 65%, #09090b 100%);
+    }
+    .btn-server {
+      background: #18181b;
+      color: #a1a1aa;
+      border: 1px solid #27272a;
+      transition: all 0.15s ease;
+    }
+    .btn-server:hover {
+      background: #27272a;
+      color: #f4f4f5;
+    }
+    .btn-server.active {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+      font-weight: 700;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-zinc-200 selection:text-zinc-950 pb-20 sm:pb-12">
+
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#09090b]/90 backdrop-blur-xl border-b border-zinc-800/80 px-4 md:px-10 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="window.history.length > 1 ? window.history.back() : (window.location.href='/consumet.html')" class="h-9 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back</span>
+      </button>
+      <a href="/consumet.html" class="text-sm font-bold tracking-tight text-zinc-100 hover:text-white transition-colors hidden sm:inline-block">
+        Catalog
+      </a>
+    </div>
+
+    <nav class="flex items-center gap-2">
+      <a href="/hero.html" class="h-9 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+      <a href="/consumet.html#movies" class="h-9 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="film" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <span class="hidden sm:inline">Movies</span>
+      </a>
+      <a href="/consumet.html#livenow" class="h-9 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="trophy" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <span class="hidden sm:inline">Live Sports</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Hero Backdrop Section -->
+  <section id="media-backdrop-container" class="relative w-full pt-24 pb-8 md:pt-32 md:pb-12 overflow-hidden border-b border-zinc-900">
+    <img id="media-backdrop" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105 transition-opacity duration-700 pointer-events-none">
+    <div class="absolute inset-0 hero-scrim pointer-events-none"></div>
+
+    <div class="relative z-10 px-4 md:px-10 max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-end gap-6 md:gap-8">
+      <img id="media-poster" src="" alt="Poster" class="w-32 sm:w-44 md:w-52 aspect-[2/3] object-cover rounded-xl border border-zinc-800 shadow-2xl shrink-0 bg-zinc-900">
+
+      <div class="space-y-3.5 flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap text-xs font-medium">
+          <span id="media-type-badge" class="px-2 py-0.5 bg-zinc-200 text-zinc-950 font-bold text-[10px] rounded uppercase tracking-wider">MOVIE</span>
+          <span id="media-rating-badge" class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-200 font-mono font-semibold text-xs rounded tabular-nums">★ 8.5</span>
+          <span id="media-year-badge" class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-xs rounded tabular-nums">2024</span>
+          <span id="media-runtime-badge" class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-xs rounded tabular-nums">2h 15m</span>
+        </div>
+
+        <h1 id="media-title" class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">Loading Title...</h1>
+        <p id="media-tagline" class="text-xs sm:text-sm text-zinc-400 font-medium"></p>
+
+        <div id="media-genres" class="flex items-center gap-1.5 flex-wrap"></div>
+
+        <!-- Next Episode Alert Banner -->
+        <div id="media-next-episode-alert" class="w-full hidden pt-1"></div>
+
+        <!-- Primary Actions -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <button onclick="playWithBing()" id="btn-hero-bing" class="h-11 px-5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs tracking-wide flex items-center justify-center gap-2 transition-colors active:scale-95">
+            <i data-lucide="play" class="w-4 h-4 fill-zinc-950 shrink-0"></i>
+            <span id="btn-hero-bing-text">Play Now</span>
+          </button>
+
+          <button onclick="scrollToPlayer()" class="h-11 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors active:scale-95">
+            <i data-lucide="monitor-play" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+            <span>Inline Player</span>
+          </button>
+
+          <button onclick="openTrailerModal()" class="h-11 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors active:scale-95">
+            <i data-lucide="film" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+            <span>Trailer</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 md:px-10 py-8 space-y-10">
+
+    <!-- Overview & Production Metadata Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 surface-card rounded-xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-400">Synopsis</h2>
+        <p id="media-overview" class="text-sm sm:text-base text-zinc-200 leading-relaxed max-w-[68ch]">
+          Loading title overview...
+        </p>
+      </div>
+
+      <div class="surface-card rounded-xl p-5 sm:p-6 space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-400">Production Details</h2>
+        <dl class="grid grid-cols-2 gap-y-3 gap-x-4 pt-1 text-xs">
+          <div>
+            <dt class="text-zinc-500 font-medium">Director</dt>
+            <dd id="media-director" class="text-zinc-200 font-semibold mt-0.5 truncate">—</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500 font-medium">Status</dt>
+            <dd id="media-status" class="text-zinc-200 font-semibold mt-0.5">—</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500 font-medium">Language</dt>
+            <dd id="media-language" class="text-zinc-200 font-mono font-semibold mt-0.5 uppercase">—</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500 font-medium">IMDb ID</dt>
+            <dd id="media-imdb" class="text-zinc-300 font-mono mt-0.5">—</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500 font-medium">Budget</dt>
+            <dd id="media-budget" class="text-zinc-200 font-mono tabular-nums mt-0.5">—</dd>
+          </div>
+          <div>
+            <dt class="text-zinc-500 font-medium">Box Office</dt>
+            <dd id="media-revenue" class="text-zinc-200 font-mono tabular-nums mt-0.5">—</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Inline Streaming Player Section -->
+    <section id="cinema-player-section" class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h2 class="text-base font-bold text-zinc-100 tracking-tight">Stream Player</h2>
+
+        <!-- TV Season / Episode Selectors -->
+        <div id="tv-controls-container" class="hidden flex items-center gap-2 flex-wrap">
+          <select id="season-select" onchange="onSeasonChange()" class="bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 outline-none focus:border-zinc-600">
+            <option value="1">Season 1</option>
+          </select>
+          <select id="episode-select" onchange="onEpisodeChange()" class="bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 outline-none focus:border-zinc-600">
+            <option value="1">Episode 1</option>
+          </select>
+          <button onclick="playWithBing()" class="px-3 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="play" class="w-3.5 h-3.5 fill-zinc-950"></i> Open Full Player
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Frame -->
+      <div class="relative w-full aspect-video rounded-xl overflow-hidden surface-card bg-black shadow-2xl">
+        <iframe id="cinema-iframe" src="" class="w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+        <div id="player-loader" class="absolute inset-0 bg-[#09090b]/90 flex flex-col items-center justify-center gap-2.5 z-10">
+          <div class="w-8 h-8 border-2 border-zinc-700 border-t-zinc-200 rounded-full animate-spin"></div>
+          <p class="text-xs font-medium text-zinc-400">Loading stream source...</p>
+        </div>
+      </div>
+
+      <!-- Clean Server Selector Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <span class="text-xs font-medium text-zinc-500 whitespace-nowrap mr-1">Source:</span>
+        <button onclick="playWithBing()" id="srv-btn-bing" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-zinc-200 hover:bg-white text-zinc-950 transition-colors whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="play" class="w-3 h-3 fill-zinc-950"></i> Primary Player
+        </button>
+        <button onclick="setServer('vidlink')" id="srv-btn-vidlink" class="btn-server active px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">VidLink</button>
+        <button onclick="setServer('vidsrc')" id="srv-btn-vidsrc" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">VidSrc</button>
+        <button onclick="setServer('vidrift')" id="srv-btn-vidrift" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">VidRift</button>
+        <button onclick="setServer('superembed')" id="srv-btn-superembed" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">MultiEmbed</button>
+        <button onclick="setServer('twoembed')" id="srv-btn-twoembed" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">2Embed</button>
+        <button onclick="setServer('cinezo')" id="srv-btn-cinezo" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Cinezo</button>
+        <button onclick="setServer('vidbinge')" id="srv-btn-vidbinge" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">VidBinge</button>
+        <button onclick="openTorrentPlayer()" id="srv-btn-torrent" class="btn-server px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap">P2P Stream</button>
+      </div>
+    </section>
+
+    <!-- Cast Section -->
+    <section class="space-y-3 pt-2">
+      <h2 class="text-base font-bold text-zinc-100 tracking-tight">Cast</h2>
+      <div id="media-cast-container" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Recommendations / Similar Titles -->
+    <section class="space-y-3 pt-4 border-t border-zinc-900">
+      <h2 class="text-base font-bold text-zinc-100 tracking-tight">More Like This</h2>
+      <div id="similar-movies-container" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+  </main>
+
+  <!-- Trailer Modal -->
+  <div id="trailer-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeTrailerModal()">
+    <div class="relative w-full max-w-4xl aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 shadow-2xl">
+      <button onclick="closeTrailerModal()" class="absolute top-3 right-3 z-20 p-2 rounded-lg bg-zinc-900/90 text-zinc-300 hover:text-white border border-zinc-800 transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <iframe id="trailer-iframe" src="" class="w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const TMDB_KEY = "9d83476d2e27f56748167514c69cd2b4";
+    let currentMediaId = null;
+    let currentMediaType = 'movie';
+    let currentSeason = 1;
+    let currentEpisode = 1;
+    let currentServer = 'vidlink';
+    let currentMediaData = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramId = urlParams.get('id') || urlParams.get('tmdbId');
+    const paramType = urlParams.get('type') || 'movie';
+    const paramSeason = parseInt(urlParams.get('s') || '1', 10);
+    const paramEpisode = parseInt(urlParams.get('e') || '1', 10);
+    const paramQuery = urlParams.get('q') || urlParams.get('title') || urlParams.get('search');
+
+    if (paramId) currentMediaId = paramId;
+    if (paramType) currentMediaType = paramType;
+    if (paramSeason) currentSeason = paramSeason;
+    if (paramEpisode) currentEpisode = paramEpisode;
+
+    async function initPage() {
+      if (paramQuery) {
+        await searchAndLoad(paramQuery);
+      } else if (paramId) {
+        await loadMediaDetails(currentMediaId, currentMediaType);
+      } else {
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_KEY}`);
+          const json = await res.json();
+          if (json.results && json.results.length > 0) {
+            currentMediaId = json.results[0].id;
+            currentMediaType = 'movie';
+            await loadMediaDetails(currentMediaId, currentMediaType);
+          } else {
+            currentMediaId = 872585;
+            await loadMediaDetails(currentMediaId, 'movie');
+          }
+        } catch (e) {
+          currentMediaId = 872585;
+          await loadMediaDetails(currentMediaId, 'movie');
+        }
+      }
+      updatePlayerUrl();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function searchAndLoad(query) {
+      try {
+        const bingrRes = await fetch(`/api/bingr/search?q=${encodeURIComponent(query)}`);
+        const bingrJson = await bingrRes.json();
+        if (bingrJson?.results && bingrJson.results.length > 0) {
+          const item = bingrJson.results[0];
+          currentMediaId = item.id;
+          currentMediaType = item.type || (item.name ? 'tv' : 'movie');
+          await loadMediaDetails(currentMediaId, currentMediaType);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${encodeURIComponent(query)}`);
+        const json = await res.json();
+        if (json.results && json.results.length > 0) {
+          const item = json.results.find(r => r.media_type !== 'person') || json.results[0];
+          currentMediaId = item.id;
+          currentMediaType = item.media_type || (item.title ? 'movie' : 'tv');
+          await loadMediaDetails(currentMediaId, currentMediaType);
+        }
+      } catch (e) {
+        console.error('Search failed:', e);
+      }
+    }
+
+    async function loadMediaDetails(id, type) {
+      try {
+        const [detailsRes, creditsRes, videosRes, similarRes] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_KEY}&append_to_response=release_dates,content_ratings`),
+          fetch(`https://api.themoviedb.org/3/${type}/${id}/credits?api_key=${TMDB_KEY}`),
+          fetch(`https://api.themoviedb.org/3/${type}/${id}/videos?api_key=${TMDB_KEY}`),
+          fetch(`https://api.themoviedb.org/3/${type}/${id}/similar?api_key=${TMDB_KEY}`)
+        ]);
+
+        const details = await detailsRes.json();
+        const credits = await creditsRes.json();
+        const videos = await videosRes.json();
+        const similar = await similarRes.json();
+
+        currentMediaData = details;
+        renderDetails(details, credits, videos, similar);
+      } catch (e) {
+        console.error('Failed to load media details:', e);
+      }
+    }
+
+    function renderDetails(details, credits, videos, similar) {
+      const title = details.title || details.name || 'Untitled';
+      document.title = `${title} | Stalker Pro`;
+
+      const backdrop = details.backdrop_path
+        ? `https://image.tmdb.org/t/p/original${details.backdrop_path}`
+        : (details.poster_path ? `https://image.tmdb.org/t/p/original${details.poster_path}` : '');
+      const poster = details.poster_path
+        ? `https://image.tmdb.org/t/p/w500${details.poster_path}`
+        : '';
+
+      if (backdrop) document.getElementById('media-backdrop').src = backdrop;
+      if (poster) document.getElementById('media-poster').src = poster;
+      document.getElementById('media-title').textContent = title;
+      document.getElementById('media-tagline').textContent = details.tagline || '';
+      document.getElementById('media-overview').textContent = details.overview || 'No synopsis available.';
+
+      const rating = details.vote_average ? details.vote_average.toFixed(1) : '8.0';
+      document.getElementById('media-rating-badge').textContent = `★ ${rating}`;
+
+      const year = (details.release_date || details.first_air_date || '').substring(0, 4) || '2024';
+      document.getElementById('media-year-badge').textContent = year;
+
+      const runtime = details.runtime ? `${Math.floor(details.runtime / 60)}h ${details.runtime % 60}m` : (details.episode_run_time?.[0] ? `${details.episode_run_time[0]}m` : 'Series');
+      document.getElementById('media-runtime-badge').textContent = runtime;
+      document.getElementById('media-type-badge').textContent = currentMediaType.toUpperCase();
+
+      const genresContainer = document.getElementById('media-genres');
+      genresContainer.innerHTML = (details.genres || []).map(g => `
+        <span class="px-2.5 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-300 rounded text-xs font-medium">${g.name}</span>
+      `).join('');
+
+      const director = (credits.crew || []).find(c => c.job === 'Director')?.name || '—';
+      document.getElementById('media-director').textContent = director;
+      document.getElementById('media-status').textContent = details.status || 'Released';
+      document.getElementById('media-language').textContent = (details.original_language || 'EN').toUpperCase();
+      document.getElementById('media-budget').textContent = details.budget ? `$${details.budget.toLocaleString()}` : '—';
+      document.getElementById('media-revenue').textContent = details.revenue ? `$${details.revenue.toLocaleString()}` : '—';
+      document.getElementById('media-imdb').textContent = details.imdb_id || '—';
+
+      const nextAlertEl = document.getElementById('media-next-episode-alert');
+      if (currentMediaType === 'tv' && details.next_episode_to_air) {
+        const ne = details.next_episode_to_air;
+        let dateFormatted = ne.air_date || 'TBA';
+        try {
+          if (ne.air_date) {
+            const d = new Date(ne.air_date + 'T00:00:00');
+            dateFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          }
+        } catch(e) {}
+        if (nextAlertEl) {
+          nextAlertEl.innerHTML = `
+            <div class="inline-flex items-center gap-3 px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-200">
+              <span class="font-semibold text-zinc-400 uppercase tracking-wider text-[10px]">Next Episode</span>
+              <span class="font-bold text-white">S${ne.season_number} E${ne.episode_number}${ne.name ? ` · ${ne.name}` : ''}</span>
+              <span class="px-2 py-0.5 bg-zinc-800 text-zinc-200 font-mono text-[11px] rounded">${dateFormatted}</span>
+            </div>
+          `;
+          nextAlertEl.classList.remove('hidden');
+        }
+      } else if (nextAlertEl) {
+        nextAlertEl.classList.add('hidden');
+        nextAlertEl.innerHTML = '';
+      }
+
+      if (currentMediaType === 'tv' && details.seasons) {
+        const tvContainer = document.getElementById('tv-controls-container');
+        tvContainer.classList.remove('hidden');
+        const seasonSelect = document.getElementById('season-select');
+        seasonSelect.innerHTML = details.seasons.filter(s => s.season_number > 0).map(s => `
+          <option value="${s.season_number}" ${s.season_number === currentSeason ? 'selected' : ''}>Season ${s.season_number} (${s.episode_count} eps)</option>
+        `).join('');
+        populateEpisodes(currentSeason);
+
+        let dispSeason = currentSeason;
+        let dispEp = 1;
+        const validSeasons = details.seasons.filter(s => s.season_number > 0 && s.episode_count > 0);
+        if (validSeasons.length > 0) {
+          const lastS = validSeasons[validSeasons.length - 1];
+          dispSeason = lastS.season_number;
+          dispEp = lastS.episode_count;
+        }
+        const heroBingText = document.getElementById('btn-hero-bing-text');
+        if (heroBingText) {
+          heroBingText.textContent = `Play S${dispSeason} E${dispEp}`;
+        }
+      } else {
+        const heroBingText = document.getElementById('btn-hero-bing-text');
+        if (heroBingText) heroBingText.textContent = 'Play Movie';
+      }
+
+      const castContainer = document.getElementById('media-cast-container');
+      castContainer.innerHTML = (credits.cast || []).slice(0, 12).map(c => `
+        <div class="shrink-0 w-28 surface-card rounded-xl p-2.5 text-center space-y-1.5">
+          <img loading="lazy" src="${c.profile_path ? 'https://image.tmdb.org/t/p/w185' + c.profile_path : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(c.name) + '&background=18181b&color=f4f4f5'}" class="w-16 h-16 rounded-full object-cover mx-auto border border-zinc-800 bg-zinc-900" alt="${c.name}">
+          <p class="text-xs font-semibold text-zinc-100 truncate">${c.name}</p>
+          <p class="text-[10px] text-zinc-500 truncate">${c.character || 'Cast'}</p>
+        </div>
+      `).join('');
+
+      const similarContainer = document.getElementById('similar-movies-container');
+      similarContainer.innerHTML = (similar.results || []).slice(0, 12).map(s => `
+        <a href="/info.html?id=${s.id}&type=${s.media_type || currentMediaType}" class="shrink-0 w-36 sm:w-40 group space-y-1.5">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 group-hover:border-zinc-600 transition-colors">
+            <img loading="lazy" src="${s.poster_path ? 'https://image.tmdb.org/t/p/w342' + s.poster_path : ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="${s.title || s.name}">
+          </div>
+          <p class="text-xs font-semibold text-zinc-200 group-hover:text-white truncate">${s.title || s.name}</p>
+        </a>
+      `).join('');
+
+      const trailer = (videos.results || []).find(v => v.type === 'Trailer' && v.site === 'YouTube') || videos.results?.[0];
+      if (trailer) {
+        document.getElementById('trailer-iframe').dataset.src = `https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function populateEpisodes(seasonNum) {
+      const episodeSelect = document.getElementById('episode-select');
+      const seasonObj = (currentMediaData?.seasons || []).find(s => Number(s.season_number) === Number(seasonNum));
+      const count = seasonObj?.episode_count || 24;
+      episodeSelect.innerHTML = Array.from({ length: count }, (_, i) => i + 1).map(ep => `
+        <option value="${ep}" ${ep === currentEpisode ? 'selected' : ''}>Episode ${ep}</option>
+      `).join('');
+    }
+
+    function onSeasonChange() {
+      currentSeason = parseInt(document.getElementById('season-select').value, 10);
+      currentEpisode = 1;
+      populateEpisodes(currentSeason);
+      updatePlayerUrl();
+    }
+
+    function onEpisodeChange() {
+      currentEpisode = parseInt(document.getElementById('episode-select').value, 10);
+      updatePlayerUrl();
+    }
+
+    function setServer(serverKey) {
+      currentServer = serverKey;
+      document.querySelectorAll('.btn-server').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById(`srv-btn-${serverKey}`);
+      if (btn) btn.classList.add('active');
+      updatePlayerUrl();
+    }
+
+    function updatePlayerUrl() {
+      const iframe = document.getElementById('cinema-iframe');
+      const loader = document.getElementById('player-loader');
+      loader.classList.remove('hidden');
+
+      let url = '';
+      if (currentMediaType === 'tv') {
+        switch (currentServer) {
+          case 'vidsrc': url = `https://vidsrc.to/embed/tv/${currentMediaId}/${currentSeason}/${currentEpisode}`; break;
+          case 'superembed': url = `https://multiembed.mov/directstream.php?video_id=${currentMediaId}&tmdb=1&s=${currentSeason}&e=${currentEpisode}`; break;
+          case 'vidlink': url = `https://vidlink.pro/tv/${currentMediaId}/${currentSeason}/${currentEpisode}?autoplay=true`; break;
+          case 'twoembed': url = `https://www.2embed.cc/embedtv/${currentMediaId}?s=${currentSeason}&e=${currentEpisode}`; break;
+          case 'vidrift': url = `https://embed.vidrift.in/embed/tv/${currentMediaId}/${currentSeason}/${currentEpisode}`; break;
+          case 'cinezo': url = `https://player.cinezo.live/embed/tv/${currentMediaId}/${currentSeason}/${currentEpisode}`; break;
+          case 'vidbinge': url = `https://vidbinge.dev/embed/tv/${currentMediaId}/${currentSeason}/${currentEpisode}`; break;
+          default: url = `https://vidlink.pro/tv/${currentMediaId}/${currentSeason}/${currentEpisode}?autoplay=true`;
+        }
+      } else {
+        switch (currentServer) {
+          case 'vidsrc': url = `https://vidsrc.to/embed/movie/${currentMediaId}`; break;
+          case 'superembed': url = `https://multiembed.mov/directstream.php?video_id=${currentMediaId}&tmdb=1`; break;
+          case 'vidlink': url = `https://vidlink.pro/movie/${currentMediaId}?autoplay=true`; break;
+          case 'twoembed': url = `https://www.2embed.cc/embed/${currentMediaId}`; break;
+          case 'vidrift': url = `https://embed.vidrift.in/embed/movie/${currentMediaId}`; break;
+          case 'cinezo': url = `https://player.cinezo.live/embed/movie/${currentMediaId}`; break;
+          case 'vidbinge': url = `https://vidbinge.dev/embed/movie/${currentMediaId}`; break;
+          default: url = `https://vidlink.pro/movie/${currentMediaId}?autoplay=true`;
+        }
+      }
+
+      iframe.src = url;
+      iframe.onload = () => {
+        setTimeout(() => loader.classList.add('hidden'), 400);
+      };
+    }
+
+    function scrollToPlayer() {
+      document.getElementById('cinema-player-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openTrailerModal() {
+      const modal = document.getElementById('trailer-modal');
+      const iframe = document.getElementById('trailer-iframe');
+      if (iframe && iframe.dataset.src && !iframe.src) {
+        iframe.src = iframe.dataset.src;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeTrailerModal() {
+      document.getElementById('trailer-modal').classList.add('hidden');
+      const iframe = document.getElementById('trailer-iframe');
+      if (iframe) iframe.src = '';
+    }
+
+    function openTorrentPlayer() {
+      const title = currentMediaData?.title || currentMediaData?.name || 'movie';
+      window.location.href = `/consumet.html#torrent?q=${encodeURIComponent(title)}&type=${currentMediaType}&s=${currentSeason}&e=${currentEpisode}`;
+    }
+
+    function playWithBing() {
+      const title = currentMediaData?.title || currentMediaData?.name || 'Media';
+      const year = (currentMediaData?.release_date || currentMediaData?.first_air_date || '').substring(0, 4);
+      let queryParams = `type=${currentMediaType}&media_type=${currentMediaType}&id=${currentMediaId}&tmdbId=${currentMediaId}&title=${encodeURIComponent(title)}&srv=vidlink`;
+      if (year) queryParams += `&year=${year}`;
+      if (currentMediaType === 'tv') {
+        let epToPlay = currentEpisode || 1;
+        let sToPlay = currentSeason || 1;
+        if (currentMediaData?.seasons) {
+          const valid = currentMediaData.seasons.filter(s => s.season_number > 0 && s.episode_count > 0);
+          if (valid.length > 0 && currentSeason === 1 && currentEpisode === 1) {
+            sToPlay = valid[valid.length - 1].season_number;
+            epToPlay = valid[valid.length - 1].episode_count;
+          }
+        }
+        queryParams += `&season=${sToPlay}&episode=${epToPlay}&s=${sToPlay}&e=${epToPlay}`;
+      }
+      window.location.href = `/play_bingr.php?${queryParams}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

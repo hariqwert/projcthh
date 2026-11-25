@@ -912,7 +912,7 @@ export async function scrapeVidboltStream(params: {
 // 🚀 VAPLAYER NATIVE CLOUDFABRIC & WASM SCRAPER
 // ==========================================
 async function decryptVaplayerWasm(wasmBytes: Buffer | Uint8Array, encB64: string): Promise<string> {
-    const mod = await WebAssembly.compile(wasmBytes);
+    const mod = await WebAssembly.compile(wasmBytes as any);
     const inst = await WebAssembly.instantiate(mod, {});
     const ex = inst.exports as any;
     const enc = Buffer.from(encB64, 'base64');
@@ -4044,7 +4044,7 @@ export async function scrapeBingrStream(params: {
                             type,
                             season: sNum,
                             episode: epNum,
-                            malId
+                            malId: malId ?? undefined
                         });
                         if (vbRes.success && vbRes.sources?.length > 0) {
                             sources = vbRes.sources;

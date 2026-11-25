@@ -1415,7 +1415,7 @@ async function getProxyStreamsList(): Promise<any[]> {
         { id: 'tim_nfl-network', name: '🏈 NFL Network HD', genre: 'USA Sports', logo: 'https://i.ibb.co/ZRsTndvV/tfki7njrm3y8jycbtkrx.jpg', source: 'timstreams' }
     ];
     usaSportsChannels.forEach(c => {
-        addChannelToCatalog({
+        add({
             channel_id: c.id,
             stream_url: c.id,
             name: c.name,

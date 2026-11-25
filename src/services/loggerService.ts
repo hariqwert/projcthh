@@ -5,12 +5,13 @@ export interface ServerLogEntry {
     id: string;
     timestamp: number;
     timeFormatted: string;
-    level: 'INFO' | 'WARN' | 'ERROR' | 'STREAM' | 'AUTH' | 'PROXY';
+    level: 'INFO' | 'WARN' | 'ERROR' | 'STREAM' | 'AUTH' | 'PROXY' | 'SECURITY';
     message: string;
     ip?: string;
     stream?: string;
     userAgent?: string;
     durationMs?: number;
+    [key: string]: any;
 }
 
 export interface DetailedSession {
@@ -126,9 +127,9 @@ let logCounter = 0;
  * Add a structured server log entry
  */
 export function logServerEvent(
-    level: 'INFO' | 'WARN' | 'ERROR' | 'STREAM' | 'AUTH' | 'PROXY',
+    level: 'INFO' | 'WARN' | 'ERROR' | 'STREAM' | 'AUTH' | 'PROXY' | 'SECURITY',
     message: string,
-    meta: { ip?: string; stream?: string; userAgent?: string; durationMs?: number } = {}
+    meta: { ip?: string; stream?: string; userAgent?: string; durationMs?: number; [key: string]: any } = {}
 ): ServerLogEntry {
     const now = Date.now();
     const entry: ServerLogEntry = {

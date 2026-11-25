@@ -363,12 +363,24 @@ export function customCleanLookup(hostname: string, options: any, callback: (err
         return callback(null, cached.ip, cached.family);
     }
 
-    const isSpecialCdn = hostname.includes('tiktokcdn') || hostname.includes('byteoversea') || hostname.includes('ibytedtos') || hostname.includes('musical.ly') || hostname.includes('edgesuite.net');
+    const isSpecialCdn = hostname.includes('tiktokcdn') || 
+                         hostname.includes('byteoversea') || 
+                         hostname.includes('ibytedtos') || 
+                         hostname.includes('musical.ly') || 
+                         hostname.includes('edgesuite.net') ||
+                         hostname.includes('shoewiki') ||
+                         hostname.includes('servehttp.com') ||
+                         hostname.includes('timstreams') ||
+                         hostname.includes('tim-streams') ||
+                         hostname.includes('timst') ||
+                         hostname.includes('sytes.net') ||
+                         hostname.includes('ehgembxe') ||
+                         hostname.includes('exmxbxe');
 
     if (isSpecialCdn) {
         cleanDnsResolver.resolve4(hostname).then(ips => {
             if (ips && ips.length > 0) {
-                const cleanIps = ips.filter(ip => !ip.startsWith('49.44.') && ip !== '0.0.0.0' && ip !== '127.0.0.1');
+                const cleanIps = ips.filter(ip => !ip.startsWith('49.44.') && ip !== '0.0.0.0' && ip !== '127.0.0.1' && ip !== '::1');
                 const selectedIp = cleanIps[0] || ips[0];
                 dnsCache.set(hostname, { ip: selectedIp, family: 4, expires: Date.now() + 300000 });
                 if (options && options.all) {
@@ -382,10 +394,11 @@ export function customCleanLookup(hostname: string, options: any, callback: (err
         });
     } else {
         dns.lookup(hostname, options, (err, address, family) => {
-            if (err || !address || (typeof address === 'string' && address.startsWith('49.44.'))) {
+            const isSinkhole = typeof address === 'string' && (address.startsWith('49.44.') || address === '127.0.0.1' || address === '0.0.0.0' || address === '::1');
+            if (err || !address || isSinkhole) {
                 cleanDnsResolver.resolve4(hostname).then(ips => {
                     if (ips && ips.length > 0) {
-                        const cleanIps = ips.filter(ip => !ip.startsWith('49.44.') && ip !== '0.0.0.0' && ip !== '127.0.0.1');
+                        const cleanIps = ips.filter(ip => !ip.startsWith('49.44.') && ip !== '0.0.0.0' && ip !== '127.0.0.1' && ip !== '::1');
                         const selectedIp = cleanIps[0] || ips[0];
                         dnsCache.set(hostname, { ip: selectedIp, family: 4, expires: Date.now() + 300000 });
                         if (options && options.all) {
@@ -393,7 +406,7 @@ export function customCleanLookup(hostname: string, options: any, callback: (err
                         }
                         return callback(null, selectedIp, 4);
                     }
-                    callback(err, address, family);
+                    callback(err || new Error(`Sinkhole detected for ${hostname}`), address, family);
                 }).catch(() => callback(err, address, family));
             } else {
                 callback(null, address, family);
@@ -528,6 +541,13 @@ export async function isSafeUrl(urlStr: string): Promise<boolean> {
             const records = await dns.promises.lookup(host, { all: true });
             for (const record of records) {
                 if (isPrivateOrBlockedIp(record.address)) {
+                    // Check if local ISP/host sinkhole redirected a public streaming domain to 127.0.0.1 or 0.0.0.0
+                    try {
+                        const ips = await cleanDnsResolver.resolve4(host);
+                        if (ips.length > 0 && ips.every(ip => !isPrivateOrBlockedIp(ip))) {
+                            return true;
+                        }
+                    } catch (_) {}
                     return false;
                 }
             }
@@ -579,6 +599,8 @@ const ALLOWED_STREAMING_DOMAINS = [
     'm4uplay.quest',
     'acekem.cfd',
     'vidrift.in',
+    'vidrift.net',
+    'embed.vidrift.net',
     'swish.com',
     'smashystream.com',
     'filemoon.sx',
@@ -606,6 +628,30 @@ const ALLOWED_STREAMING_DOMAINS = [
     'cinezo.live',
     'vidbolt.xyz',
     'vidy.st',
+    'servehttp.com',
+    'tiktokcdn-us.com',
+    'tiktokcdn.com',
+    'shoewiki.click',
+    'framextv.cc',
+    'framextv.pro',
+    'framextv.tech',
+    'framextv.xyz',
+    'api.framextv.pro',
+    'api.framextv.cc',
+    'api.framextv.tech',
+    'api.framextv.xyz',
+    'goldenkite.top',
+    'moon.goldenkite.top',
+    'bigbang.cymru',
+    'bigbang.observer',
+    'norway-canary.bigbang.cymru',
+    'media.bigbang.observer',
+    'milkyway.cymru',
+    'cdn.milkyway.cymru',
+    'movy.sx',
+    'wecollege.net',
+    'api.wecollege.net',
+    'hybrows.workers.dev',
     'googlevideo.com',
     'blogger.com',
     'nexabloom.top',
@@ -655,6 +701,12 @@ export function isStreamingTargetAllowed(targetUrl: URL): boolean {
         if (
             targetUrl.pathname.includes('/anime/') ||
             targetUrl.pathname.includes('/seg-') ||
+            targetUrl.pathname.includes('/pl/') ||
+            targetUrl.pathname.includes('/plc/') ||
+            host.includes('leadgenerationblueprint') ||
+            host.includes('empoweredfreelancerhub') ||
+            host.includes('vaplayer') ||
+            host.includes('cloudfabric') ||
             host.includes('midnightvale') ||
             host.includes('silverorbit') ||
             host.includes('midnightvoyage') ||
@@ -1646,7 +1698,7 @@ export async function handleLiveStream(req: Request, res: Response) {
 
     // External CDNs that permit direct browser playback or firewall datacenter IP ranges:
     // Immediately redirect client directly to target stream so client's residential connection fetches it with 0ms delay.
-    if (req_id && (req_id.includes('cloudmelvaro') || req_id.includes('cdnvideo') || req_id.includes('fragrancecdn') || req_id.includes('cheaptruckrepairs.cc') || req_id.includes('api.framextv.tech'))) {
+    if (req_id && (req_id.includes('cloudmelvaro') || req_id.includes('cdnvideo') || req_id.includes('fragrancecdn') || req_id.includes('cheaptruckrepairs.cc') || req_id.includes('framextv') || req_id.includes('goldenkite.top') || req_id.includes('bigbang.') || req_id.includes('milkyway.'))) {
         return res.redirect(302, req_id);
     }
 
@@ -1791,6 +1843,10 @@ export async function handleLiveStream(req: Request, res: Response) {
         } else if (urlToCheck && (urlToCheck.includes('dramiyos') || urlToCheck.includes('morencius') || urlToCheck.includes('movies4u') || urlToCheck.includes('acek-cdn') || urlToCheck.includes('cloudmelvaro') || urlToCheck.includes('callistanise') || urlToCheck.includes('vidhidefast') || urlToCheck.includes('vidhidevip') || urlToCheck.includes('vidhidepre') || urlToCheck.includes('m4uplay') || urlToCheck.includes('vidhide') || urlToCheck.includes('streamhide') || urlToCheck.includes('filelions'))) {
             headersArray.push('Referer: https://callistanise.com/');
             headersArray.push('Origin: https://callistanise.com');
+        } else if (urlToCheck && (urlToCheck.includes('servehttp.com') || urlToCheck.includes('shoewiki') || urlToCheck.includes('tim-streams'))) {
+            headersArray.push('Referer: https://shoewiki.click/');
+            headersArray.push('Origin: https://shoewiki.click');
+            headersArray.push('User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
         } else if (urlToCheck && (urlToCheck.includes('judiaslevels') || urlToCheck.includes('embeds.gay') || urlToCheck.includes('ehgembxe') || urlToCheck.includes('exmxbxe') || urlToCheck.includes('sytes.net') || urlToCheck.includes('tims-') || urlToCheck.includes('/main/secure/'))) {
             headersArray.push('Referer: https://ehgembxe.cfd/');
             headersArray.push('Origin: https://ehgembxe.cfd');
@@ -2182,7 +2238,10 @@ export async function handleLiveStream(req: Request, res: Response) {
                         !h.toLowerCase().startsWith('cookie:') &&
                         !h.toLowerCase().startsWith('x-user-agent:')
                     );
-                    if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
+                    if (resolved.includes('servehttp.com') || resolved.includes('shoewiki') || resolved.includes('tim-streams')) {
+                        headersArray.push('Referer: https://shoewiki.click/');
+                        headersArray.push('Origin: https://shoewiki.click');
+                    } else if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
                         headersArray.push('Referer: https://ehgembxe.cfd/');
                         headersArray.push('Origin: https://ehgembxe.cfd');
                     } else {
@@ -2244,7 +2303,10 @@ export async function handleLiveStream(req: Request, res: Response) {
                         !h.toLowerCase().startsWith('cookie:') &&
                         !h.toLowerCase().startsWith('x-user-agent:')
                     );
-                    if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
+                    if (resolved.includes('servehttp.com') || resolved.includes('shoewiki') || resolved.includes('tim-streams')) {
+                        headersArray.push('Referer: https://shoewiki.click/');
+                        headersArray.push('Origin: https://shoewiki.click');
+                    } else if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
                         headersArray.push('Referer: https://ehgembxe.cfd/');
                         headersArray.push('Origin: https://ehgembxe.cfd');
                     } else {
@@ -2390,7 +2452,10 @@ export async function handleLiveStream(req: Request, res: Response) {
                         !h.toLowerCase().startsWith('cookie:') &&
                         !h.toLowerCase().startsWith('x-user-agent:')
                     );
-                    if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
+                    if (resolved.includes('servehttp.com') || resolved.includes('shoewiki') || resolved.includes('tim-streams')) {
+                        headersArray.push('Referer: https://shoewiki.click/');
+                        headersArray.push('Origin: https://shoewiki.click');
+                    } else if (resolved.includes('judiaslevels') || resolved.includes('embeds.gay') || resolved.includes('ehgembxe') || resolved.includes('hundxvision') || resolved.includes('exmxbxe') || resolved.includes('sytes.net') || resolved.includes('tims-') || resolved.includes('/main/secure/')) {
                         headersArray.push('Referer: https://ehgembxe.cfd/');
                         headersArray.push('Origin: https://ehgembxe.cfd');
                     } else {
@@ -2548,7 +2613,7 @@ export async function handleLiveStream(req: Request, res: Response) {
                     }
                 } else if (
                     (req_id && (req_id.startsWith('tim_') || req_id.startsWith('tim-') || req_id.startsWith('embed-') || req_id.startsWith('embedindia-') || req_id.startsWith('247-') || req_id.startsWith('dlhd'))) ||
-                    stream.includes('timstreams') || stream.includes('timst') || stream.includes('sytes.net') || stream.includes('tims-') || stream.includes('ehgembxe') || stream.includes('/main/secure/') || stream.includes('cdx-08192') || stream.includes('hundxvision') || stream.includes('exmxbxe')
+                    stream.includes('timstreams') || stream.includes('timst') || stream.includes('servehttp.com') || stream.includes('shoewiki') || stream.includes('sytes.net') || stream.includes('tims-') || stream.includes('ehgembxe') || stream.includes('/main/secure/') || stream.includes('cdx-08192') || stream.includes('hundxvision') || stream.includes('exmxbxe')
                 ) {
                     let timId = (req_id || '').replace(/^(tim|embed|embedindia|dlhd)[_-]?/i, '');
                     if (!timId && stream) {
@@ -2559,12 +2624,13 @@ export async function handleLiveStream(req: Request, res: Response) {
                         const candidateSet = new Set<string>();
                         const list1 = await resolveTimChannelCandidates(timId, true, stream);
                         list1.forEach(u => candidateSet.add(u));
-                        if (req_id && req_id !== timId) {
+                        if (req_id && req_id !== timId && candidateSet.size === 0) {
                             const list2 = await resolveTimChannelCandidates(req_id, true, stream);
                             list2.forEach(u => candidateSet.add(u));
                         }
 
-                        for (const candidateUrl of Array.from(candidateSet)) {
+                        const candidatesToProbe = Array.from(candidateSet).slice(0, 3);
+                        for (const candidateUrl of candidatesToProbe) {
                             if (!candidateUrl || candidateUrl === stream) continue;
                             if (candidateUrl.startsWith('/live.php')) {
                                 return res.redirect(302, candidateUrl);
@@ -2573,7 +2639,10 @@ export async function handleLiveStream(req: Request, res: Response) {
                                 !h.toLowerCase().startsWith('referer:') &&
                                 !h.toLowerCase().startsWith('origin:')
                             );
-                            if (candidateUrl.includes('sytes.net') || candidateUrl.includes('ehgembxe') || candidateUrl.includes('/main/secure/')) {
+                            if (candidateUrl.includes('servehttp.com') || candidateUrl.includes('shoewiki') || candidateUrl.includes('tim-streams')) {
+                                nextHeaders.push('Referer: https://shoewiki.click/');
+                                nextHeaders.push('Origin: https://shoewiki.click');
+                            } else if (candidateUrl.includes('sytes.net') || candidateUrl.includes('ehgembxe') || candidateUrl.includes('/main/secure/')) {
                                 nextHeaders.push('Referer: https://ehgembxe.cfd/');
                                 nextHeaders.push('Origin: https://ehgembxe.cfd');
                             } else {

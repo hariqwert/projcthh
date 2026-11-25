@@ -129,16 +129,14 @@ if (m3uCheckedCount === 0) {
   fail('No .m3u playlists found to validate in assets/ or data/');
 }
 
-// 4. Validate Zero Local Device Cache Policy in Service Workers & Server
+// 4. Validate PWA Offline Fallback & Stream Bypass Policy in Service Workers & Server
 const swFiles = ['sw.js', 'public/sw.js', 'public/arvio/sw.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
 for (const swRel of swFiles) {
   const swContent = fs.readFileSync(path.join(ROOT, swRel), 'utf8');
-  if (swContent.includes('cache.put(') || swContent.includes('cache.addAll(')) {
-    fail(`Service worker ${swRel} contains forbidden CacheStorage caching calls (cache.put / cache.addAll)`);
-  } else if (swContent.includes('caches.delete') && swContent.includes('unregister')) {
-    pass(`Service worker ${swRel} enforces cache cleanup & self-unregistration`);
+  if (swContent.includes('offline.html') && swContent.includes('caches.open')) {
+    pass(`Service worker ${swRel} enforces robust PWA offline fallback to offline.html`);
   } else {
-    fail(`Service worker ${swRel} is missing cache cleanup or unregistration logic`);
+    fail(`Service worker ${swRel} is missing offline fallback logic for offline.html`);
   }
 }
 

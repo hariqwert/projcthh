@@ -1594,7 +1594,30 @@
                 <button onclick="copyVlcStreamLink()" class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white font-medium text-xs rounded-xl transition-all border border-zinc-700 flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Stream URL for VLC / TiviMate
                 </button>
-                <div class="flex gap-2 w-full mt-1">
+
+                <!-- Active 24/7 Live Sports Alternatives -->
+                <div class="w-full mt-2 pt-2 border-t border-zinc-800 text-left">
+                    <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Active 24/7 Sports Feeds</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <a href="/play_consumet.php?channel_id=tim_espn&url=%2Flive.php%3Ftoken%3DSTALKER_PRO%26id%3Dtim_espn&name=ESPN&source=timstreams&type=hls" class="p-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-center text-xs font-semibold text-white transition-all flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-red-400 font-extrabold">LIVE</span>
+                            <span>ESPN HD</span>
+                        </a>
+                        <a href="/play_consumet.php?channel_id=tim_fox-sports-1&url=%2Flive.php%3Ftoken%3DSTALKER_PRO%26id%3Dtim_fox-sports-1&name=Fox%20Sports%201&source=timstreams&type=hls" class="p-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-center text-xs font-semibold text-white transition-all flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-blue-400 font-extrabold">LIVE</span>
+                            <span>FS1 HD</span>
+                        </a>
+                        <a href="/play_consumet.php?channel_id=tim_willow&url=%2Flive.php%3Ftoken%3DSTALKER_PRO%26id%3Dtim_willow&name=Willow%20Cricket&source=timstreams&type=hls" class="p-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-center text-xs font-semibold text-white transition-all flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-amber-400 font-extrabold">LIVE</span>
+                            <span>Willow HD</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 w-full mt-2">
                     <button onclick="triggerAutoReconnect()" class="flex-1 py-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Retry Web
                     </button>
@@ -5098,6 +5121,10 @@
                                         console.log("[Player] Resolved TimStream URL:", src);
                                     }
                                 }
+                            } else {
+                                console.warn(`[Player] Stream resolution status ${resolveRes.status} for ${lookupId}`);
+                                showPlayerError("⚠️ Stream Ended or Offline: This broadcast feed has concluded or is temporarily offline. Choose an active channel below or return to the live schedule.");
+                                return;
                             }
                         }
                     } catch(e) {}
@@ -5769,7 +5796,10 @@
                             return;
                         }
                         if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-                            if (data.details === 'manifestLoadError' || data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR || (data.response && (data.response.code === 404 || data.response.code === 403 || data.response.code === 451 || data.response.code === 0))) {
+                            const isNetLoadErr = data.details === 'manifestLoadError' || 
+                                                 data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR || 
+                                                 (data.response && (data.response.code === 404 || data.response.code === 403 || data.response.code === 451 || data.response.code === 502 || data.response.code === 503 || data.response.code === 500 || data.response.code === 0));
+                            if (isNetLoadErr) {
                                 const isAlreadyLocalProxy = streamUrl && (streamUrl.includes('stream_proxy.php') || streamUrl.includes('/api/proxy/') || streamUrl.includes('/live.php') || streamUrl.includes('/api/play_stream/') || (window.location.host && streamUrl.includes(window.location.host)));
                                 if (!window._directNoProxyMode && streamUrl && (streamUrl.startsWith('http://') || streamUrl.startsWith('https://')) && !isAlreadyLocalProxy) {
                                     console.warn('[HLS Network Error] Direct manifest failed to load. Retrying via stream proxy...');
@@ -5780,7 +5810,7 @@
                                 const lookupId = channelIdParam || (rawUrl.match(/\/api\/play_stream\/([a-zA-Z0-9_-]+)/i)?.[1]) || (streamUrl && streamUrl.match(/[?&]id=([^&]+)/i)?.[1]) || window.currentStreamId || '';
                                 if (lookupId && !window._reResolvedOnce) {
                                     window._reResolvedOnce = true;
-                                    console.warn('[HLS Network Token Expired] Re-resolving fresh stream token for:', lookupId);
+                                    console.warn('[HLS Network Token Expired/502] Re-resolving fresh stream token for:', lookupId);
                                     fetch(`/api/resolve_stream/${encodeURIComponent(decodeURIComponent(lookupId))}?refresh=1`)
                                         .then(r => r.json())
                                         .then(res => {
@@ -5790,13 +5820,20 @@
                                                 hls = null;
                                                 loadHls(freshProxied);
                                             } else {
-                                                try { hls.startLoad(); } catch(e){}
+                                                if (window.triggerAutoReconnect) window.triggerAutoReconnect();
+                                                else { try { hls.startLoad(); } catch(e){} }
                                             }
                                         })
                                         .catch(() => {
-                                            try { hls.startLoad(); } catch(e){}
+                                            if (window.triggerAutoReconnect) window.triggerAutoReconnect();
+                                            else { try { hls.startLoad(); } catch(e){} }
                                         });
                                     return;
+                                } else {
+                                    if (window.triggerAutoReconnect) {
+                                        window.triggerAutoReconnect();
+                                        return;
+                                    }
                                 }
                             }
                             console.warn('[HLS Network Error] Retrying stream load...');

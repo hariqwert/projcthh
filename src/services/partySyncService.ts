@@ -109,8 +109,15 @@ class PartySyncService {
     private loadRoomsFromDisk() {
         try {
             if (fs.existsSync(this.roomsFilePath)) {
-                const raw = fs.readFileSync(this.roomsFilePath, 'utf8');
-                const data = JSON.parse(raw);
+                let data: any[] = [];
+                try {
+                    const raw = fs.readFileSync(this.roomsFilePath, 'utf8');
+                    data = JSON.parse(raw);
+                } catch (parseErr) {
+                    console.warn('[PartySyncService] Warning: party_rooms.json was malformed, resetting cache.');
+                    fs.writeFileSync(this.roomsFilePath, '[]');
+                    data = [];
+                }
                 if (Array.isArray(data)) {
                     const now = Date.now();
                     for (const item of data) {

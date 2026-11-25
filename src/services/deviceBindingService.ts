@@ -116,28 +116,51 @@ export function bindDevice(params: {
  * Verify if device is valid and bound
  */
 export function isDeviceAuthorized(deviceId: string, fingerprint?: string): boolean {
-    if (!deviceId) return false;
-    let dev = boundDevicesMap.get(deviceId);
+    if (!deviceId && !fingerprint) return false;
+    let dev = deviceId ? boundDevicesMap.get(deviceId) : undefined;
     if (!dev) {
         loadBoundDevices();
-        dev = boundDevicesMap.get(deviceId);
+        if (deviceId) dev = boundDevicesMap.get(deviceId);
     }
+    // If not found by deviceId, check by exact hardware fingerprint
+    if (!dev && fingerprint) {
+        for (const d of boundDevicesMap.values()) {
+            if (d.deviceFingerprint === fingerprint) {
+                dev = d;
+                // Cache alias for fast future lookups
+                if (deviceId && d.status === 'authorized') {
+                    boundDevicesMap.set(deviceId, d);
+                }
+                break;
+            }
+        }
+    }
+    // Device must be explicitly enrolled and present in bound register
+    if (!dev) return false;
     // If device is explicitly revoked by admin, reject
-    if (dev && dev.status === 'revoked') return false;
-    if (dev && fingerprint && dev.deviceFingerprint && dev.deviceFingerprint !== fingerprint) {
+    if (dev.status === 'revoked') return false;
+    if (dev.status !== 'authorized') return false;
+    // If fingerprint provided, it must match the registered hardware fingerprint
+    if (fingerprint && dev.deviceFingerprint && dev.deviceFingerprint !== fingerprint) {
         return false;
     }
-    // If container restarted and bound_devices.json was ephemeral, auto-rebind valid signed token device
-    if (!dev && fingerprint) {
-        bindDevice({
-            deviceId,
-            deviceFingerprint: fingerprint,
-            deviceLabel: 'Restored Bound Device',
-            ip: '0.0.0.0',
-            userAgent: 'Restored Session'
-        });
-    }
     return true;
+}
+
+/**
+ * Get device by either deviceId or fingerprint
+ */
+export function getBoundDevice(deviceId?: string, fingerprint?: string): BoundDevice | undefined {
+    if (boundDevicesMap.size === 0) loadBoundDevices();
+    if (deviceId && boundDevicesMap.has(deviceId)) {
+        return boundDevicesMap.get(deviceId);
+    }
+    if (fingerprint) {
+        for (const d of boundDevicesMap.values()) {
+            if (d.deviceFingerprint === fingerprint) return d;
+        }
+    }
+    return undefined;
 }
 
 /**
@@ -158,6 +181,31 @@ export function revokeDevice(deviceId: string): boolean {
     const dev = boundDevicesMap.get(deviceId);
     if (dev) {
         dev.status = 'revoked';
+        persistBoundDevices();
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Re-authorize a previously revoked device
+ */
+export function authorizeDevice(deviceId: string): boolean {
+    const dev = boundDevicesMap.get(deviceId);
+    if (dev) {
+        dev.status = 'authorized';
+        persistBoundDevices();
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Permanently delete a device from register
+ */
+export function deleteDevice(deviceId: string): boolean {
+    if (boundDevicesMap.has(deviceId)) {
+        boundDevicesMap.delete(deviceId);
         persistBoundDevices();
         return true;
     }

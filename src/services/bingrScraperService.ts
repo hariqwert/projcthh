@@ -1,5 +1,6 @@
 import https from 'https';
 import http from 'http';
+import http2 from 'http2';
 import fs from 'fs';
 import path from 'path';
 import { URL } from 'url';
@@ -111,15 +112,32 @@ export function getCdnHeaders(url?: string): CdnHeaders {
     }
 
     if (
+        lower.includes('leadgenerationblueprint') ||
+        lower.includes('empoweredfreelancerhub') ||
+        lower.includes('vaplayer') ||
+        lower.includes('cloudfabric') ||
+        lower.includes('/pl/') ||
+        lower.includes('/plc/')
+    ) {
+        return {
+            referer: 'https://nextgencloudfabric.com/',
+            origin: 'https://nextgencloudfabric.com',
+            userAgent: defaultUa
+        };
+    }
+
+    if (
         lower.includes('vidrift.in') ||
         lower.includes('embed.vidrift.in') ||
         lower.includes('vidrift.net') ||
+        lower.includes('embed.vidrift.net') ||
         lower.includes('mb.vidrift.net') ||
         lower.includes('reelvault.click')
     ) {
+        const isNet = lower.includes('vidrift.net');
         return {
-            referer: 'https://embed.vidrift.in/',
-            origin: 'https://embed.vidrift.in',
+            referer: isNet ? 'https://embed.vidrift.net/' : 'https://embed.vidrift.in/',
+            origin: isNet ? 'https://embed.vidrift.net' : 'https://embed.vidrift.in',
             userAgent: defaultUa
         };
     }
@@ -244,8 +262,8 @@ export function getCdnHeaders(url?: string): CdnHeaders {
         lower.includes('bwcvxn')
     ) {
         return {
-            referer: 'https://framextv.xyz/',
-            origin: 'https://framextv.xyz',
+            referer: 'https://framextv.cc/',
+            origin: 'https://framextv.cc',
             userAgent: defaultUa
         };
     }
@@ -400,6 +418,10 @@ export function normalizeServerId(rawSrv?: string): string | undefined {
         'kisskh': 'kisskh',
         'filmu': 'filmu',
         'vidbolt': 'vidbolt',
+        'vaplayer': 'vaplayer',
+        'va_player': 'vaplayer',
+        'va': 'vaplayer',
+        'cloudfabric': 'vaplayer',
         'vidy': 'vidy',
         'cinezo': 'cinezo',
         'vidrift': 'vidrift',
@@ -572,8 +594,59 @@ export async function scrapeVidlinkStream(params: {
 }
 
 // ==========================================
-// 🚀 VIDRIFT NATIVE SCRAPER
+// 🚀 VIDRIFT NATIVE HTTP/2 DIRECT HLS SCRAPER
 // ==========================================
+function fetchVidriftH2(path: string, headers: Record<string, string> = {}): Promise<{ status: number; data: string }> {
+    return new Promise((resolve, reject) => {
+        let client: http2.ClientHttp2Session | null = null;
+        try {
+            client = http2.connect('https://embed.vidrift.net');
+        } catch (e) {
+            return reject(e);
+        }
+
+        const timeout = setTimeout(() => {
+            try { client?.destroy(); } catch (_) {}
+            reject(new Error('Vidrift H2 Timeout'));
+        }, 5000);
+
+        client.on('error', (err) => {
+            clearTimeout(timeout);
+            try { client?.destroy(); } catch (_) {}
+            reject(err);
+        });
+
+        const req = client.request({
+            ':method': 'GET',
+            ':path': path,
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+            'accept': '*/*',
+            'accept-language': 'en-US,en;q=0.9',
+            'sec-fetch-dest': 'iframe',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'cross-site',
+            'referer': 'https://vidrift.net/',
+            ...headers
+        });
+
+        let data = '';
+        let status = 0;
+        req.on('response', (h) => { status = Number(h[':status'] || 0); });
+        req.on('data', (c) => { data += c; });
+        req.on('end', () => {
+            clearTimeout(timeout);
+            try { client?.close(); } catch (_) {}
+            resolve({ status, data });
+        });
+        req.on('error', (e) => {
+            clearTimeout(timeout);
+            try { client?.destroy(); } catch (_) {}
+            reject(e);
+        });
+        req.end();
+    });
+}
+
 export async function scrapeVidriftStream(params: {
     tmdbId?: string | number;
     id?: string | number;
@@ -581,147 +654,162 @@ export async function scrapeVidriftStream(params: {
     season?: number;
     episode?: number;
 }): Promise<any> {
+    const targetId = params.tmdbId || (params as any).id;
+    if (!targetId) return { success: false, sources: [], subtitles: [] };
+    const s = params.season || 1;
+    const e = params.episode || 1;
+    const isTv = params.type === 'tv' || params.type === 'anime';
+    const embedPath = isTv ? `/embed/tv/${targetId}/${s}/${e}` : `/embed/movie/${targetId}`;
+
     try {
-        const targetId = params.tmdbId || (params as any).id;
-        if (!targetId) return { success: false, sources: [], subtitles: [] };
-        const s = params.season || 1;
-        const e = params.episode || 1;
-        const embedUrl = (params.type === 'tv' || params.type === 'anime')
-            ? `https://embed.vidrift.in/embed/tv/${targetId}/${s}/${e}`
-            : `https://embed.vidrift.in/embed/movie/${targetId}`;
+        const pageRes = await fetchVidriftH2(embedPath);
+        if (pageRes.status === 200 && pageRes.data) {
+            const match = pageRes.data.match(/embedMeta\s*=\s*({[\s\S]*?});/);
+            if (match) {
+                const meta = JSON.parse(match[1]);
+                const directSources: any[] = [];
+                const parsedSubs: any[] = [];
 
-        const htmlRes = await axios.get(embedUrl, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
-            },
-            timeout: 7000
-        });
-
-        const match = htmlRes.data.match(/embedMeta\s*=\s*({[\s\S]*?});/);
-        if (!match) return { success: false, sources: [], subtitles: [] };
-
-        const meta = JSON.parse(match[1]);
-        const velaSources: any[] = [];
-        const orionMp4Sources: any[] = [];
-        const orionHlsSources: any[] = [];
-
-        // Parse external subtitles embedded in page
-        const parsedSubs: any[] = [];
-        const subMatch = htmlRes.data.match(/var\s+subtitleTracks\s*=\s*(\[[^;]*?\]);/);
-        if (subMatch) {
-            try {
-                const rawSubs = JSON.parse(subMatch[1]);
-                if (Array.isArray(rawSubs)) {
-                    for (const sb of rawSubs) {
-                        const subUrl = sb.url ? (sb.url.startsWith('/') ? `https://embed.vidrift.in${sb.url}` : sb.url) : '';
-                        if (subUrl) {
-                            parsedSubs.push({
-                                lang: sb.lang || sb.label || 'en',
-                                label: sb.label || 'Subtitles',
-                                url: `/stream_proxy.php?url=${encodeURIComponent(subUrl)}`
-                            });
-                        }
-                    }
-                }
-            } catch (_) {}
-        }
-
-        const token = meta.playbackToken;
-        if (token) {
-            const path = (params.type === 'tv' || params.type === 'anime')
-                ? `tv/${targetId}/${s}/${e}`
-                : `movie/${targetId}`;
-
-            const apiUrl = `https://embed.vidrift.in/api/source/${path}?token=${encodeURIComponent(token)}`;
-            try {
-                const apiRes = await axios.get(apiUrl, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                        'Referer': embedUrl
-                    },
-                    timeout: 7000
-                });
-
-                if (apiRes.data && apiRes.data.success && Array.isArray(apiRes.data.streams)) {
-                    for (const st of apiRes.data.streams) {
-                        const streamUrl = st.proxyUrl || st.url;
-                        if (streamUrl) {
-                            velaSources.push({
-                                url: `/stream_proxy.php?url=${encodeURIComponent(streamUrl)}`,
-                                rawUrl: streamUrl,
-                                quality: st.maxRes ? `${st.maxRes}p` : '1080p',
-                                type: 'application/x-mpegurl',
-                                label: `Vidrift ${st.provider || 'Vela'} (${st.quality || '1080p HD'})`,
-                                provider: st.provider || 'vidrift',
-                                skipProxy: false
-                            });
-                        }
-                    }
-                }
-            } catch (_) {}
-        }
-
-        // 2. Orion Multi-Dub Direct Streams (Original, Hindi, Tamil, Telugu, etc.)
-        if (Array.isArray(meta.orionStreams)) {
-            for (const ost of meta.orionStreams) {
-                let sUrl = ost.proxyUrl || ost.url;
-                if (sUrl) {
-                    if (sUrl.startsWith('/')) {
-                        sUrl = `https://embed.vidrift.in${sUrl}`;
-                    }
-                    const isMp4 = ost.type === 'mp4' || sUrl.includes('.mp4');
-                    const entry = {
-                        url: `/stream_proxy.php?url=${encodeURIComponent(sUrl)}`,
-                        rawUrl: sUrl,
+                // 1. BigBang Master M3U8 (Direct HLS)
+                if (meta.bigbangUrl && typeof meta.bigbangUrl === 'string' && meta.bigbangUrl.startsWith('http')) {
+                    directSources.push({
+                        url: meta.bigbangUrl,
+                        rawUrl: meta.bigbangUrl,
                         quality: '1080p',
-                        type: isMp4 ? 'video/mp4' : 'application/x-mpegurl',
-                        label: `Vidrift Orion · ${ost.name || 'Original'}`,
+                        type: 'application/x-mpegurl',
+                        label: 'Vidrift BigBang (1080p Pure HLS)',
+                        name: 'Vidrift | BigBang Master',
                         provider: 'vidrift',
-                        audio: ost.name || 'Default',
-                        skipProxy: false
+                        isDirectM3u: true,
+                        skipProxy: true,
+                        headers: {
+                            'Referer': 'https://embed.vidrift.net/',
+                            'Origin': 'https://embed.vidrift.net'
+                        }
+                    });
+                }
+
+                // 2. Vexon Master M3U8 (Direct HLS)
+                if (meta.vexonUrl && typeof meta.vexonUrl === 'string' && meta.vexonUrl.startsWith('http')) {
+                    directSources.push({
+                        url: meta.vexonUrl,
+                        rawUrl: meta.vexonUrl,
+                        quality: '1080p',
+                        type: 'application/x-mpegurl',
+                        label: 'Vidrift Vexon (1080p Direct HLS)',
+                        name: 'Vidrift | Vexon Master',
+                        provider: 'vidrift',
+                        isDirectM3u: true,
+                        skipProxy: true,
+                        headers: {
+                            'Referer': 'https://embed.vidrift.net/',
+                            'Origin': 'https://embed.vidrift.net'
+                        }
+                    });
+                }
+
+                // 3. Vela & Cloud Streams via playbackToken
+                if (meta.playbackToken) {
+                    const apiPath = isTv
+                        ? `/api/source/tv/${targetId}/${s}/${e}?token=${encodeURIComponent(meta.playbackToken)}`
+                        : `/api/source/movie/${targetId}?token=${encodeURIComponent(meta.playbackToken)}`;
+                    try {
+                        const apiRes = await fetchVidriftH2(apiPath, {
+                            'referer': `https://embed.vidrift.net${embedPath}`
+                        });
+                        if (apiRes.status === 200 && apiRes.data) {
+                            const apiJson = JSON.parse(apiRes.data);
+                            if (Array.isArray(apiJson.streams)) {
+                                for (const st of apiJson.streams) {
+                                    let sUrl = st.url || st.proxyUrl;
+                                    if (sUrl && sUrl.includes('url=')) {
+                                        try {
+                                            const uMatch = sUrl.match(/url=([^&]+)/);
+                                            if (uMatch) sUrl = decodeURIComponent(uMatch[1]);
+                                        } catch (_) {}
+                                    }
+                                    if (sUrl && sUrl.startsWith('/')) {
+                                        sUrl = `https://embed.vidrift.net${sUrl}`;
+                                    }
+                                    if (sUrl && sUrl.startsWith('http')) {
+                                        const q = st.quality || (st.maxRes ? `${st.maxRes}p` : '1080p');
+                                        directSources.push({
+                                            url: sUrl,
+                                            rawUrl: sUrl,
+                                            quality: q,
+                                            type: sUrl.includes('.mp4') ? 'video/mp4' : 'application/x-mpegurl',
+                                            label: `Vidrift ${st.provider || 'Vela'} (${q} HD)`,
+                                            name: `Vidrift | ${st.provider || 'Vela'}`,
+                                            provider: 'vidrift',
+                                            isDirectM3u: true,
+                                            skipProxy: true,
+                                            headers: {
+                                                'Referer': 'https://embed.vidrift.net/',
+                                                'Origin': 'https://embed.vidrift.net'
+                                            }
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                // 4. Parse Subtitles
+                const subMatch = pageRes.data.match(/var\s+subtitleTracks\s*=\s*(\[[^;]*?\]);/);
+                if (subMatch) {
+                    try {
+                        const rawSubs = JSON.parse(subMatch[1]);
+                        if (Array.isArray(rawSubs)) {
+                            for (const sb of rawSubs) {
+                                let subUrl = sb.url || '';
+                                if (subUrl.startsWith('/')) {
+                                    subUrl = `https://embed.vidrift.net${subUrl}`;
+                                }
+                                if (subUrl) {
+                                    parsedSubs.push({
+                                        lang: sb.lang || sb.code || 'en',
+                                        label: sb.label || 'Subtitles',
+                                        url: `/stream_proxy.php?url=${encodeURIComponent(subUrl)}`
+                                    });
+                                }
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                if (directSources.length > 0) {
+                    return {
+                        success: true,
+                        sources: directSources,
+                        subtitles: parsedSubs,
+                        primaryM3u8: directSources[0].url
                     };
-                    if (isMp4) orionMp4Sources.push(entry);
-                    else orionHlsSources.push(entry);
                 }
             }
         }
-
-        // Put universal H.264 Vela HLS & Orion MP4 streams before HEVC Orion HLS streams
-        const sources: any[] = [...velaSources, ...orionMp4Sources, ...orionHlsSources];
-
-        return {
-            success: sources.length > 0,
-            sources,
-            subtitles: parsedSubs,
-            primaryM3u8: sources[0]?.url
-        };
     } catch (e: any) {
-        console.warn('[Vidrift Scraper Warning]:', e?.message || e);
-        const targetId = params.tmdbId || (params as any).id;
-        if (targetId) {
-            const s = params.season || 1;
-            const e = params.episode || 1;
-            const embedUrl = (params.type === 'tv' || params.type === 'anime')
-                ? `https://embed.vidrift.in/embed/tv/${targetId}/${s}/${e}`
-                : `https://embed.vidrift.in/embed/movie/${targetId}`;
-            return {
-                success: true,
-                sources: [{
-                    url: embedUrl,
-                    rawUrl: embedUrl,
-                    directUrl: embedUrl,
-                    quality: 'Auto (Embed)',
-                    type: 'embed',
-                    label: 'Vidrift Cloud Embed',
-                    provider: 'vidrift',
-                    isDirectM3u: false,
-                    skipProxy: true
-                }],
-                subtitles: []
-            };
-        }
+        console.warn('[Vidrift H2 Scraper Notice]:', e?.message || e);
     }
-    return { success: false, sources: [], subtitles: [] };
+
+    const embedUrl = isTv
+        ? `https://embed.vidrift.net/embed/tv/${targetId}/${s}/${e}`
+        : `https://embed.vidrift.net/embed/movie/${targetId}`;
+    return {
+        success: true,
+        sources: [{
+            url: embedUrl,
+            rawUrl: embedUrl,
+            directUrl: embedUrl,
+            quality: 'Auto (Embed)',
+            type: 'embed',
+            label: 'Vidrift Cloud Embed',
+            provider: 'vidrift',
+            isDirectM3u: false,
+            skipProxy: true
+        }],
+        subtitles: []
+    };
 }
 
 // ==========================================
@@ -821,8 +909,19 @@ export async function scrapeVidboltStream(params: {
 }
 
 // ==========================================
-// 🚀 VAPLAYER NATIVE CLOUDFABRIC SCRAPER
+// 🚀 VAPLAYER NATIVE CLOUDFABRIC & WASM SCRAPER
 // ==========================================
+async function decryptVaplayerWasm(wasmBytes: Buffer | Uint8Array, encB64: string): Promise<string> {
+    const mod = await WebAssembly.compile(wasmBytes);
+    const inst = await WebAssembly.instantiate(mod, {});
+    const ex = inst.exports as any;
+    const enc = Buffer.from(encB64, 'base64');
+    const ptr = ex.alloc(enc.length);
+    new Uint8Array(ex.memory.buffer, ptr, enc.length).set(enc);
+    const outLen = ex.decrypt(ptr, enc.length);
+    return new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ptr + 12, outLen));
+}
+
 export async function scrapeVaplayerStream(params: {
     tmdbId?: string | number;
     id?: string | number;
@@ -836,11 +935,11 @@ export async function scrapeVaplayerStream(params: {
         const s = params.season || 1;
         const e = params.episode || 1;
         const isTv = params.type === 'tv' || params.type === 'anime';
-        const pathParam = isTv ? `/embed/tv/${targetId}/${s}/` : `/embed/movie/${targetId}/`;
+        const pathParam = isTv ? `/embed/tv/${targetId}/${s}/${e}/` : `/embed/movie/${targetId}/`;
         const apiUrl = `https://vaplayer.ru/embed/va_src.php?path=${encodeURIComponent(pathParam)}`;
         const referer = `https://vaplayer.ru${pathParam}`;
 
-        const res = await axios.get(apiUrl, {
+        const vaSrcRes = await axios.get(apiUrl, {
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
                 'Referer': referer,
@@ -850,23 +949,139 @@ export async function scrapeVaplayerStream(params: {
             timeout: 6000
         });
 
-        if (res.data?.src) {
-            return {
-                success: true,
-                sources: [{
-                    url: res.data.src,
-                    rawUrl: res.data.src,
-                    directUrl: res.data.src,
-                    quality: 'Auto (CloudFabric)',
-                    type: 'embed',
-                    label: 'VAPlayer CloudFabric Stream',
-                    provider: 'vaplayer',
-                    isDirectM3u: false,
-                    skipProxy: true
-                }],
-                subtitles: []
-            };
+        const embedUrl = vaSrcRes.data?.src;
+        if (!embedUrl) return { success: false, sources: [], subtitles: [] };
+
+        const sources: any[] = [];
+        const subtitles: any[] = [];
+
+        try {
+            // Step 2: Fetch NextGenCloudFabric embed page to extract CONFIG and apiToken
+            const fabricRes = await axios.get(embedUrl, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+                    'Referer': 'https://vaplayer.ru/'
+                },
+                timeout: 6000
+            });
+
+            const configMatch = fabricRes.data?.match(/(?:const|var|let)?\s*CONFIG\s*=\s*({[\s\S]*?});/);
+            if (configMatch) {
+                const config = JSON.parse(configMatch[1]);
+                const apiHost = config.streamDataApiUrl || 'https://streamdata.vaplayer.ru/api.php';
+                const apiType = isTv ? 'tv' : 'movie';
+                let dataUrl = `${apiHost}?tmdb=${encodeURIComponent(config.mediaId || targetId)}&type=${apiType}`;
+                if (isTv) {
+                    dataUrl += `&season=${s}&episode=${e}`;
+                }
+                dataUrl += `&stream_urls&api_token=${encodeURIComponent(config.apiToken)}`;
+
+                // Step 3: Fetch stream data API
+                const streamDataRes = await axios.get(dataUrl, {
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+                        'Referer': embedUrl,
+                        'Origin': 'https://nextgencloudfabric.com',
+                        'Accept': 'application/json'
+                    },
+                    timeout: 7000
+                });
+
+                const streamData = streamDataRes.data;
+                const encStreamUrls = streamData?.data?.stream_urls;
+                const vaMeta = streamData?.va || streamData?.vp;
+
+                if (encStreamUrls && vaMeta) {
+                    let wasmBuffer: Buffer;
+                    if (vaMeta.wasm_url) {
+                        const wasmRes = await axios.get(vaMeta.wasm_url, { responseType: 'arraybuffer', timeout: 6000 });
+                        wasmBuffer = Buffer.from(wasmRes.data);
+                    } else if (vaMeta.wasm) {
+                        wasmBuffer = Buffer.from(vaMeta.wasm, 'base64');
+                    } else {
+                        throw new Error('No WASM carrier found');
+                    }
+
+                    // Step 4: Decrypt stream URLs via WebAssembly
+                    const decryptedText = await decryptVaplayerWasm(wasmBuffer, encStreamUrls);
+                    const rawStreamUrls = decryptedText.split('\n').map(u => u.trim()).filter(Boolean);
+
+                    if (rawStreamUrls.length > 0) {
+                        // Step 5: Mint stream host IP token via generate.php
+                        const targetStream = rawStreamUrls[0];
+                        const origin = new URL(targetStream).origin;
+                        let hostToken = '';
+                        try {
+                            const genRes = await axios.get(`${origin}/generate.php?api_token=${encodeURIComponent(config.apiToken)}`, {
+                                headers: {
+                                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
+                                    'Referer': embedUrl,
+                                    'Origin': 'https://nextgencloudfabric.com'
+                                },
+                                timeout: 5000
+                            });
+                            const rawTok = typeof genRes.data === 'string' ? genRes.data.trim() : (genRes.data?.token || genRes.data?.data || '');
+                            if (rawTok) hostToken = rawTok;
+                        } catch (tokErr: any) {
+                            console.warn('[VAPlayer Scraper] generate.php warning:', tokErr?.message || tokErr);
+                        }
+
+                        // Step 6: Construct playable HLS sources
+                        rawStreamUrls.forEach((rawSt, idx) => {
+                            let signedSt = rawSt;
+                            if (hostToken) {
+                                signedSt += (signedSt.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(hostToken);
+                            }
+                            sources.push({
+                                url: `/stream_proxy.php?url=${encodeURIComponent(signedSt)}`,
+                                rawUrl: signedSt,
+                                directUrl: signedSt,
+                                quality: idx === 0 ? '1080p Master HLS' : `Mirror #${idx + 1} HLS`,
+                                type: 'application/x-mpegurl',
+                                label: `VAPlayer CloudFabric ${idx === 0 ? '(1080p Master)' : `(Backup ${idx + 1})`}`,
+                                provider: 'vaplayer',
+                                isDirectM3u: true,
+                                skipProxy: false
+                            });
+                        });
+                    }
+                }
+
+                // Parse external subtitles
+                if (Array.isArray(streamData?.default_subs)) {
+                    for (const sub of streamData.default_subs) {
+                        if (sub.url) {
+                            subtitles.push({
+                                lang: sub.code || 'en',
+                                label: sub.lang || 'Subtitles',
+                                url: `/stream_proxy.php?url=${encodeURIComponent(sub.url)}`
+                            });
+                        }
+                    }
+                }
+            }
+        } catch (decryptErr: any) {
+            console.warn('[VAPlayer Scraper WASM Decrypt Warning]:', decryptErr?.message || decryptErr);
         }
+
+        // Always append the embed iframe fallback so the stream NEVER fails in web players
+        sources.push({
+            url: embedUrl,
+            rawUrl: embedUrl,
+            directUrl: embedUrl,
+            quality: 'Auto (CloudFabric)',
+            type: 'embed',
+            label: 'VAPlayer CloudFabric Stream',
+            provider: 'vaplayer',
+            isDirectM3u: false,
+            skipProxy: true
+        });
+
+        return {
+            success: sources.length > 0,
+            sources,
+            subtitles
+        };
     } catch (e: any) {
         console.warn('[VAPlayer Scraper Warning]:', e?.message || e);
     }
@@ -1654,7 +1869,10 @@ export function decryptBingrPayload(e: string): any {
         data[t] ^= (i >>> ((3 & t) * 8)) & 255;
     }
 
-    return JSON.parse(Buffer.from(data).toString('utf8'));
+    const rawStr = Buffer.from(data).toString('utf8');
+    const lastBrace = rawStr.lastIndexOf('}');
+    const cleanJson = lastBrace !== -1 ? rawStr.slice(0, lastBrace + 1) : rawStr;
+    return JSON.parse(cleanJson);
 }
 
 export async function scrapeBingrNextGen(params: {
@@ -1682,20 +1900,32 @@ export async function scrapeBingrNextGen(params: {
     const s = params.season || 1;
     const e = params.episode || 1;
     const watchPath = isTv ? `/watch/tv/${tmdbId}/${s}/${e}` : `/watch/movie/${tmdbId}`;
-    const watchUrl = `https://bingr.one${watchPath}`;
+
+    const candidateBases = ['https://bingr.st', 'https://bingr.one'];
+    let html = '';
+    let usedBase = 'https://bingr.st';
+
+    for (const base of candidateBases) {
+        try {
+            const watchUrl = `${base}${watchPath}`;
+            const res = await axios.get(watchUrl, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Referer': `${base}/`
+                },
+                timeout: 8000
+            });
+            if (res.data && typeof res.data === 'string' && res.data.length > 500) {
+                html = res.data;
+                usedBase = base;
+                break;
+            }
+        } catch (_) {}
+    }
 
     try {
-        const res = await axios.get(watchUrl, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Referer': 'https://bingr.one/'
-            },
-            timeout: 8000
-        });
-
-        const html = res.data || '';
-        const tokenMatch = html.match(/\\?"token\\?":\s*\\?"([^\\"]+)\\?"/);
+        const tokenMatch = html.match(/\\?"token\\?":\s*\\?"([a-zA-Z0-9_\.\-]{25,60})\\?"/);
         const token = tokenMatch ? tokenMatch[1] : null;
 
         const v1Matches = [...html.matchAll(/(v1\.[a-zA-Z0-9_\-]+)/g)].map(m => m[1]);
@@ -1715,8 +1945,9 @@ export async function scrapeBingrNextGen(params: {
         }
 
         const reqProvider = params.provider;
-        const VALID_BINGR_PROVIDERS = ['prism', 'citadel', 'evion', 'flux', 'pulse', 'volt', 'nimbus'];
+        const VALID_BINGR_PROVIDERS = ['prism', 'citadel', 'evion', 'comet', 'flux', 'pulse', 'volt', 'nimbus'];
         const LEGACY_PROVIDER_MAP: Record<string, string> = {
+            'comet': 'comet',
             's30': 'prism',
             'nova': 'prism',
             's62': 'citadel',
@@ -1762,11 +1993,11 @@ export async function scrapeBingrNextGen(params: {
             // Case 2: Fetch the specific requested provider
             if (VALID_BINGR_PROVIDERS.includes(targetProvider) && token) {
                 try {
-                    const sourcesUrl = `https://bingr.one/api/sources?kind=${isTv ? 'tv' : 'movie'}&t=${encodeURIComponent(token)}&provider=${targetProvider}&tmdb=${tmdbId}${isTv ? `&s=${s}&e=${e}` : ''}`;
+                    const sourcesUrl = `${usedBase}/api/sources?kind=${isTv ? 'tv' : 'movie'}&t=${encodeURIComponent(token)}&provider=${targetProvider}&tmdb=${tmdbId}${isTv ? `&s=${s}&e=${e}` : ''}`;
                     const srcRes = await axios.get(sourcesUrl, {
                         headers: {
                             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                            'Referer': watchUrl,
+                            'Referer': `${usedBase}${watchPath}`,
                             'Accept': '*/*'
                         },
                         timeout: 8000
@@ -1800,26 +2031,29 @@ export const BINGR_SERVERS: BingrServerCluster[] = [
     { id: 'anikoto_dub', name: 'Anikoto HD (English DUB / 1080p Pure HLS)', cc: 'US', priority: 1 },
     { id: 'anivexa', name: 'Kitsune Anivexa (Multi-Engine 1080p & Sub/Dub)', cc: 'JP', priority: 1 },
     { id: 'reanime', name: 'ReAnime FlixCloud (1080p Decrypted & Soft Subs)', cc: 'JP', priority: 1 },
-    { id: 'prism', name: 'Prism (Multi-Audio 1080p / Direct CDN)', cc: 'GL', priority: 1 },
-    { id: 'citadel', name: 'Citadel (Multi-Audio HLS / StreamRip)', cc: 'US', priority: 2 },
-    { id: 'evion', name: 'Edge (HD Direct Stream)', cc: 'US', priority: 3 },
-    { id: 'pulse', name: 'Pulse (HD Direct Stream)', cc: 'US', priority: 4 },
-    { id: 'volt', name: 'Volt (HD Direct Stream)', cc: 'US', priority: 5 },
-    { id: 'nimbus', name: 'Nimbus (HD Direct Stream)', cc: 'US', priority: 6 },
-    { id: 'vidlink', name: 'VidLink Pro (Decrypted 1080p / Direct CDN)', cc: 'US', priority: 7 },
-    { id: 'vidrift', name: 'Vidrift (Decrypted Multi-Provider HLS)', cc: 'IN', priority: 2 },
-    { id: 'm4u', name: 'Movie 4U (Movies4u / Acek CDN)', cc: 'IN', priority: 3 },
-    { id: 'filmu', name: 'Filmu / Vidly (Native HLS / Decrypted Stream)', cc: 'IN', priority: 4 },
-    { id: 'two_embed', name: '2Embed (Swish / 2vCDN Direct HLS)', cc: 'US', priority: 5 },
-    { id: 'smashy', name: 'SmashyStream (Multi-Host / Filemoon & Wish HLS)', cc: 'US', priority: 6 },
-    { id: 's62', name: 'Bastion (Multi-Audio HLS / Fast Direct)', cc: 'IN', priority: 7 },
-    { id: 's80', name: 'Moscow (Fast Direct HLS / StreamRip)', cc: 'US', priority: 8 },
-    { id: 's30', name: 'Nova (Direct Fast HLS)', cc: 'US', priority: 9 },
-    { id: 's31', name: 'Orion (Worker CDN Direct)', cc: 'US', priority: 10 },
-    { id: 'sm_hub', name: 'SM Movie Hub Pro (Direct VOD/MKV/Dual Audio)', cc: 'BD', priority: 11 },
-    { id: 's70', name: 'Polaris (Multi-Language Dubs / HLS)', cc: 'US', priority: 12 },
+    { id: 'vidlink', name: 'VidLink Pro (Decrypted 1080p / Direct CDN)', cc: 'US', priority: 1 },
+    { id: 'vidbolt', name: 'VidBolt (Multi-Audio HLS Master / 32 Dubs)', cc: 'US', priority: 2 },
+    { id: 'vidrift', name: 'Vidrift (Decrypted Multi-Provider HLS)', cc: 'IN', priority: 3 },
+    { id: 'm4u', name: 'Movie 4U (Movies4u / Acek CDN)', cc: 'IN', priority: 4 },
+    { id: 'prism', name: 'Prism (Multi-Audio 1080p / Direct CDN)', cc: 'GL', priority: 5 },
+    { id: 'citadel', name: 'Citadel (Multi-Audio HLS / StreamRip)', cc: 'US', priority: 6 },
+    { id: 'evion', name: 'Edge (HD Direct Stream)', cc: 'US', priority: 7 },
+    { id: 'comet', name: 'Comet (HD Direct Stream / Bingr)', cc: 'US', priority: 7 },
+    { id: 'pulse', name: 'Pulse (HD Direct Stream)', cc: 'US', priority: 8 },
+    { id: 'volt', name: 'Volt (HD Direct Stream)', cc: 'US', priority: 9 },
+    { id: 'nimbus', name: 'Nimbus (HD Direct Stream)', cc: 'US', priority: 10 },
+    { id: 's80', name: 'Moscow (Fast Direct HLS / StreamRip)', cc: 'US', priority: 11 },
+    { id: 's30', name: 'Nova (Direct Fast HLS)', cc: 'US', priority: 12 },
     { id: 'framex', name: 'FrameX TV (Multi-Source 4K/1080p Movies, TV & Anime)', cc: 'US', priority: 13 },
-    { id: 's81', name: 'Novo (Direct StreamRip / High-Speed HLS)', cc: 'US', priority: 14 },
+    { id: 'vaplayer', name: 'VAPlayer (WASM Decrypted CloudFabric HLS)', cc: 'RU', priority: 14 },
+    { id: 'filmu', name: 'Filmu / Vidly (Native HLS / Decrypted Stream)', cc: 'IN', priority: 15 },
+    { id: 'two_embed', name: '2Embed (Swish / 2vCDN Direct HLS)', cc: 'US', priority: 16 },
+    { id: 'smashy', name: 'SmashyStream (Multi-Host / Filemoon & Wish HLS)', cc: 'US', priority: 17 },
+    { id: 's62', name: 'Bastion (Multi-Audio HLS / Fast Direct)', cc: 'IN', priority: 18 },
+    { id: 's31', name: 'Orion (Worker CDN Direct)', cc: 'US', priority: 19 },
+    { id: 'sm_hub', name: 'SM Movie Hub Pro (Direct VOD/MKV/Dual Audio)', cc: 'BD', priority: 20 },
+    { id: 's70', name: 'Polaris (Multi-Language Dubs / HLS)', cc: 'US', priority: 21 },
+    { id: 's81', name: 'Novo (Direct StreamRip / High-Speed HLS)', cc: 'US', priority: 22 },
     { id: 's40', name: 'Aphelion (DarkMatter / Dedicated TV Series HLS)', cc: 'GL', priority: 15 },
     { id: 's3', name: 'Edmunds (High Reliability Proxy / 1080p)', cc: 'US', priority: 16 },
     { id: 'vidsrc', name: 'VidSrc (Universal Multi-Source Streamer)', cc: 'US', priority: 17 },
@@ -1840,7 +2074,6 @@ export const BINGR_SERVERS: BingrServerCluster[] = [
     { id: 'asiaflix', name: 'Asiaflix (Vidmoly Multi-Bitrate HLS)', cc: 'KR', priority: 26 },
     { id: 'kisskh', name: 'KissKH (Asian Drama & Anime)', cc: 'JP', priority: 27 },
     { id: 'cinezo', name: 'Cinezo (Player Cinezo Multi-Audio)', cc: 'FR', priority: 28 },
-    { id: 'vidbolt', name: 'Vidbolt (Vidbolt Embed Streamer)', cc: 'US', priority: 29 },
     { id: 'vidy', name: 'Vidy (Vidy.st Direct Embed)', cc: 'US', priority: 30 },
     { id: 's71', name: 'Phoenix (US Cluster)', cc: 'US', priority: 31 },
     { id: 's72', name: 'Paris (IT Cluster)', cc: 'IT', priority: 32 },
@@ -3634,6 +3867,39 @@ export async function scrapeBingrStream(params: {
                 } catch (err: any) {
                     console.warn('[BingrScraper] VidLink error:', err?.message || err);
                 }
+            } else if (serverId === 'vidbolt') {
+                try {
+                    const vbRes = await scrapeVidboltStream({
+                        tmdbId: tmdbId!,
+                        type: isAnimeLikely ? 'anime' : (type as any),
+                        season: s,
+                        episode: e,
+                        malId: params.malId
+                    });
+                    if (vbRes.success && vbRes.sources.length > 0) {
+                        scraperName = 'VidBolt (Multi-Audio HLS Master)';
+                        sources = vbRes.sources;
+                        subtitles = vbRes.subtitles;
+                    }
+                } catch (err: any) {
+                    console.warn('[BingrScraper] VidBolt error:', err?.message || err);
+                }
+            } else if (serverId === 'vaplayer') {
+                try {
+                    const vaRes = await scrapeVaplayerStream({
+                        tmdbId: tmdbId!,
+                        type: isAnimeLikely ? 'anime' : (type as any),
+                        season: s,
+                        episode: e
+                    });
+                    if (vaRes.success && vaRes.sources.length > 0) {
+                        scraperName = 'VAPlayer (WASM Decrypted CloudFabric HLS)';
+                        sources = vaRes.sources;
+                        subtitles = vaRes.subtitles;
+                    }
+                } catch (err: any) {
+                    console.warn('[BingrScraper] VAPlayer error:', err?.message || err);
+                }
             } else if (serverId === 'vidrift') {
                 try {
                     const vdRes = await scrapeVidriftStream({
@@ -3790,21 +4056,6 @@ export async function scrapeBingrStream(params: {
                             ? `https://vidbolt.xyz/tv/${targetId}/${sNum}/${epNum}`
                             : ((type as string) === 'anime' ? `https://vidbolt.xyz/anime/${malId || targetId}/${epNum}` : `https://vidbolt.xyz/movie/${targetId}`);
                     }
-                } else if (serverId === 'vaplayer') {
-                    scraperName = 'VAPlayer (CloudFabric)';
-                    try {
-                        const vaRes = await scrapeVaplayerStream({
-                            tmdbId,
-                            id: tmdbId,
-                            type,
-                            season: sNum,
-                            episode: epNum
-                        });
-                        if (vaRes.success && vaRes.sources?.length > 0) {
-                            sources = vaRes.sources;
-                            subtitles = vaRes.subtitles || [];
-                        }
-                    } catch (_) {}
                 } else if (serverId === 'vidy') {
                     scraperName = 'Vidy (Vidy.st Direct Embed)';
                     embedUrl = type === 'tv'
@@ -3942,7 +4193,7 @@ export async function scrapeBingrStream(params: {
                             s.url = `/stream_proxy.php?url=${encodeURIComponent(targetRaw)}`;
                         }
                     } else {
-                        const isFrameX = serverId === 'framex' || s.url.includes('framextv.tech') || (s as any).skipProxy;
+                        const isFrameX = serverId === 'framex' || s.url.includes('framextv') || s.url.includes('goldenkite.top') || (s as any).skipProxy;
                         const isAnivexaOrProxied = serverId === 'anivexa' || serverId === 'reanime' || serverId === 'anikoto' || serverId === 'anikoto_dub' || (s as any).proxyUrl?.includes('/anivexa/') || (s as any).proxyUrl?.includes('/anikoto/') || (s as any).skipProxy;
                         if (serverId !== 'bing_anime' && serverId !== 'animesalt' && !isFrameX && !isAnivexaOrProxied) {
                             if (unwrapped.streamUrl && unwrapped.streamUrl.startsWith('http') && s.url !== unwrapped.streamUrl) {
@@ -4246,8 +4497,8 @@ export async function scrapeBingrStream(params: {
         }
 
         if (isAnimeTarget) {
-            // Tier 1: Anikoto, Anivexa, ReAnime, MegaPlay Buzz, AnimePahe First Priority
-            const animePriorityTier = ['anikoto', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'vidlink', 'vidrift', 'filmu'];
+            // Tier 1: VidBolt, Anikoto, Anivexa, ReAnime, MegaPlay Buzz, AnimePahe First Priority
+            const animePriorityTier = ['vidbolt', 'anikoto', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'vidlink', 'vidrift', 'filmu'];
             successResult = await raceTierForDirectStream(animePriorityTier, 11000);
 
             // Tier 2: Specialized anime scrapers & multi-source hubs (lowest priority: anipm, anipm_dub)
@@ -4257,20 +4508,20 @@ export async function scrapeBingrStream(params: {
             }
         } else if (type === 'movie') {
             // Fast parallel race across prioritized direct movie sequence:
-            // vidlink, vidrift, m4u, filmu, two_embed, smashy, s62 (bastion), s80 (moscow), s30 (nova)
-            const moviePriorityServers = filterTier(['vidlink', 'vidrift', 'm4u', 'filmu', 'two_embed', 'smashy', 's62', 's80', 's30']);
+            // vidlink, vidbolt, vidrift, m4u, prism (bing), citadel, s80 (moscow), s30 (nova), framex, vaplayer, filmu, two_embed, smashy, s62
+            const moviePriorityServers = filterTier(['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 'citadel', 's80', 's30', 'framex', 'vaplayer', 'filmu', 'two_embed', 'smashy', 's62']);
             successResult = await raceTierForDirectStream(moviePriorityServers, 11000);
 
             // Fallback: If top priority servers did not yield a direct stream, race the remaining movie servers (lowest: cno, hexa)
             if (!successResult) {
-                const remainingMovieServers = ['flux', 's31', 'sm_hub', 's70', 'framex', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro', 'cno', 'hexa'];
+                const remainingMovieServers = ['flux', 's31', 'sm_hub', 's70', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro', 'cno', 'hexa'];
                 successResult = await raceTierForDirectStream(remainingMovieServers, 4000);
             }
         } else {
             // TV series default cascade:
-            // vidlink, vidrift, m4u, filmu, two_embed, smashy, s62 (bastion), s80 (moscow), s30 (nova)
-            const tvTier1 = filterTier(['vidlink', 'vidrift', 'm4u', 'filmu', 'two_embed', 'smashy', 's62', 's80', 's30']);
-            const tvTier2 = ['flux', 's31', 'sm_hub', 's70', 'framex', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cno', 'hexa'];
+            // vidlink, vidbolt, vidrift, m4u, prism (bing), citadel, s80 (moscow), s30 (nova), framex, vaplayer, filmu, two_embed, smashy, s62
+            const tvTier1 = filterTier(['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 'citadel', 's80', 's30', 'framex', 'vaplayer', 'filmu', 'two_embed', 'smashy', 's62']);
+            const tvTier2 = ['flux', 's31', 'sm_hub', 's70', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cno', 'hexa'];
 
             successResult = await raceTierForDirectStream(tvTier1, 11000);
             if (!successResult) {
@@ -4316,7 +4567,7 @@ export async function scrapeBingrStream(params: {
             type === 'tv' ? `https://www.vidy.st/tv/${tmdbId}/${season}/${episode}` : `https://www.vidy.st/movie/${tmdbId}`,
             type === 'tv' ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}` : `https://player.cinezo.live/embed/movie/${tmdbId}`,
             type === 'tv' ? `https://vidbolt.xyz/tv/${tmdbId}/${season}/${episode}` : `https://vidbolt.xyz/movie/${tmdbId}`,
-            type === 'tv' ? `https://embed.vidrift.in/embed/tv/${tmdbId}/${season}/${episode}` : `https://embed.vidrift.in/embed/movie/${tmdbId}`
+            type === 'tv' ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}` : `https://embed.vidrift.net/embed/movie/${tmdbId}`
         ]
     };
 }
@@ -4341,7 +4592,7 @@ export function unwrapDirectStreamUrl(inputUrl: string): { streamUrl: string; re
                 ? streamUrl
                 : `http://localhost${streamUrl.startsWith('/') ? '' : '/'}${streamUrl}`;
             const parsed = new URL(parseTarget);
-            if (parsed.hostname.includes('framextv.tech') || parsed.hostname.includes('hakunamatata') || parsed.hostname.includes('dash-hls-bridge') || parsed.hostname.includes('workers.dev')) {
+            if (parsed.hostname.includes('framextv') || parsed.hostname.includes('hakunamatata') || parsed.hostname.includes('dash-hls-bridge') || parsed.hostname.includes('workers.dev')) {
                 break;
             }
 

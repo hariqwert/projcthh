@@ -12,7 +12,8 @@ import { SecurityGateKeeper } from '../services/securityGateKeeper';
 import { PerimeterDefenseShield } from '../services/perimeterDefense';
 import { StalkerAPI } from '../stalkerAPI';
 import { execFile } from 'child_process';
-import { activeSessions, refreshBlacklist, systemState, systemStatus as globalSystemStatus, notifyVideoBroadcastChanged, clearUnlockedIps, buildYtdlpArgs, getYoutubeRuntimeConfig, ensureSixHourPinRotation, PIN_ROTATION_INTERVAL_MS } from '../../server';
+import { activeSessions, refreshBlacklist, systemState, systemStatus as globalSystemStatus, notifyVideoBroadcastChanged, clearUnlockedIps, buildYtdlpArgs, getYoutubeRuntimeConfig } from '../../server';
+import { ensureFourHourPinRotation, ensureSixHourPinRotation, PIN_ROTATION_INTERVAL_MS } from '../services/pinRotationService';
 import * as server from '../../server';
 import { killAllActiveStreams } from '../proxy';
 import { getOrUpdatePlaylist } from './sportsM3u';
@@ -1080,6 +1081,56 @@ router.get('/maintenance/dead-kill', requireAdmin, (req: Request, res: Response)
         status: "success",
         deadKill: !!systemState.deadKill
     });
+});
+
+// POST /maintenance/self-destruct - Emergency Self-Kill / Process Suicide (Admin Kill Switch)
+router.post('/maintenance/self-destruct', requireAdmin, (req: Request, res: Response) => {
+    const { confirmCode, action } = req.body || {};
+
+    if (confirmCode !== 'CONFIRM_KILL') {
+        return res.status(400).json({
+            status: "error",
+            message: "Action rejected: Invalid confirmation code. You must confirm with 'CONFIRM_KILL'."
+        });
+    }
+
+    const mode = action === 'crash' ? 'FATAL_CRASH' : 'HARD_SHUTDOWN';
+    console.error(`[EMERGENCY KILL SWITCH] 💥🚨 ADMINISTRATOR TRIGGERED SERVER TERMINATION (${mode})!`);
+
+    // 1. Instantly sever all active streams
+    try {
+        killAllActiveStreams();
+    } catch (e) {
+        console.error('[EMERGENCY KILL] Error severing streams:', e);
+    }
+
+    // 2. Persist DEAD KILL state so upon restart the server defaults to locked/prohibited state
+    try {
+        const db = getDB();
+        db.deadKill = true;
+        systemState.deadKill = true;
+        saveDB(db);
+    } catch (e) {}
+
+    // 3. Respond to the admin dashboard before process termination
+    res.json({
+        status: "success",
+        mode,
+        message: `Emergency self-termination protocol engaged (${mode}). Halting server process in 1.5 seconds.`,
+        timestamp: new Date().toISOString()
+    });
+
+    // 4. Terminate process after 1.5s
+    setTimeout(() => {
+        console.error(`[EMERGENCY KILL SWITCH] 💀 Executing ${mode}. Goodbye.`);
+        if (action === 'crash') {
+            process.nextTick(() => {
+                throw new Error('FATAL EMERGENCY CRASH: Administrator triggered system panic via admin panel.');
+            });
+        } else {
+            process.exit(0);
+        }
+    }, 1500);
 });
 
 // GET /perimeter/status - Live Perimeter Defense Telemetry & Threat Monitor

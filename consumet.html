@@ -137,6 +137,21 @@ window.addEventListener('beforeinstallprompt', function(e) {
     if (btn) btn.classList.remove('hidden');
 });
 
+window.closeBroadcastVideo = function() {
+    const overlay = document.getElementById('broadcastOverlay');
+    const miniDeck = document.getElementById('minimizedVideoDeck');
+    const reopenPill = document.getElementById('reopenBroadcastPill');
+    if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+    if (miniDeck) { miniDeck.classList.add('hidden'); miniDeck.classList.remove('flex'); }
+    if (reopenPill) { reopenPill.classList.remove('hidden'); reopenPill.classList.add('flex'); }
+};
+window.minimizeBroadcastVideo = function() {
+    const overlay = document.getElementById('broadcastOverlay');
+    const miniDeck = document.getElementById('minimizedVideoDeck');
+    if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+    if (miniDeck) { miniDeck.classList.remove('hidden'); miniDeck.classList.add('flex'); }
+};
+
 window.addEventListener('appinstalled', function() {
     window.deferredPwaPrompt = null;
     const btn = document.getElementById('pwaInstallHeaderBtn');
@@ -560,6 +575,21 @@ section[id^="view-"] h1 {
         <button class="scroller-btn scroller-right" onclick="scrollShelf('watchHistoryShelf', 'right')"><i data-lucide="chevron-right"></i></button>
     </div>
 </div>
+
+<!-- Home Quick Sub-Sections Filter & Jump Bar -->
+<div id="homeSubsectionsNav" class="py-1 overflow-x-auto no-scrollbar flex items-center gap-2 mb-2 select-none">
+    <button onclick="scrollToHomeSection('top10Shelf')" class="px-3.5 py-1.5 rounded-full bg-white text-black font-bold text-xs shrink-0 hover:bg-neutral-200 transition-all shadow-sm">Top Picks</button>
+    <button onclick="scrollToHomeSection('trendingMoviesShelf')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Trending Movies</button>
+    <button onclick="scrollToHomeSection('trendingSeriesShelf')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Trending Series</button>
+    <button onclick="scrollToHomeSection('homeIndianBlockbustersContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Pan-India & Bollywood</button>
+    <button onclick="scrollToHomeSection('homeHollywoodBlockbustersContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Hollywood Action</button>
+    <button onclick="scrollToHomeSection('homeMarvelDcShelfContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Marvel & DC</button>
+    <button onclick="scrollToHomeSection('homeIndianCrimeSeriesContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Crime Series</button>
+    <button onclick="scrollToHomeSection('homeGlobalPrestigeSeriesContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Prestige Drama</button>
+    <button onclick="scrollToHomeSection('homeSouthActionVaultContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">South Action</button>
+    <button onclick="scrollToHomeSection('animeShelf')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Anime & Asian Drama</button>
+    <button onclick="scrollToHomeSection('homeOscarLegendsContainer')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs shrink-0 transition-all border border-white/10">Oscar Legends</button>
+</div>
 <!-- Top 10 Today Shelf -->
 <div class="space-y-4">
 <div class="flex items-center justify-between">
@@ -809,6 +839,146 @@ section[id^="view-"] h1 {
 <div class="space-y-4"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Timeless Cinema Classics</h2></div></div><div class="scroller-container"><button class="scroller-btn scroller-left" onclick="scrollShelf('classicShelf', 'left')"><i data-lucide="chevron-left"></i></button><div id="classicShelf" class="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-2"></div><button class="scroller-btn scroller-right" onclick="scrollShelf('classicShelf', 'right')"><i data-lucide="chevron-right"></i></button></div></div>
 <div class="space-y-4"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Kids & Family Animation</h2></div></div><div class="scroller-container"><button class="scroller-btn scroller-left" onclick="scrollShelf('kidsShelf', 'left')"><i data-lucide="chevron-left"></i></button><div id="kidsShelf" class="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-2"></div><button class="scroller-btn scroller-right" onclick="scrollShelf('kidsShelf', 'right')"><i data-lucide="chevron-right"></i></button></div></div>
 <div class="space-y-4"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Award Winners & Festival Gems</h2></div></div><div class="scroller-container"><button class="scroller-btn scroller-left" onclick="scrollShelf('awardShelf', 'left')"><i data-lucide="chevron-left"></i></button><div id="awardShelf" class="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-2"></div><button class="scroller-btn scroller-right" onclick="scrollShelf('awardShelf', 'right')"><i data-lucide="chevron-right"></i></button></div></div>
+
+<!-- Sub-section: Pan-India & Bollywood Theatrical Titans -->
+<div class="space-y-4" id="homeIndianBlockbustersContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Pan-India & Bollywood Theatrical Titans</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeIndianBlockbustersShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeIndianBlockbustersShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeIndianBlockbustersShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Hollywood Action Blockbusters & Adrenaline Thrillers -->
+<div class="space-y-4" id="homeHollywoodBlockbustersContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Hollywood Action Blockbusters & Adrenaline Thrillers</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeHollywoodBlockbustersShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeHollywoodBlockbustersShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeHollywoodBlockbustersShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Marvel & DC Superhero Cinematic Universe -->
+<div class="space-y-4" id="homeMarvelDcShelfContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Marvel & DC Cinematic Universe</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('marvelDcShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="marvelDcShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('marvelDcShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Indian Crime Thrillers & Gritty Noir Series -->
+<div class="space-y-4" id="homeIndianCrimeSeriesContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Indian Crime Thrillers & Gritty Noir Web Series</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeIndianCrimeSeriesShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeIndianCrimeSeriesShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeIndianCrimeSeriesShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Global Prestige & Emmy-Winning Drama Series -->
+<div class="space-y-4" id="homeGlobalPrestigeSeriesContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Global Prestige & Emmy-Winning Drama Series</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeGlobalPrestigeSeriesShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeGlobalPrestigeSeriesShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeGlobalPrestigeSeriesShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: South Indian High-Octane Action Vault -->
+<div class="space-y-4" id="homeSouthActionVaultContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">South Indian High-Octane Action Vault</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeSouthActionVaultShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeSouthActionVaultShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeSouthActionVaultShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Hollywood Sci-Fi, Cyberpunk & Futuristic Epics -->
+<div class="space-y-4" id="homeHollywoodScifiContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Hollywood Sci-Fi, Cyberpunk & Futuristic Epics</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeHollywoodScifiShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeHollywoodScifiShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeHollywoodScifiShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Golden Era Bollywood & Evergreen Classics -->
+<div class="space-y-4" id="homeBollywoodClassicsContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Golden Era Bollywood & Evergreen Classics</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeBollywoodClassicsShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeBollywoodClassicsShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeBollywoodClassicsShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Critically Acclaimed Indian Masterpieces -->
+<div class="space-y-4" id="homeIndianAcclaimedContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Critically Acclaimed Indian Masterpieces</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeIndianAcclaimedShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeIndianAcclaimedShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeIndianAcclaimedShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Sub-section: Oscar Winners & Legendary Hall of Fame -->
+<div class="space-y-4" id="homeOscarLegendsContainer">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Oscar Winners & Legendary Hall of Fame</h2>
+        </div>
+    </div>
+    <div class="scroller-container">
+        <button class="scroller-btn scroller-left" onclick="scrollShelf('homeOscarLegendsShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+        <div id="homeOscarLegendsShelf" class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"></div>
+        <button class="scroller-btn scroller-right" onclick="scrollShelf('homeOscarLegendsShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+    </div>
+</div>
 </section>
 
 <!-- 2. MOVIES VIEW -->
@@ -1367,6 +1537,23 @@ section[id^="view-"] h1 {
             <button class="scroller-btn scroller-left" onclick="scrollShelf('timStreamsChannelsLiveShelf', 'left')"><i data-lucide="chevron-left"></i></button>
             <div id="timStreamsChannelsLiveShelf" class="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-1.5"></div>
             <button class="scroller-btn scroller-right" onclick="scrollShelf('timStreamsChannelsLiveShelf', 'right')"><i data-lucide="chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Sub-section: USA Sports Networks (Top 10 Live) -->
+    <div class="space-y-3 pt-2" id="usaSportsChannelsLiveShelfContainer">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-lg">🇺🇸</span>
+                <h2 class="text-base sm:text-xl font-bold tracking-tight text-white">USA Sports Networks (Top 10 Live)</h2>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live 24/7</span>
+            </div>
+            <span id="usaSportsLiveChannelsCount" class="text-xs text-neutral-400 font-mono tabular-nums">10 Channels</span>
+        </div>
+        <div class="scroller-container">
+            <button class="scroller-btn scroller-left" onclick="scrollShelf('usaSportsChannelsLiveShelf', 'left')"><i data-lucide="chevron-left"></i></button>
+            <div id="usaSportsChannelsLiveShelf" class="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-1.5"></div>
+            <button class="scroller-btn scroller-right" onclick="scrollShelf('usaSportsChannelsLiveShelf', 'right')"><i data-lucide="chevron-right"></i></button>
         </div>
     </div>
 </section>
@@ -11541,6 +11728,83 @@ function renderTimStreamsLiveNowShelf() {
     triggerLucide(shelf);
 }
 
+function scrollToHomeSection(elId) {
+    const el = document.getElementById(elId);
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function renderUsaSportsLiveShelf() {
+    const shelf = document.getElementById('usaSportsChannelsLiveShelf');
+    const container = document.getElementById('usaSportsChannelsLiveShelfContainer');
+    if (!shelf) return;
+
+    if (!window.usaSportsChannelsList || window.usaSportsChannelsList.length === 0) {
+        if (!window._usaChannelsFetching) {
+            window._usaChannelsFetching = true;
+            fetch('/api/sports/usa-channels')
+                .then(r => r.json())
+                .then(data => {
+                    window._usaChannelsFetching = false;
+                    if (data && data.channels && data.channels.length > 0) {
+                        window.usaSportsChannelsList = data.channels;
+                        renderUsaSportsLiveShelf();
+                    }
+                })
+                .catch(() => { window._usaChannelsFetching = false; });
+        }
+        window.usaSportsChannelsList = [
+            { id: 'tim_acc-network', name: 'ACC Network', slug: 'acc-network', logo: 'https://theacc.com/images/2018/11/30/ACCN_Launch.png', url: '/live.php?token=STALKER_PRO&id=tim_acc-network', stream_url: 'tim_acc-network', genre: 'USA Sports', isLive: true },
+            { id: 'tim_sec-network', name: 'SEC Network', slug: 'sec-network', logo: 'https://cdn.jsdelivr.net/gh/willthequeencome/img-cdn/images/2NRKBDE2CLIGI5XHHHHMY2BCAQ.jpg', url: '/live.php?token=STALKER_PRO&id=tim_sec-network', stream_url: 'tim_sec-network', genre: 'USA Sports', isLive: true },
+            { id: 'tim_big-ten-network', name: 'Big Ten Network', slug: 'big-ten-network', logo: 'https://gopsusports.com/imgproxy/k91lOV2DCMvY-TlDrKf6wFdFPL2C-VUkzBYcnteT1zs/rs:fit:1980:0:0:0/g:ce:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2dvcHN1c3BvcnRzLXByb2QvMjAyMy8wNy8xMy9yT004VFFtV0t0Y09WOHlsZ1JsZXJKSGFWN0lxNzVLRmlQY3NPUmo3LndlYnA.webp', url: '/live.php?token=STALKER_PRO&id=tim_big-ten-network', stream_url: 'tim_big-ten-network', genre: 'USA Sports', isLive: true },
+            { id: 'tim_espn', name: 'ESPN', slug: 'espn', logo: 'https://a1.espncdn.com/combiner/i?img=%2Fi%2Fespn%2Fespn_logos%2Fespn_red.png', url: '/live.php?token=STALKER_PRO&id=tim_espn', stream_url: 'tim_espn', genre: 'USA Sports', isLive: true },
+            { id: 'tim_espn2', name: 'ESPN2', slug: 'espn2', logo: 'https://discgolf.ultiworld.com/wp-content/uploads/2020/10/ESPN2.png', url: '/live.php?token=STALKER_PRO&id=tim_espn2', stream_url: 'tim_espn2', genre: 'USA Sports', isLive: true },
+            { id: 'tim_espnu', name: 'ESPNU', slug: 'espnu', logo: 'https://i.ibb.co/Lh5jHVDm/ESPNU-logo-1-jpg.webp', url: '/live.php?token=STALKER_PRO&id=tim_espnu', stream_url: 'tim_espnu', genre: 'USA Sports', isLive: true },
+            { id: 'tim_fox-sports-1', name: 'Fox Sports 1 (FS1)', slug: 'fox-sports-1', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/2015_Fox_Sports_1_logo.svg/1280px-2015_Fox_Sports_1_logo.svg.png', url: '/live.php?token=STALKER_PRO&id=tim_fox-sports-1', stream_url: 'tim_fox-sports-1', genre: 'USA Sports', isLive: true },
+            { id: 'tim_fox-sports-2', name: 'Fox Sports 2 (FS2)', slug: 'fox-sports-2', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/FS2_logo_2015.svg/1280px-FS2_logo_2015.svg.png', url: '/live.php?token=STALKER_PRO&id=tim_fox-sports-2', stream_url: 'tim_fox-sports-2', genre: 'USA Sports', isLive: true },
+            { id: 'tim_cbs-sports-network', name: 'CBS Sports Network', slug: 'cbs-sports-network', logo: 'https://www.paramountshop.com/cdn/shop/files/cbssportsnetwork-mobile-min.png', url: '/live.php?token=STALKER_PRO&id=tim_cbs-sports-network', stream_url: 'tim_cbs-sports-network', source: 'timstreams', isLive: true },
+            { id: 'tim_nfl-network', name: 'NFL Network', slug: 'nfl-network', logo: 'https://i.ibb.co/ZRsTndvV/tfki7njrm3y8jycbtkrx.jpg', url: '/live.php?token=STALKER_PRO&id=tim_nfl-network', stream_url: 'tim_nfl-network', source: 'timstreams', isLive: true }
+        ];
+    }
+
+    if (container) container.style.display = 'block';
+    const countEl = document.getElementById('usaSportsLiveChannelsCount');
+    if (countEl) countEl.textContent = `${window.usaSportsChannelsList.length} Channels`;
+
+    shelf.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    window.usaSportsChannelsList.forEach(ch => {
+        const title = ch.name || ch.title || 'USA Sports Channel';
+        const logo = ch.logo || ch.image || 'https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/svg/tv.svg';
+        const card = document.createElement('div');
+        card.className = "w-44 sm:w-52 md:w-60 lg:w-64 shrink-0 aspect-[2/3] rounded-2xl overflow-hidden cursor-pointer relative group shelf-card select-none";
+        card.onclick = () => openFullscreenPlayer(ch, title);
+        card.innerHTML = `
+            <img loading="lazy" decoding="async" src="${logo}" alt="${title}" class="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-500 absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-90 group-hover:opacity-100 transition-opacity z-10 pointer-events-none"></div>
+            <div class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md px-2.5 py-0.5 rounded-md text-[10px] font-bold text-white border border-white/10 flex items-center gap-1 z-20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> USA LIVE
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
+                <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-2xl transform scale-90 md:group-hover:scale-100 transition-transform duration-300">
+                    <svg class="w-5 h-5 fill-black ml-0.5" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                </div>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-3 flex flex-col justify-end z-20">
+                <h3 class="text-xs sm:text-[13px] font-bold text-white truncate tracking-tight drop-shadow" title="${title}">${title}</h3>
+                <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 mt-0.5">
+                    <span class="text-emerald-300 uppercase text-[9px] tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 font-bold">USA SPORTS</span>
+                    <span class="text-emerald-400 font-semibold">1080p HD</span>
+                </div>
+            </div>
+        `;
+        frag.appendChild(card);
+    });
+    shelf.appendChild(frag);
+    triggerLucide(shelf);
+}
+
 function renderLiveNowGrid() {
     const container = document.getElementById('liveNowEventsContainer');
     if (!container) return;
@@ -11550,6 +11814,7 @@ function renderLiveNowGrid() {
     // Render Billboard Spotlight
     renderLiveNowHeroSpotlight(events);
     renderTimStreamsLiveNowShelf();
+    renderUsaSportsLiveShelf();
     if (typeof loadIplReplays === 'function') loadIplReplays();
 
     if (!events.length) {

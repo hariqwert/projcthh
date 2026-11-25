@@ -122,7 +122,17 @@ const DLHD_TO_TIM: Record<string, string> = {
     'abc': 'abc-usa',
     'cbs': 'cbs-usa',
     'nbc': 'nbc-usa',
-    'fox': 'fox-usa'
+    'fox': 'fox-usa',
+    'sec-network': 'secnetwork-usa',
+    'secnetwork': 'secnetwork-usa',
+    'acc-network': 'accnetwork-usa',
+    'accnetwork': 'accnetwork-usa',
+    'big-ten-network': 'bigtennetwork-usa',
+    'bigtennetwork': 'bigtennetwork-usa',
+    'cbs-sports-network': 'cbssportsnetwork-usa',
+    'cbssportsnetwork': 'cbssportsnetwork-usa',
+    'nfl-network': 'nflnetwork-usa',
+    'nflnetwork': 'nflnetwork-usa'
 };
 
 async function resolveChannelStream(rawId: string): Promise<string | null> {
@@ -256,8 +266,7 @@ async function resolveChannelStream(rawId: string): Promise<string | null> {
 
         try {
             const resolvedTim = await resolveTimChannel(timId) || 
-                                await resolveTimChannel(timId.replace(/^ev[_-]?/i, '')) || 
-                                await resolveTimChannel(rawId);
+                                (channelId !== timId ? await resolveTimChannel(channelId) : null);
             if (resolvedTim) {
                 return resolvedTim;
             }
@@ -280,18 +289,12 @@ async function resolveChannelStream(rawId: string): Promise<string | null> {
     let streamUrl: string | null = null;
     let html = '';
 
-    if (isTim || isDlhd || isEmbed) {
-        html = await fetchUrl(`https://ehgembxe.cfd/embed/${encodeURIComponent(channelId)}`, 'https://ehgembxe.cfd/') ||
-               await fetchUrl(`https://timstreams.co.rw/e/${encodeURIComponent(channelId)}`, 'https://timstreams.co.rw/');
+    // Only probe direct embed pages if channelId looks like an embed token (e.g. 2p9ptshb-3537)
+    const isEmbedSlug = /^[a-z0-9]{6,16}(?:-\d+)?$/i.test(channelId) && !/[-_](?:network|sports|news|action|arena|cricket|premier|football|league|channel)/i.test(channelId);
+    if ((isTim || isDlhd || isEmbed) && isEmbedSlug) {
+        html = await fetchUrl(`https://shoewiki.click/${encodeURIComponent(channelId)}`, 'https://shoewiki.click/') ||
+               await fetchUrl(`https://ehgembxe.cfd/embed/${encodeURIComponent(channelId)}`, 'https://ehgembxe.cfd/');
         streamUrl = decodeStreamUrl(html);
-
-        if (!streamUrl && isDlhd) {
-            // Try without -uk suffix
-            const plainId = channelId.replace(/[-_]/g, '').toLowerCase();
-            html = await fetchUrl(`https://ehgembxe.cfd/embed/${encodeURIComponent(plainId)}`, 'https://ehgembxe.cfd/') ||
-                   await fetchUrl(`https://timstreams.co.rw/e/${encodeURIComponent(plainId)}`, 'https://timstreams.co.rw/');
-            streamUrl = decodeStreamUrl(html);
-        }
     }
 
     // 2. Secondary fallback: Try DaddyLive endpoints
@@ -548,6 +551,30 @@ export async function getOrUpdatePlaylist(force: boolean = false): Promise<strin
         { id: 'dlhd-wwe-network', name: '⚡ WWE Network Live 24/7 (DLHD)', genre: 'Proxy Streams', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/WWE_Network_Logo.svg/512px-WWE_Network_Logo.svg.png', source: 'dlhd' },
         { id: 'embed-247-willow-2', name: '⚡ Willow 2 (Embed)', genre: 'Cricket', logo: 'https://upload.wikimedia.org/wikipedia/en/thumb/6/69/Willow_logo.png/512px-Willow_logo.png', source: 'embed' }
     ];
+    // Top 10 Major USA Sports Networks
+    const usaSportsChannels = [
+        { id: 'tim_acc-network', name: '🏈 ACC Network HD', genre: 'USA Sports', logo: 'https://theacc.com/images/2018/11/30/ACCN_Launch.png', source: 'timstreams' },
+        { id: 'tim_sec-network', name: '🏈 SEC Network HD', genre: 'USA Sports', logo: 'https://cdn.jsdelivr.net/gh/willthequeencome/img-cdn/images/2NRKBDE2CLIGI5XHHHHMY2BCAQ.jpg', source: 'timstreams' },
+        { id: 'tim_big-ten-network', name: '🏈 Big Ten Network HD', genre: 'USA Sports', logo: 'https://gopsusports.com/imgproxy/k91lOV2DCMvY-TlDrKf6wFdFPL2C-VUkzBYcnteT1zs/rs:fit:1980:0:0:0/g:ce:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2dvcHN1c3BvcnRzLXByb2QvMjAyMy8wNy8xMy9yT004VFFtV0t0Y09WOHlsZ1JsZXJKSGFWN0lxNzVLRmlQY3NPUmo3LndlYnA.webp', source: 'timstreams' },
+        { id: 'tim_espn', name: '⚡ ESPN USA HD', genre: 'USA Sports', logo: 'https://a1.espncdn.com/combiner/i?img=%2Fi%2Fespn%2Fespn_logos%2Fespn_red.png', source: 'timstreams' },
+        { id: 'tim_espn2', name: '⚡ ESPN2 USA HD', genre: 'USA Sports', logo: 'https://discgolf.ultiworld.com/wp-content/uploads/2020/10/ESPN2.png', source: 'timstreams' },
+        { id: 'tim_espnu', name: '⚡ ESPNU HD', genre: 'USA Sports', logo: 'https://i.ibb.co/Lh5jHVDm/ESPNU-logo-1-jpg.webp', source: 'timstreams' },
+        { id: 'tim_fox-sports-1', name: '⚡ Fox Sports 1 (FS1) HD', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/2015_Fox_Sports_1_logo.svg/1280px-2015_Fox_Sports_1_logo.svg.png', source: 'timstreams' },
+        { id: 'tim_fox-sports-2', name: '⚡ Fox Sports 2 (FS2) HD', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/FS2_logo_2015.svg/1280px-FS2_logo_2015.svg.png', source: 'timstreams' },
+        { id: 'tim_cbs-sports-network', name: '⚡ CBS Sports Network HD', genre: 'USA Sports', logo: 'https://www.paramountshop.com/cdn/shop/files/cbssportsnetwork-mobile-min.png', source: 'timstreams' },
+        { id: 'tim_nfl-network', name: '🏈 NFL Network HD', genre: 'USA Sports', logo: 'https://i.ibb.co/ZRsTndvV/tfki7njrm3y8jycbtkrx.jpg', source: 'timstreams' }
+    ];
+    usaSportsChannels.forEach(c => {
+        addChannelToCatalog({
+            channel_id: c.id,
+            stream_url: c.id,
+            name: c.name,
+            genre: c.genre,
+            logo: c.logo,
+            source: c.source
+        });
+    });
+
     curatedProxyStreams.forEach(c => {
         addChannelToCatalog({
             channel_id: c.id,
@@ -732,7 +759,8 @@ router.get(['/api/resolve_stream', '/api/resolve_stream/:id', '/api/resolve_stre
             let proxiedUrl = streamUrl;
             if (streamUrl.startsWith('http://') || streamUrl.startsWith('https://')) {
                 if (!streamUrl.includes('/live.php') && !streamUrl.includes('/api/mdtv/manifest/') && !streamUrl.includes('/stream_proxy.php')) {
-                    proxiedUrl = `/live.php?url=${encodeURIComponent(streamUrl)}`;
+                    const idParam = channelId ? `&id=${encodeURIComponent(channelId)}` : '';
+                    proxiedUrl = `/live.php?url=${encodeURIComponent(streamUrl)}${idParam}`;
                 }
             } else if (streamUrl.startsWith('/')) {
                 proxiedUrl = streamUrl;
@@ -1259,6 +1287,31 @@ router.get('/api/sports/timstreams/channels', async (req: Request, res: Response
     }
 });
 
+router.get(['/api/sports/usa-channels', '/api/sports/us-channels'], async (req: Request, res: Response) => {
+    try {
+        const usaChannels = [
+            { id: 'tim_acc-network', name: 'ACC Network', slug: 'acc-network', genre: 'USA Sports', logo: 'https://theacc.com/images/2018/11/30/ACCN_Launch.png', url: '/live.php?token=STALKER_PRO&id=tim_acc-network', stream_url: 'tim_acc-network', source: 'timstreams', isLive: true },
+            { id: 'tim_sec-network', name: 'SEC Network', slug: 'sec-network', genre: 'USA Sports', logo: 'https://cdn.jsdelivr.net/gh/willthequeencome/img-cdn/images/2NRKBDE2CLIGI5XHHHHMY2BCAQ.jpg', url: '/live.php?token=STALKER_PRO&id=tim_sec-network', stream_url: 'tim_sec-network', source: 'timstreams', isLive: true },
+            { id: 'tim_big-ten-network', name: 'Big Ten Network', slug: 'big-ten-network', genre: 'USA Sports', logo: 'https://gopsusports.com/imgproxy/k91lOV2DCMvY-TlDrKf6wFdFPL2C-VUkzBYcnteT1zs/rs:fit:1980:0:0:0/g:ce:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2dvcHN1c3BvcnRzLXByb2QvMjAyMy8wNy8xMy9yT004VFFtV0t0Y09WOHlsZ1JsZXJKSGFWN0lxNzVLRmlQY3NPUmo3LndlYnA.webp', url: '/live.php?token=STALKER_PRO&id=tim_big-ten-network', stream_url: 'tim_big-ten-network', source: 'timstreams', isLive: true },
+            { id: 'tim_espn', name: 'ESPN', slug: 'espn', genre: 'USA Sports', logo: 'https://a1.espncdn.com/combiner/i?img=%2Fi%2Fespn%2Fespn_logos%2Fespn_red.png', url: '/live.php?token=STALKER_PRO&id=tim_espn', stream_url: 'tim_espn', source: 'timstreams', isLive: true },
+            { id: 'tim_espn2', name: 'ESPN2', slug: 'espn2', genre: 'USA Sports', logo: 'https://discgolf.ultiworld.com/wp-content/uploads/2020/10/ESPN2.png', url: '/live.php?token=STALKER_PRO&id=tim_espn2', stream_url: 'tim_espn2', source: 'timstreams', isLive: true },
+            { id: 'tim_espnu', name: 'ESPNU', slug: 'espnu', genre: 'USA Sports', logo: 'https://i.ibb.co/Lh5jHVDm/ESPNU-logo-1-jpg.webp', url: '/live.php?token=STALKER_PRO&id=tim_espnu', stream_url: 'tim_espnu', source: 'timstreams', isLive: true },
+            { id: 'tim_fox-sports-1', name: 'Fox Sports 1 (FS1)', slug: 'fox-sports-1', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/2015_Fox_Sports_1_logo.svg/1280px-2015_Fox_Sports_1_logo.svg.png', url: '/live.php?token=STALKER_PRO&id=tim_fox-sports-1', stream_url: 'tim_fox-sports-1', source: 'timstreams', isLive: true },
+            { id: 'tim_fox-sports-2', name: 'Fox Sports 2 (FS2)', slug: 'fox-sports-2', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/FS2_logo_2015.svg/1280px-FS2_logo_2015.svg.png', url: '/live.php?token=STALKER_PRO&id=tim_fox-sports-2', stream_url: 'tim_fox-sports-2', source: 'timstreams', isLive: true },
+            { id: 'tim_cbs-sports-network', name: 'CBS Sports Network', slug: 'cbs-sports-network', genre: 'USA Sports', logo: 'https://www.paramountshop.com/cdn/shop/files/cbssportsnetwork-mobile-min.png', url: '/live.php?token=STALKER_PRO&id=tim_cbs-sports-network', stream_url: 'tim_cbs-sports-network', source: 'timstreams', isLive: true },
+            { id: 'tim_nfl-network', name: 'NFL Network', slug: 'nfl-network', genre: 'USA Sports', logo: 'https://i.ibb.co/ZRsTndvV/tfki7njrm3y8jycbtkrx.jpg', url: '/live.php?token=STALKER_PRO&id=tim_nfl-network', stream_url: 'tim_nfl-network', source: 'timstreams', isLive: true }
+        ];
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.json({
+            status: 'success',
+            count: usaChannels.length,
+            channels: usaChannels
+        });
+    } catch (e: any) {
+        res.status(500).json({ status: 'error', message: e?.message });
+    }
+});
+
 async function getProxyStreamsList(): Promise<any[]> {
     const list: any[] = [];
     const seen = new Set<string>();
@@ -1347,6 +1400,30 @@ async function getProxyStreamsList(): Promise<any[]> {
         { id: 'dlhd-wwe-network', name: '⚡ WWE Network Live 24/7 (DLHD)', genre: 'Proxy Streams', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/WWE_Network_Logo.svg/512px-WWE_Network_Logo.svg.png', source: 'dlhd' },
         { id: 'embed-247-willow-2', name: '⚡ Willow 2 (Embed)', genre: 'Cricket', logo: 'https://upload.wikimedia.org/wikipedia/en/thumb/6/69/Willow_logo.png/512px-Willow_logo.png', source: 'embed' }
     ];
+
+    // Top 10 Major USA Sports Networks
+    const usaSportsChannels = [
+        { id: 'tim_acc-network', name: '🏈 ACC Network HD', genre: 'USA Sports', logo: 'https://theacc.com/images/2018/11/30/ACCN_Launch.png', source: 'timstreams' },
+        { id: 'tim_sec-network', name: '🏈 SEC Network HD', genre: 'USA Sports', logo: 'https://cdn.jsdelivr.net/gh/willthequeencome/img-cdn/images/2NRKBDE2CLIGI5XHHHHMY2BCAQ.jpg', source: 'timstreams' },
+        { id: 'tim_big-ten-network', name: '🏈 Big Ten Network HD', genre: 'USA Sports', logo: 'https://gopsusports.com/imgproxy/k91lOV2DCMvY-TlDrKf6wFdFPL2C-VUkzBYcnteT1zs/rs:fit:1980:0:0:0/g:ce:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2dvcHN1c3BvcnRzLXByb2QvMjAyMy8wNy8xMy9yT004VFFtV0t0Y09WOHlsZ1JsZXJKSGFWN0lxNzVLRmlQY3NPUmo3LndlYnA.webp', source: 'timstreams' },
+        { id: 'tim_espn', name: '⚡ ESPN USA HD', genre: 'USA Sports', logo: 'https://a1.espncdn.com/combiner/i?img=%2Fi%2Fespn%2Fespn_logos%2Fespn_red.png', source: 'timstreams' },
+        { id: 'tim_espn2', name: '⚡ ESPN2 USA HD', genre: 'USA Sports', logo: 'https://discgolf.ultiworld.com/wp-content/uploads/2020/10/ESPN2.png', source: 'timstreams' },
+        { id: 'tim_espnu', name: '⚡ ESPNU HD', genre: 'USA Sports', logo: 'https://i.ibb.co/Lh5jHVDm/ESPNU-logo-1-jpg.webp', source: 'timstreams' },
+        { id: 'tim_fox-sports-1', name: '⚡ Fox Sports 1 (FS1) HD', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/2015_Fox_Sports_1_logo.svg/1280px-2015_Fox_Sports_1_logo.svg.png', source: 'timstreams' },
+        { id: 'tim_fox-sports-2', name: '⚡ Fox Sports 2 (FS2) HD', genre: 'USA Sports', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/FS2_logo_2015.svg/1280px-FS2_logo_2015.svg.png', source: 'timstreams' },
+        { id: 'tim_cbs-sports-network', name: '⚡ CBS Sports Network HD', genre: 'USA Sports', logo: 'https://www.paramountshop.com/cdn/shop/files/cbssportsnetwork-mobile-min.png', source: 'timstreams' },
+        { id: 'tim_nfl-network', name: '🏈 NFL Network HD', genre: 'USA Sports', logo: 'https://i.ibb.co/ZRsTndvV/tfki7njrm3y8jycbtkrx.jpg', source: 'timstreams' }
+    ];
+    usaSportsChannels.forEach(c => {
+        addChannelToCatalog({
+            channel_id: c.id,
+            stream_url: c.id,
+            name: c.name,
+            genre: c.genre,
+            logo: c.logo,
+            source: c.source
+        });
+    });
 
     curatedProxyStreams.forEach(c => {
         add({

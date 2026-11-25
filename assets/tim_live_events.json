@@ -3,1811 +3,758 @@
     "category": "Events",
     "events": [
       {
-        "url": "arsenal-v-newcastle-united-401879232",
-        "name": "Arsenal @ Newcastle United",
-        "logo": "/img/premierleague-401879232.png",
+        "url": "gateway-dirt-nationals-build",
+        "name": "Eibach Gateway Dirt Nationals Track Build",
+        "logo": "https://d2779tscntxxsw.cloudfront.net/6afb41a889255.png",
+        "genre": 2,
+        "sub_genre": 2,
+        "time": "2026-11-25T09:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Floracing",
+            "url": "https://shoewiki.click/42gmsvz7-8577",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "barcelona-v-sabah-fk-ucl-401915378",
+        "name": "Barcelona @ Sabah FK",
+        "logo": "/img/ucl-401915378.png",
         "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T12:45",
+        "isevent": true,
+        "vip": false,
+        "featured": true,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "TNT Sports 4",
+            "url": "https://shoewiki.click/3u2rfhmp-9559",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "villarreal-v-slavia-prague-ucl-401915293",
+        "name": "Villarreal @ Slavia Prague",
+        "logo": "/img/ucl-401915293.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T12:45",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "TNT Sports 5",
+            "url": "https://shoewiki.click/eajj1rlm-2520",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "thor-mini-os-at-gatorback-cycle-park",
+        "name": "Thor Mini O's at Gatorback Cycle Park",
+        "logo": "https://d2779tscntxxsw.cloudfront.net/6af363f25054a.png",
+        "genre": 2,
+        "sub_genre": 2,
+        "time": "2026-11-25T13:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Floracing",
+            "url": "https://shoewiki.click/34nwq3q9-1156",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "west-bromwich-albion-v-bolton-wanderers-401880140",
+        "name": "West Bromwich Albion @ Bolton Wanderers",
+        "logo": "/img/eflchampionship-401880140.png",
+        "genre": 1,
+        "sub_genre": 13,
+        "time": "2026-11-25T14:45",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Sky Sports+",
+            "url": "https://shoewiki.click/u42hzyo5-7219",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "birmingham-city-v-burnley-401880139",
+        "name": "Birmingham City @ Burnley",
+        "logo": "/img/eflchampionship-401880139.png",
+        "genre": 1,
+        "sub_genre": 13,
+        "time": "2026-11-25T14:45",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Sky Sports+",
+            "url": "https://shoewiki.click/ylmdv433-2471",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "blackburn-rovers-v-watford-401880137",
+        "name": "Blackburn Rovers @ Watford",
+        "logo": "/img/eflchampionship-401880137.png",
+        "genre": 1,
+        "sub_genre": 13,
+        "time": "2026-11-25T14:45",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Sky Sports+",
+            "url": "https://shoewiki.click/fgwufvcx-3594",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "millwall-v-stoke-city-401880138",
+        "name": "Millwall @ Stoke City",
+        "logo": "/img/eflchampionship-401880138.png",
+        "genre": 1,
+        "sub_genre": 13,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Sky Sports+",
+            "url": "https://shoewiki.click/m6zcwic8-7738",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "viking-fk-v-atletico-madrid-ucl-401915291",
+        "name": "Viking FK @ Atlético Madrid",
+        "logo": "/img/ucl-401915291.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/0do73nc8-7478",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "liverpool-v-club-brugge-ucl-401915292",
+        "name": "Liverpool @ Club Brugge",
+        "logo": "/img/ucl-401915292.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/4qzhgax9-4696",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "vfb-stuttgart-v-internazionale-ucl-401915376",
+        "name": "VfB Stuttgart @ Internazionale",
+        "logo": "/img/ucl-401915376.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/pni9wqva-998",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "bayern-munich-v-lille-ucl-401915377",
+        "name": "Bayern Munich @ Lille",
+        "logo": "/img/ucl-401915377.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/ggtu39n8-1975",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "as-roma-v-paris-saint-germain-ucl-401915374",
+        "name": "AS Roma @ Paris Saint-Germain",
+        "logo": "/img/ucl-401915374.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/rstp8szm-4498",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "fenerbahce-v-shakhtar-donetsk-ucl-401915375",
+        "name": "Fenerbahce @ Shakhtar Donetsk",
+        "logo": "/img/ucl-401915375.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/n5gl9x8l-5968",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "manchester-united-v-sporting-cp-ucl-401915373",
+        "name": "Manchester United @ Sporting CP",
+        "logo": "/img/ucl-401915373.png",
+        "genre": 1,
+        "sub_genre": 7,
+        "time": "2026-11-25T15:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "Stan Sport",
+            "url": "https://shoewiki.click/faeedmr7-6030",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "miami-heat-v-philadelphia-76ers-401909317",
+        "name": "Miami Heat @ Philadelphia 76ers",
+        "logo": "/img/nba-401909317.png",
+        "genre": 7,
         "sub_genre": 1,
-        "time": "2026-11-21T12:30",
+        "time": "2026-11-25T17:00",
         "isevent": true,
         "vip": false,
-        "featured": true,
         "viewers": 0,
         "streams": [
           {
-            "name": "Sky Sports Premier League",
-            "url": "https://shoewiki.click/kzd3hrqz-1386",
-            "vip": false
-          },
-          {
-            "name": "Sky Sports UHD1",
-            "url": "https://shoewiki.click/t7qnwt79-1768",
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/wyqyqfg0-6392",
             "vip": false
           }
         ]
       },
       {
-        "url": "ufc-fight-night-prochazka-vs-stirling-ufc-600061665",
-        "name": "UFC Fight Night: Procházka vs. Stirling",
-        "logo": "/img/112126-ufc-fight-night-prochazka-vs-stirling-EVENT-ART.jpg",
-        "genre": 3,
-        "time": "2026-11-21T10:00",
+        "url": "pbr-ridepass",
+        "name": "PBR RidePass",
+        "logo": "https://d2779tscntxxsw.cloudfront.net/68150c778dbc1.png",
+        "genre": 2,
+        "sub_genre": 2,
+        "time": "2026-11-25T17:00",
         "isevent": true,
         "vip": false,
-        "featured": true,
         "viewers": 0,
         "streams": [
           {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/gxuoyeoq-7269",
+            "name": "Floracing",
+            "url": "https://shoewiki.click/ph13v1ca-580",
             "vip": false
           }
         ]
       },
       {
-        "url": "xtb-ksw-123-mircea-vs-held",
-        "name": "XTB KSW 123: MIRCEA vs HELD",
-        "logo": "/img/1795000139-ksw123-wwww.jpg",
-        "genre": 3,
-        "time": "2026-11-21T12:30",
-        "isevent": true,
-        "vip": false,
-        "featured": true,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CANAL+ Extra 2",
-            "url": "https://shoewiki.click/fudllnwj-5837",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "paris-saint-germain-v-nice-401876398",
-        "name": "Paris Saint-Germain @ Nice",
-        "logo": "/img/ligue1-401876398.png",
+        "url": "corinthians-v-atletico-mg-401841319",
+        "name": "Corinthians @ Atlético-MG",
+        "logo": "/img/brasileirao-401841319.png",
         "genre": 1,
-        "sub_genre": 4,
-        "time": "2026-11-21T11:15",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "beIN Sports Connect 3 (USA)",
-            "url": "https://shoewiki.click/2e3uhhu1-7303",
-            "vip": false
-          },
-          {
-            "name": "beIN Sports (USA)",
-            "url": "https://shoewiki.click/9shjacii-3574",
-            "vip": false
-          },
-          {
-            "name": "DAZN France",
-            "url": "https://shoewiki.click/wbzwn76v-4570",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "gornik-zabrze-v-zaglebie-lubin-ekstraklasa-2490316",
-        "name": "Górnik Zabrze @ Zagłębie Lubin",
-        "logo": "/img/ekstraklasa-2490316.png",
-        "genre": 1,
-        "sub_genre": 21,
-        "time": "2026-11-21T11:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CANAL+ Sport 3 PL",
-            "url": "https://shoewiki.click/f9q2whgc-1667",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "as-roma-v-parma-401874967",
-        "name": "AS Roma @ Parma",
-        "logo": "/img/seriea-401874967.png",
-        "genre": 1,
-        "sub_genre": 5,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/dxqg4s5u-4393",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "byu-cougars-v-kansas-jayhawks-401856866",
-        "name": "BYU Cougars @ Kansas Jayhawks",
-        "logo": "/img/cfb-401856866.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ABC",
-            "url": "https://shoewiki.click/nhmzkzez-8425",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "colorado-buffaloes-v-cincinnati-bearcats-401856867",
-        "name": "Colorado Buffaloes @ Cincinnati Bearcats",
-        "logo": "/img/cfb-401856867.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/bxgxbnyq-2823",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "east-carolina-pirates-v-army-black-knights-401862831",
-        "name": "East Carolina Pirates @ Army Black Knights",
-        "logo": "/img/cfb-401862831.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CBSSN",
-            "url": "https://shoewiki.click/9c2jwr40-6384",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "memphis-tigers-v-navy-midshipmen-401862834",
-        "name": "Memphis Tigers @ Navy Midshipmen",
-        "logo": "/img/cfb-401862834.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN2",
-            "url": "https://shoewiki.click/33jhpzfr-5800",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "north-texas-mean-green-v-tulane-green-wave-401862835",
-        "name": "North Texas Mean Green @ Tulane Green Wave",
-        "logo": "/img/cfb-401862835.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPNU",
-            "url": "https://shoewiki.click/u2zt5c5h-5493",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "northwestern-wildcats-v-minnesota-golden-gophers-401858530",
-        "name": "Northwestern Wildcats @ Minnesota Golden Gophers",
-        "logo": "/img/cfb-401858530.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "FS1",
-            "url": "https://shoewiki.click/f4ijr4sl-5241",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "syracuse-orange-v-boston-college-eagles-401858309",
-        "name": "Syracuse Orange @ Boston College Eagles",
-        "logo": "/img/cfb-401858309.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ACC Network",
-            "url": "https://shoewiki.click/aqwidk96-7603",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "vanderbilt-commodores-v-florida-gators-401856748",
-        "name": "Vanderbilt Commodores @ Florida Gators",
-        "logo": "/img/cfb-401856748.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "SEC Network",
-            "url": "https://shoewiki.click/h4wvvvyf-2016",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "wake-forest-demon-deacons-v-georgia-tech-yellow-jackets-401858310",
-        "name": "Wake Forest Demon Deacons @ Georgia Tech Yellow Jackets",
-        "logo": "/img/cfb-401858310.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN",
-            "url": "https://shoewiki.click/o9bl8cai-8235",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "wisconsin-badgers-v-purdue-boilermakers-401858533",
-        "name": "Wisconsin Badgers @ Purdue Boilermakers",
-        "logo": "/img/cfb-401858533.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NBC",
-            "url": "https://shoewiki.click/bdl7my34-2029",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "north-carolina-tar-heels-v-virginia-cavaliers-401858305",
-        "name": "North Carolina Tar Heels @ Virginia Cavaliers",
-        "logo": "/img/cfb-401858305.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CW",
-            "url": "https://shoewiki.click/8x015102-839",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "real-betis-v-sevilla-401882797",
-        "name": "Real Betis @ Sevilla",
-        "logo": "/img/laliga-401882797.png",
-        "genre": 1,
-        "sub_genre": 2,
-        "time": "2026-11-21T12:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "SuperSport LaLiga",
-            "url": "https://shoewiki.click/k8j5ueyz-9538",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "vfb-stuttgart-v-schalke-04-401884729",
-        "name": "VfB Stuttgart @ Schalke 04",
-        "logo": "/img/bundesliga-401884729.png",
-        "genre": 1,
-        "sub_genre": 3,
-        "time": "2026-11-21T12:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Sky Sport Bundesliga",
-            "url": "https://shoewiki.click/bsudwrf4-4754",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "barracas-central-v-defensa-y-justicia-401933758",
-        "name": "Barracas Central @ Defensa y Justicia",
-        "logo": "/img/argentina-401933758.png",
-        "genre": 1,
-        "sub_genre": 20,
-        "time": "2026-11-21T13:00",
+        "sub_genre": 19,
+        "time": "2026-11-25T18:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "Fanatiz",
-            "url": "https://shoewiki.click/kuyqkl2b-391",
+            "url": "https://shoewiki.click/88endply-8839",
             "vip": false
           }
         ]
       },
       {
-        "url": "edmonton-oilers-v-carolina-hurricanes-401892754",
-        "name": "Edmonton Oilers @ Carolina Hurricanes",
-        "logo": "/img/nhl-401892754.png",
-        "genre": 11,
+        "url": "chicago-bulls-v-charlotte-hornets-401909318",
+        "name": "Chicago Bulls @ Charlotte Hornets",
+        "logo": "/img/nba-401909318.png",
+        "genre": 7,
         "sub_genre": 1,
-        "time": "2026-11-21T13:00",
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
-            "name": "NHL Net",
-            "url": "https://shoewiki.click/kelcwql2-6649",
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/d447isgn-3778",
             "vip": false
           }
         ]
       },
       {
-        "url": "houston-cougars-v-west-virginia-mountaineers-401856868",
-        "name": "Houston Cougars @ West Virginia Mountaineers",
-        "logo": "/img/cfb-401856868.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T13:00",
+        "url": "winnipeg-jets-v-boston-bruins-401892781",
+        "name": "Winnipeg Jets @ Boston Bruins",
+        "logo": "/img/nhl-401892781.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "ESPN+",
+            "url": "https://shoewiki.click/8o9ecas8-5005",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "new-york-rangers-v-buffalo-sabres-401892782",
+        "name": "New York Rangers @ Buffalo Sabres",
+        "logo": "/img/nhl-401892782.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "ESPN+",
+            "url": "https://shoewiki.click/k4vfmtl2-2976",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "carolina-hurricanes-v-tampa-bay-lightning-401892783",
+        "name": "Carolina Hurricanes @ Tampa Bay Lightning",
+        "logo": "/img/nhl-401892783.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "TNT",
-            "url": "https://shoewiki.click/2szx41ik-3419",
+            "url": "https://shoewiki.click/2szx41ik-8573",
             "vip": false
           }
         ]
       },
       {
-        "url": "milwaukee-bucks-v-philadelphia-76ers-401910023",
-        "name": "Milwaukee Bucks @ Philadelphia 76ers",
-        "logo": "/img/nba-401910023.png",
-        "genre": 7,
+        "url": "ottawa-senators-v-florida-panthers-401892784",
+        "name": "Ottawa Senators @ Florida Panthers",
+        "logo": "/img/nhl-401892784.png",
+        "genre": 11,
         "sub_genre": 1,
-        "time": "2026-11-21T13:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NBA League Pass",
-            "url": "https://shoewiki.click/gz7fd8py-637",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "western-kentucky-hilltoppers-v-liberty-flames-401871080",
-        "name": "Western Kentucky Hilltoppers @ Liberty Flames",
-        "logo": "/img/cfb-401871080.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T13:00",
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/z5swuo3e-4980",
+            "url": "https://shoewiki.click/dshkq1be-8165",
             "vip": false
           }
         ]
       },
       {
-        "url": "charlotte-49ers-v-tulsa-golden-hurricane-401862832",
-        "name": "Charlotte 49ers @ Tulsa Golden Hurricane",
-        "logo": "/img/cfb-401862832.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:00",
+        "url": "st-louis-blues-v-new-york-islanders-401892785",
+        "name": "St. Louis Blues @ New York Islanders",
+        "logo": "/img/nhl-401892785.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/k5f85evz-4866",
+            "url": "https://shoewiki.click/xlwr6h41-130",
             "vip": false
           }
         ]
       },
       {
-        "url": "middle-tennessee-blue-raiders-v-sam-houston-bearkats-401871081",
-        "name": "Middle Tennessee Blue Raiders @ Sam Houston Bearkats",
-        "logo": "/img/cfb-401871081.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:00",
+        "url": "calgary-flames-v-pittsburgh-penguins-401892786",
+        "name": "Calgary Flames @ Pittsburgh Penguins",
+        "logo": "/img/nhl-401892786.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/7bi9hywi-2032",
+            "url": "https://shoewiki.click/780zsamf-5385",
             "vip": false
           }
         ]
       },
       {
-        "url": "missouri-state-bears-v-jacksonville-state-gamecocks-401871079",
-        "name": "Missouri State Bears @ Jacksonville State Gamecocks",
-        "logo": "/img/cfb-401871079.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:00",
+        "url": "philadelphia-flyers-v-washington-capitals-401892787",
+        "name": "Philadelphia Flyers @ Washington Capitals",
+        "logo": "/img/nhl-401892787.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/1jkgtwtd-2900",
+            "url": "https://shoewiki.click/9pws4t9n-2",
             "vip": false
           }
         ]
       },
       {
-        "url": "philadelphia-union-v-new-england-revolution-401933733",
-        "name": "Philadelphia Union @ New England Revolution",
-        "logo": "/img/mls-401933733.png",
-        "genre": 1,
-        "sub_genre": 6,
-        "time": "2026-11-21T14:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "MLS Season Pass",
-            "url": "https://shoewiki.click/u3ymbx9x-6542",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "wisla-krakow-v-radomiak-radom-ekstraklasa-2490322",
-        "name": "Wisła Kraków @ Radomiak Radom",
-        "logo": "/img/ekstraklasa-2490322.png",
-        "genre": 1,
-        "sub_genre": 21,
-        "time": "2026-11-21T14:15",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CANAL+ Sport 3 PL",
-            "url": "https://shoewiki.click/f9q2whgc-2680",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "flamengo-v-palmeiras-401841322",
-        "name": "Flamengo @ Palmeiras",
-        "logo": "/img/brasileirao-401841322.png",
-        "genre": 1,
-        "sub_genre": 19,
-        "time": "2026-11-21T14:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Fanatiz",
-            "url": "https://shoewiki.click/r7vsis9i-3216",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "iowa-hawkeyes-v-illinois-fighting-illini-401858527",
-        "name": "Iowa Hawkeyes @ Illinois Fighting Illini",
-        "logo": "/img/cfb-401858527.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "BTN",
-            "url": "https://shoewiki.click/tkdttav3-4166",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "south-florida-bulls-v-florida-atlantic-owls-401862833",
-        "name": "South Florida Bulls @ Florida Atlantic Owls",
-        "logo": "/img/cfb-401862833.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:30",
+        "url": "new-jersey-devils-v-columbus-blue-jackets-401892788",
+        "name": "New Jersey Devils @ Columbus Blue Jackets",
+        "logo": "/img/nhl-401892788.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/goq5hnsa-320",
+            "url": "https://shoewiki.click/v6joqwto-8338",
             "vip": false
           }
         ]
       },
       {
-        "url": "ul-monroe-warhawks-v-app-state-mountaineers-401869929",
-        "name": "UL Monroe Warhawks @ App State Mountaineers",
-        "logo": "/img/cfb-401869929.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T14:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/hhk6ay9e-4686",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "aj-auxerre-v-as-monaco-401876399",
-        "name": "AJ Auxerre @ AS Monaco",
-        "logo": "/img/ligue1-401876399.png",
-        "genre": 1,
-        "sub_genre": 4,
-        "time": "2026-11-21T14:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "beIN Sports Connect 6 (USA)",
-            "url": "https://shoewiki.click/qgqn15yp-5120",
-            "vip": false
-          },
-          {
-            "name": "beIN Sports (USA)",
-            "url": "https://shoewiki.click/9shjacii-1018",
-            "vip": false
-          },
-          {
-            "name": "DAZN France",
-            "url": "https://shoewiki.click/k5hdpcf9-1261",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "brest-v-strasbourg-401876396",
-        "name": "Brest @ Strasbourg",
-        "logo": "/img/ligue1-401876396.png",
-        "genre": 1,
-        "sub_genre": 4,
-        "time": "2026-11-21T14:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "beIN Sports Connect 7 (USA)",
-            "url": "https://shoewiki.click/hpebxr7k-7847",
-            "vip": false
-          },
-          {
-            "name": "DAZN France",
-            "url": "https://shoewiki.click/q7lf0036-8790",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "lyon-v-lille-401876402",
-        "name": "Lyon @ Lille",
-        "logo": "/img/ligue1-401876402.png",
-        "genre": 1,
-        "sub_genre": 4,
-        "time": "2026-11-21T14:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "beIN Sports Connect 8 (USA)",
-            "url": "https://shoewiki.click/mbkey9iq-7660",
-            "vip": false
-          },
-          {
-            "name": "DAZN France",
-            "url": "https://shoewiki.click/m2cp3qpw-2830",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "torino-v-napoli-401875067",
-        "name": "Torino @ Napoli",
-        "logo": "/img/seriea-401875067.png",
-        "genre": 1,
-        "sub_genre": 5,
-        "time": "2026-11-21T14:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/de11qb3k-2468",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "toulouse-v-lens-401876403",
-        "name": "Toulouse @ Lens",
-        "logo": "/img/ligue1-401876403.png",
-        "genre": 1,
-        "sub_genre": 4,
-        "time": "2026-11-21T14:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "beIN Sports Connect 3 (USA)",
-            "url": "https://shoewiki.click/2e3uhhu1-3885",
-            "vip": false
-          },
-          {
-            "name": "beIN Sports Xtra (USA)",
-            "url": "https://shoewiki.click/21pherh9-73",
-            "vip": false
-          },
-          {
-            "name": "DAZN France",
-            "url": "https://shoewiki.click/shz1qjei-3529",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "celta-vigo-v-real-madrid-401882798",
-        "name": "Celta Vigo @ Real Madrid",
-        "logo": "/img/laliga-401882798.png",
-        "genre": 1,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/p5znlzcc-4156",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "coastal-carolina-chanticleers-v-louisiana-ragin-cajuns-401869946",
-        "name": "Coastal Carolina Chanticleers @ Louisiana Ragin' Cajuns",
-        "logo": "/img/cfb-401869946.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/7em70jka-1767",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "delaware-blue-hens-v-new-mexico-state-aggies-401871077",
-        "name": "Delaware Blue Hens @ New Mexico State Aggies",
-        "logo": "/img/cfb-401871077.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/4d9vn2fh-7637",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "florida-international-panthers-v-kennesaw-state-owls-401871078",
-        "name": "Florida International Panthers @ Kennesaw State Owls",
-        "logo": "/img/cfb-401871078.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/d980dd46-2626",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "independiente-v-argentinos-juniors-401933755",
-        "name": "Independiente @ Argentinos Juniors",
-        "logo": "/img/argentina-401933755.png",
+        "url": "independiente-rivadavia-v-boca-juniors-401933757",
+        "name": "Independiente Rivadavia @ Boca Juniors",
+        "logo": "/img/argentina-401933757.png",
         "genre": 1,
         "sub_genre": 20,
-        "time": "2026-11-21T15:00",
+        "time": "2026-11-25T19:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "Fanatiz",
-            "url": "https://shoewiki.click/sot6bdaf-166",
+            "url": "https://shoewiki.click/fn4tx5xg-2206",
             "vip": false
           }
         ]
       },
       {
-        "url": "arkansas-razorbacks-v-texas-longhorns-401856755",
-        "name": "Arkansas Razorbacks @ Texas Longhorns",
-        "logo": "/img/cfb-401856755.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN",
-            "url": "https://shoewiki.click/o9bl8cai-1057",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "chicago-blackhawks-v-calgary-flames-401892755",
-        "name": "Chicago Blackhawks @ Calgary Flames",
-        "logo": "/img/nhl-401892755.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/qn351586-7418",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "coritiba-v-bahia-401841327",
-        "name": "Coritiba @ Bahia",
-        "logo": "/img/brasileirao-401841327.png",
-        "genre": 1,
-        "sub_genre": 19,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Fanatiz",
-            "url": "https://shoewiki.click/gtpupe3d-1642",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "lsu-tigers-v-tennessee-volunteers-401856754",
-        "name": "LSU Tigers @ Tennessee Volunteers",
-        "logo": "/img/cfb-401856754.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ABC",
-            "url": "https://shoewiki.click/nhmzkzez-8847",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "nc-state-wolfpack-v-florida-state-seminoles-401858304",
-        "name": "NC State Wolfpack @ Florida State Seminoles",
-        "logo": "/img/cfb-401858304.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ACC Network",
-            "url": "https://shoewiki.click/aqwidk96-4003",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "old-dominion-monarchs-v-uconn-huskies-401861968",
-        "name": "Old Dominion Monarchs @ UConn Huskies",
-        "logo": "/img/cfb-401861968.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CBSSN",
-            "url": "https://shoewiki.click/9c2jwr40-8349",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "rutgers-scarlet-knights-v-penn-state-nittany-lions-401858532",
-        "name": "Rutgers Scarlet Knights @ Penn State Nittany Lions",
-        "logo": "/img/cfb-401858532.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "FS1",
-            "url": "https://shoewiki.click/f4ijr4sl-5241",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "samford-bulldogs-v-auburn-tigers-401856747",
-        "name": "Samford Bulldogs @ Auburn Tigers",
-        "logo": "/img/cfb-401856747.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "SEC Network",
-            "url": "https://shoewiki.click/h4wvvvyf-9629",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "ucla-bruins-v-michigan-wolverines-401858528",
-        "name": "UCLA Bruins @ Michigan Wolverines",
-        "logo": "/img/cfb-401858528.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CBS",
-            "url": "https://shoewiki.click/ngmu9mth-4479",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "texas-a-m-aggies-v-oklahoma-sooners-401856752",
-        "name": "Texas A&amp;M Aggies @ Oklahoma Sooners",
-        "logo": "/img/cfb-401856752.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T15:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN2",
-            "url": "https://shoewiki.click/33jhpzfr-6717",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "georgia-southern-eagles-v-troy-trojans-401869953",
-        "name": "Georgia Southern Eagles @ Troy Trojans",
-        "logo": "/img/cfb-401869953.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T16:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/ca5uzg38-5220",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "georgia-state-panthers-v-marshall-thundering-herd-401869958",
-        "name": "Georgia State Panthers @ Marshall Thundering Herd",
-        "logo": "/img/cfb-401869958.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T16:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/vbt1h86i-7861",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "northern-illinois-huskies-v-north-dakota-state-bison-401864543",
-        "name": "Northern Illinois Huskies @ North Dakota State Bison",
-        "logo": "/img/cfb-401864543.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T16:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CW",
-            "url": "https://shoewiki.click/8x015102-8140",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "portland-timbers-v-fc-dallas-401933732",
-        "name": "Portland Timbers @ FC Dallas",
-        "logo": "/img/mls-401933732.png",
-        "genre": 1,
-        "sub_genre": 6,
-        "time": "2026-11-21T16:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "MLS Season Pass",
-            "url": "https://shoewiki.click/k9imw90p-6752",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "south-alabama-jaguars-v-southern-miss-golden-eagles-401871101",
-        "name": "South Alabama Jaguars @ Southern Miss Golden Eagles",
-        "logo": "/img/cfb-401871101.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T16:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/tmp2owhv-3895",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "usac-chase-johnson-classic-at-merced-speedway",
-        "name": "USAC Chase Johnson Classic at Merced Speedway",
-        "logo": "https://d2779tscntxxsw.cloudfront.net/697b86f52513b.png",
-        "genre": 2,
-        "sub_genre": 2,
-        "time": "2026-11-21T16:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Floracing",
-            "url": "https://shoewiki.click/a2xihr0g-4872",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "snowball-derby-preview-at-5-flags-speedway",
-        "name": "Snowball Derby Preview at 5 Flags Speedway",
-        "logo": "https://d2779tscntxxsw.cloudfront.net/6a7103b7073cd.png",
-        "genre": 2,
-        "sub_genre": 2,
-        "time": "2026-11-21T17:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Floracing",
-            "url": "https://shoewiki.click/a2x52sab-1045",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "buffalo-sabres-v-florida-panthers-401892756",
-        "name": "Buffalo Sabres @ Florida Panthers",
-        "logo": "/img/nhl-401892756.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T18:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/97vpilty-977",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "columbus-crew-v-inter-miami-cf-401933739",
-        "name": "Columbus Crew @ Inter Miami CF",
-        "logo": "/img/mls-401933739.png",
-        "genre": 1,
-        "sub_genre": 6,
-        "time": "2026-11-21T18:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "MLS Season Pass",
-            "url": "https://shoewiki.click/htilyr2y-8347",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "pittsburgh-penguins-v-nashville-predators-401892757",
-        "name": "Pittsburgh Penguins @ Nashville Predators",
-        "logo": "/img/nhl-401892757.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T18:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/nib4o0ut-9705",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "washington-state-cougars-v-texas-state-bobcats-401860920",
-        "name": "Washington State Cougars @ Texas State Bobcats",
-        "logo": "/img/cfb-401860920.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T18:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "USA Net",
-            "url": "https://shoewiki.click/nloc37sc-4276",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "maryland-terrapins-v-usc-trojans-401858534",
-        "name": "Maryland Terrapins @ USC Trojans",
-        "logo": "/img/cfb-401858534.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T18:15",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "BTN",
-            "url": "https://shoewiki.click/tkdttav3-1303",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "arizona-wildcats-v-kansas-state-wildcats-401856865",
-        "name": "Arizona Wildcats @ Kansas State Wildcats",
-        "logo": "/img/cfb-401856865.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "FS1",
-            "url": "https://shoewiki.click/f4ijr4sl-5241",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "arkansas-state-red-wolves-v-louisiana-tech-bulldogs-401869938",
-        "name": "Arkansas State Red Wolves @ Louisiana Tech Bulldogs",
-        "logo": "/img/cfb-401869938.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/atpnb54m-3323",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "columbus-blue-jackets-v-toronto-maple-leafs-401892759",
-        "name": "Columbus Blue Jackets @ Toronto Maple Leafs",
-        "logo": "/img/nhl-401892759.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/nnlft3jn-2934",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "cruzeiro-v-chapecoense-401841325",
-        "name": "Cruzeiro @ Chapecoense",
-        "logo": "/img/brasileirao-401841325.png",
-        "genre": 1,
-        "sub_genre": 19,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Fanatiz",
-            "url": "https://shoewiki.click/v4gwdwpt-6200",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "los-angeles-kings-v-ottawa-senators-401892761",
-        "name": "Los Angeles Kings @ Ottawa Senators",
-        "logo": "/img/nhl-401892761.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/si60cd4z-4094",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "new-jersey-devils-v-st-louis-blues-401892763",
-        "name": "New Jersey Devils @ St. Louis Blues",
-        "logo": "/img/nhl-401892763.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/is8ky4m7-4671",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "new-york-islanders-v-detroit-red-wings-401892762",
-        "name": "New York Islanders @ Detroit Red Wings",
-        "logo": "/img/nhl-401892762.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/boa8a7w1-5663",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "philadelphia-flyers-v-montreal-canadiens-401892760",
-        "name": "Philadelphia Flyers @ Montreal Canadiens",
-        "logo": "/img/nhl-401892760.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NHL Net",
-            "url": "https://shoewiki.click/kelcwql2-9786",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "unlv-rebels-v-san-jose-state-spartans-401864544",
-        "name": "UNLV Rebels @ San José State Spartans",
-        "logo": "/img/cfb-401864544.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CBSSN",
-            "url": "https://shoewiki.click/9c2jwr40-457",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "vegas-golden-knights-v-winnipeg-jets-401892764",
-        "name": "Vegas Golden Knights @ Winnipeg Jets",
-        "logo": "/img/nhl-401892764.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/jjrag6sn-6099",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "virginia-tech-hokies-v-miami-hurricanes-401858302",
-        "name": "Virginia Tech Hokies @ Miami Hurricanes",
-        "logo": "/img/cfb-401858302.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN",
-            "url": "https://shoewiki.click/o9bl8cai-6428",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "washington-capitals-v-boston-bruins-401892758",
-        "name": "Washington Capitals @ Boston Bruins",
-        "logo": "/img/nhl-401892758.png",
-        "genre": 11,
-        "sub_genre": 1,
-        "time": "2026-11-21T19:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN+",
-            "url": "https://shoewiki.click/w3rktown-5360",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "usac-southwest-sprints-at-central-arizona-raceway",
-        "name": "USAC Southwest Sprints at Central Arizona Raceway",
-        "logo": "https://d2779tscntxxsw.cloudfront.net/Racing-Logo-Overlay.png",
-        "genre": 2,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:25",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Floracing",
-            "url": "https://shoewiki.click/7a3em8t6-4423",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "colorado-state-rams-v-fresno-state-bulldogs-401860918",
-        "name": "Colorado State Rams @ Fresno State Bulldogs",
-        "logo": "/img/cfb-401860918.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "CW",
-            "url": "https://shoewiki.click/8x015102-5815",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "georgia-bulldogs-v-south-carolina-gamecocks-401856753",
-        "name": "Georgia Bulldogs @ South Carolina Gamecocks",
-        "logo": "/img/cfb-401856753.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ABC",
-            "url": "https://shoewiki.click/nhmzkzez-9130",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "kentucky-wildcats-v-missouri-tigers-401856751",
-        "name": "Kentucky Wildcats @ Missouri Tigers",
-        "logo": "/img/cfb-401856751.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "SEC Network",
-            "url": "https://shoewiki.click/h4wvvvyf-3699",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "pittsburgh-panthers-v-louisville-cardinals-401858306",
-        "name": "Pittsburgh Panthers @ Louisville Cardinals",
-        "logo": "/img/cfb-401858306.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPN2",
-            "url": "https://shoewiki.click/33jhpzfr-5851",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "portland-trail-blazers-v-new-york-knicks-401910024",
-        "name": "Portland Trail Blazers @ New York Knicks",
-        "logo": "/img/nba-401910024.png",
+        "url": "cleveland-cavaliers-v-new-york-knicks-401909319",
+        "name": "Cleveland Cavaliers @ New York Knicks",
+        "logo": "/img/nba-401909319.png",
         "genre": 7,
         "sub_genre": 1,
-        "time": "2026-11-21T19:30",
+        "time": "2026-11-25T19:30",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "NBA League Pass",
-            "url": "https://shoewiki.click/v2gq11gp-8388",
+            "url": "https://shoewiki.click/i969c78y-5270",
             "vip": false
           }
         ]
       },
       {
-        "url": "smu-mustangs-v-notre-dame-fighting-irish-401858307",
-        "name": "SMU Mustangs @ Notre Dame Fighting Irish",
-        "logo": "/img/cfb-401858307.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NBC",
-            "url": "https://shoewiki.click/bdl7my34-1782",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "stanford-cardinal-v-california-golden-bears-401858308",
-        "name": "Stanford Cardinal @ California Golden Bears",
-        "logo": "/img/cfb-401858308.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T19:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ACC Network",
-            "url": "https://shoewiki.click/aqwidk96-9170",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "la-clippers-v-dallas-mavericks-401910025",
-        "name": "LA Clippers @ Dallas Mavericks",
-        "logo": "/img/nba-401910025.png",
+        "url": "minnesota-timberwolves-v-oklahoma-city-thunder-401909320",
+        "name": "Minnesota Timberwolves @ Oklahoma City Thunder",
+        "logo": "/img/nba-401909320.png",
         "genre": 7,
         "sub_genre": 1,
-        "time": "2026-11-21T20:00",
+        "time": "2026-11-25T19:30",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "NBA League Pass",
-            "url": "https://shoewiki.click/6l3xh6pd-3149",
+            "url": "https://shoewiki.click/z6hv3oux-7937",
             "vip": false
           }
         ]
       },
       {
-        "url": "memphis-grizzlies-v-minnesota-timberwolves-401910026",
-        "name": "Memphis Grizzlies @ Minnesota Timberwolves",
-        "logo": "/img/nba-401910026.png",
-        "genre": 7,
-        "sub_genre": 1,
-        "time": "2026-11-21T20:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NBA League Pass",
-            "url": "https://shoewiki.click/t2xxw814-8701",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "new-orleans-pelicans-v-san-antonio-spurs-401910027",
-        "name": "New Orleans Pelicans @ San Antonio Spurs",
-        "logo": "/img/nba-401910027.png",
-        "genre": 7,
-        "sub_genre": 1,
-        "time": "2026-11-21T20:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "NBA League Pass",
-            "url": "https://shoewiki.click/bwnepfgz-8295",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "utsa-roadrunners-v-uab-blazers-401862836",
-        "name": "UTSA Roadrunners @ UAB Blazers",
-        "logo": "/img/cfb-401862836.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T20:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "ESPNU",
-            "url": "https://shoewiki.click/u2zt5c5h-8520",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "anaheim-ducks-v-utah-mammoth-401892765",
-        "name": "Anaheim Ducks @ Utah Mammoth",
-        "logo": "/img/nhl-401892765.png",
+        "url": "vancouver-canucks-v-detroit-red-wings-401892789",
+        "name": "Vancouver Canucks @ Detroit Red Wings",
+        "logo": "/img/nhl-401892789.png",
         "genre": 11,
         "sub_genre": 1,
-        "time": "2026-11-21T21:00",
+        "time": "2026-11-25T19:30",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/ewzt70n1-2565",
+            "url": "https://shoewiki.click/evcyvso6-2379",
             "vip": false
           }
         ]
       },
       {
-        "url": "san-diego-state-aztecs-v-boise-state-broncos-401860925",
-        "name": "San Diego State Aztecs @ Boise State Broncos",
-        "logo": "/img/cfb-401860925.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T21:30",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "USA Net",
-            "url": "https://shoewiki.click/nloc37sc-5631",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "boston-celtics-v-sacramento-kings-401910028",
-        "name": "Boston Celtics @ Sacramento Kings",
-        "logo": "/img/nba-401910028.png",
+        "url": "la-clippers-v-memphis-grizzlies-401909321",
+        "name": "LA Clippers @ Memphis Grizzlies",
+        "logo": "/img/nba-401909321.png",
         "genre": 7,
         "sub_genre": 1,
-        "time": "2026-11-21T22:00",
+        "time": "2026-11-25T20:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "NBA League Pass",
-            "url": "https://shoewiki.click/ak0s9qr0-7787",
+            "url": "https://shoewiki.click/l4mk4c8v-7039",
             "vip": false
           }
         ]
       },
       {
-        "url": "minnesota-wild-v-vancouver-canucks-401892766",
-        "name": "Minnesota Wild @ Vancouver Canucks",
-        "logo": "/img/nhl-401892766.png",
+        "url": "brooklyn-nets-v-milwaukee-bucks-401909322",
+        "name": "Brooklyn Nets @ Milwaukee Bucks",
+        "logo": "/img/nba-401909322.png",
+        "genre": 7,
+        "sub_genre": 1,
+        "time": "2026-11-25T20:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/qy0rju6j-6932",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "packers-v-rams-401873079",
+        "name": "Packers @ Rams",
+        "logo": "/img/nfl-401873079.png",
+        "genre": 8,
+        "sub_genre": 1,
+        "time": "2026-11-25T20:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "NFL Game Pass on DAZN",
+            "url": "https://shoewiki.click/s2tjcjcd-9539",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "nashville-predators-v-dallas-stars-401892790",
+        "name": "Nashville Predators @ Dallas Stars",
+        "logo": "/img/nhl-401892790.png",
         "genre": 11,
         "sub_genre": 1,
-        "time": "2026-11-21T22:00",
+        "time": "2026-11-25T20:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/07aeaypu-5545",
+            "url": "https://shoewiki.click/a9k4wct8-2037",
             "vip": false
           }
         ]
       },
       {
-        "url": "seattle-kraken-v-san-jose-sharks-401892767",
-        "name": "Seattle Kraken @ San Jose Sharks",
-        "logo": "/img/nhl-401892767.png",
+        "url": "utah-mammoth-v-minnesota-wild-401892791",
+        "name": "Utah Mammoth @ Minnesota Wild",
+        "logo": "/img/nhl-401892791.png",
         "genre": 11,
         "sub_genre": 1,
-        "time": "2026-11-21T22:00",
+        "time": "2026-11-25T20:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
             "name": "ESPN+",
-            "url": "https://shoewiki.click/zr94kb6s-1642",
+            "url": "https://shoewiki.click/flul5gfp-1195",
             "vip": false
           }
         ]
       },
       {
-        "url": "oklahoma-state-cowboys-v-arizona-state-sun-devils-401856870",
-        "name": "Oklahoma State Cowboys @ Arizona State Sun Devils",
-        "logo": "/img/cfb-401856870.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T22:15",
+        "url": "phoenix-suns-v-houston-rockets-401909323",
+        "name": "Phoenix Suns @ Houston Rockets",
+        "logo": "/img/nba-401909323.png",
+        "genre": 7,
+        "sub_genre": 1,
+        "time": "2026-11-25T20:30",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
-            "name": "ESPN",
-            "url": "https://shoewiki.click/o9bl8cai-9245",
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/qy3dks2t-5419",
             "vip": false
           }
         ]
       },
       {
-        "url": "hawai-i-rainbow-warriors-v-nevada-wolf-pack-401864541",
-        "name": "Hawai'i Rainbow Warriors @ Nevada Wolf Pack",
-        "logo": "/img/cfb-401864541.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T22:30",
+        "url": "montreal-canadiens-v-colorado-avalanche-401892792",
+        "name": "Montreal Canadiens @ Colorado Avalanche",
+        "logo": "/img/nhl-401892792.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T21:30",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
-            "name": "FS1",
-            "url": "https://shoewiki.click/f4ijr4sl-8003",
+            "name": "ESPN+",
+            "url": "https://shoewiki.click/wlrmc8io-9014",
             "vip": false
           }
         ]
       },
       {
-        "url": "utah-state-aggies-v-oregon-state-beavers-401860919",
-        "name": "Utah State Aggies @ Oregon State Beavers",
-        "logo": "/img/cfb-401860919.png",
-        "genre": 8,
-        "sub_genre": 2,
-        "time": "2026-11-21T22:30",
+        "url": "chicago-blackhawks-v-seattle-kraken-401892794",
+        "name": "Chicago Blackhawks @ Seattle Kraken",
+        "logo": "/img/nhl-401892794.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T21:40",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
-            "name": "CBSSN",
-            "url": "https://shoewiki.click/9c2jwr40-3591",
+            "name": "ESPN+",
+            "url": "https://shoewiki.click/qnwa1rh2-6253",
             "vip": false
           }
         ]
       },
       {
-        "url": "heineken-las-vegas-grand-prix-race-f1-401839137",
-        "name": "Heineken Las Vegas Grand Prix - Race",
-        "logo": "/img/f1-401839137.png",
-        "genre": 2,
-        "sub_genre": 3,
-        "time": "2026-11-21T23:00",
+        "url": "sacramento-kings-v-golden-state-warriors-401909324",
+        "name": "Sacramento Kings @ Golden State Warriors",
+        "logo": "/img/nba-401909324.png",
+        "genre": 7,
+        "sub_genre": 1,
+        "time": "2026-11-25T22:00",
         "isevent": true,
         "vip": false,
         "viewers": 0,
         "streams": [
           {
-            "name": "Apple TV",
-            "url": "https://shoewiki.click/m56jdj6n-4072",
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/m0do9dta-6724",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "san-antonio-spurs-v-portland-trail-blazers-401909325",
+        "name": "San Antonio Spurs @ Portland Trail Blazers",
+        "logo": "/img/nba-401909325.png",
+        "genre": 7,
+        "sub_genre": 1,
+        "time": "2026-11-25T22:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "NBA League Pass",
+            "url": "https://shoewiki.click/72zuq4af-4195",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "san-jose-sharks-v-anaheim-ducks-401892793",
+        "name": "San Jose Sharks @ Anaheim Ducks",
+        "logo": "/img/nhl-401892793.png",
+        "genre": 11,
+        "sub_genre": 1,
+        "time": "2026-11-25T22:00",
+        "isevent": true,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "ESPN+",
+            "url": "https://shoewiki.click/v3jrqst2-2227",
             "vip": false
           }
         ]
@@ -3569,6 +2516,21 @@
           {
             "name": "Timstreams",
             "url": "https://shoewiki.click/soipf80d-8441",
+            "vip": false
+          }
+        ]
+      },
+      {
+        "url": "nbc-sports-boston",
+        "name": "NBC Sports Boston",
+        "logo": "https://media.nbcsportsboston.com/2023/04/Boston-Landmark.png",
+        "genre": 2,
+        "vip": false,
+        "viewers": 0,
+        "streams": [
+          {
+            "name": "TimStreams",
+            "url": "https://shoewiki.click/rw4ni5vo-5348",
             "vip": false
           }
         ]

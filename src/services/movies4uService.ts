@@ -1,18 +1,27 @@
 import axios from 'axios';
 import { URL } from 'url';
 
-// Dynamic Movies4u Mirror Registry - Configured exclusively to new8.movies4u.garden
-export const MOVIES4U_PRIMARY_INDEX_URL = 'https://new8.movies4u.garden/';
+// Dynamic Movies4u Mirror Registry - Dynamically auto-updated from https://movies4u.build/
+export let MOVIES4U_PRIMARY_INDEX_URL = 'https://new9.movies4u.garden/';
+export const MOVIES4U_BUILD_DISCOVERY_URL = 'https://movies4u.build/';
+
 export const MOVIES4U_COMPANION_INDEXES = [
-    'https://new8.movies4u.garden'
+    'https://new9.movies4u.garden',
+    'https://new10.movies4u.garden',
+    'https://new11.movies4u.garden',
+    'https://movies4u.garden'
 ];
 
 export let movies4uActiveMirrors: string[] = [
-    'https://new8.movies4u.garden'
+    'https://new9.movies4u.garden'
 ];
 
 export let lastMirrorDiscoveryTime = 0;
 let isDiscoveringMirrors = false;
+
+export function getPrimaryMovies4uMirror(): string {
+    return movies4uActiveMirrors[0] || MOVIES4U_PRIMARY_INDEX_URL || 'https://new9.movies4u.garden';
+}
 
 export interface Movies4uLookupHit {
     id?: string;
@@ -23,56 +32,154 @@ export interface Movies4uLookupHit {
 }
 
 /**
+ * Fetch and extract the active Movies4U mirror from https://movies4u.build/
+ * (Reads the base64-encoded redirect link and follows tinyurl / shortlinks to the active domain)
+ */
+export async function discoverMovies4uMirrorFromBuild(): Promise<string | null> {
+    try {
+        const res = await axios.get(MOVIES4U_BUILD_DISCOVERY_URL, {
+            timeout: 7000,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            }
+        });
+        const html = String(res.data || '');
+        const candidateLinks: string[] = [];
+
+        // 1. Extract base64-encoded links inside script blocks (e.g. atob('...'))
+        const b64Regex = /atob\(['"]([A-Za-z0-9+/=]+)['"]\)/g;
+        let match: RegExpExecArray | null;
+        while ((match = b64Regex.exec(html)) !== null) {
+            try {
+                const decoded = Buffer.from(match[1], 'base64').toString('utf8');
+                const urls = decoded.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+                urls.forEach(u => candidateLinks.push(u));
+            } catch (_) {}
+        }
+
+        // 2. Extract direct shortlinks or movies4u domain mentions in the HTML
+        const directUrls = html.match(/https?:\/\/(?:tinyurl\.com|bit\.ly|[a-zA-Z0-9-]+\.movies4u)[^\s"'<>]+/gi) || [];
+        directUrls.forEach(u => candidateLinks.push(u));
+
+        const uniqueLinks = Array.from(new Set(candidateLinks));
+        for (const link of uniqueLinks) {
+            try {
+                if (link.includes('tinyurl.com') || link.includes('bit.ly')) {
+                    const redir = await axios.get(link, {
+                        maxRedirects: 0,
+                        validateStatus: () => true,
+                        timeout: 5000,
+                        headers: {
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+                        }
+                    });
+                    const target = redir.headers.location || redir.request?.res?.responseUrl;
+                    if (target && target.includes('movies4u')) {
+                        const origin = new URL(target).origin;
+                        return origin;
+                    }
+                } else if (link.includes('movies4u') && (link.includes('.garden') || link.includes('.vip') || link.includes('.cc'))) {
+                    const origin = new URL(link).origin;
+                    return origin;
+                }
+            } catch (_) {}
+        }
+    } catch (e: any) {
+        console.warn(`[Movies4u Updater] Warning checking ${MOVIES4U_BUILD_DISCOVERY_URL}: ${e?.message || e}`);
+    }
+    return null;
+}
+
+/**
+ * Verify if a Movies4u candidate mirror is live and responding to catalog search queries
+ */
+export async function verifyMovies4uMirror(origin: string): Promise<boolean> {
+    try {
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        const probeUrl = `${cleanOrigin}/lookup.php?q=Inception&page=1&per_page=1`;
+        const res = await axios.get(probeUrl, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+                'Referer': `${cleanOrigin}/search.html?q=Inception`,
+                'Sec-Fetch-Site': 'same-origin',
+                'Sec-Fetch-Mode': 'cors',
+                'Accept': 'application/json, text/javascript, */*; q=0.01'
+            },
+            timeout: 5000,
+            maxRedirects: 0,
+            validateStatus: (status) => status === 200
+        });
+        if (res.data?.hits && Array.isArray(res.data.hits) && res.data.hits.length > 0) {
+            return true;
+        }
+    } catch (_) {}
+    return false;
+}
+
+/**
  * Autonomous Mirror Discovery & Primary Promotion Function
+ * (First checks https://movies4u.build/, then checks sequential newX.movies4u.garden domains)
  */
 export async function discoverAndPromoteMovies4uMirrors(force = false): Promise<{ primary: string; mirrors: string[]; fromCache: boolean }> {
     const now = Date.now();
-    // Cache discovery for 30 minutes unless forced
-    if (!force && movies4uActiveMirrors.length > 0 && (now - lastMirrorDiscoveryTime) < 30 * 60 * 1000) {
+    // Cache discovery for 15 minutes unless forced
+    if (!force && movies4uActiveMirrors.length > 0 && (now - lastMirrorDiscoveryTime) < 15 * 60 * 1000) {
         return { primary: movies4uActiveMirrors[0], mirrors: movies4uActiveMirrors, fromCache: true };
     }
 
     if (isDiscoveringMirrors) {
-        return { primary: movies4uActiveMirrors[0] || 'https://new8.movies4u.garden', mirrors: movies4uActiveMirrors, fromCache: true };
+        return { primary: movies4uActiveMirrors[0] || 'https://new9.movies4u.garden', mirrors: movies4uActiveMirrors, fromCache: true };
     }
 
     isDiscoveringMirrors = true;
     try {
-        const candidates = ['https://new8.movies4u.garden'];
+        console.log(`[Movies4u Updater] 🔄 Running autonomous mirror update (checking ${MOVIES4U_BUILD_DISCOVERY_URL} first)...`);
         const verified: string[] = [];
 
-        await Promise.all(candidates.map(async (origin) => {
-            try {
-                const probeUrl = `${origin}/lookup.php?q=Inception&page=1&per_page=1`;
-                const res = await axios.get(probeUrl, {
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
-                        'Referer': `${origin}/search.html?q=Inception`,
-                        'Sec-Fetch-Site': 'same-origin',
-                        'Sec-Fetch-Mode': 'cors',
-                        'Accept': 'application/json, text/javascript, */*; q=0.01'
-                    },
-                    timeout: 4000,
-                    maxRedirects: 0,
-                    validateStatus: (status) => status === 200
-                });
-                if (res.data?.hits && Array.isArray(res.data.hits) && res.data.hits.length > 0) {
-                    verified.push(origin);
+        // 1. Primary Check: Query movies4u.build
+        const discoveredFromBuild = await discoverMovies4uMirrorFromBuild();
+        if (discoveredFromBuild) {
+            const isOk = await verifyMovies4uMirror(discoveredFromBuild);
+            if (isOk) {
+                verified.push(discoveredFromBuild);
+                console.log(`[Movies4u Updater] ✅ Discovered & verified active mirror from movies4u.build: ${discoveredFromBuild}`);
+            }
+        }
+
+        // 2. Sequential fallback candidates generator (e.g. new9, new10, new11, new12, new13, new14)
+        if (verified.length === 0) {
+            const sequentialNumbers = [9, 10, 11, 12, 13, 14, 15, 8];
+            const sequentialCandidates = sequentialNumbers.map(n => `https://new${n}.movies4u.garden`);
+            sequentialCandidates.push('https://movies4u.garden', 'https://movies4u.vip');
+
+            for (const cand of sequentialCandidates) {
+                if (verified.includes(cand)) continue;
+                const isOk = await verifyMovies4uMirror(cand);
+                if (isOk) {
+                    verified.push(cand);
+                    console.log(`[Movies4u Updater] ✅ Verified active sequential mirror: ${cand}`);
+                    break; // Use the first working sequential candidate as primary
                 }
-            } catch (_) {}
-        }));
+            }
+        }
 
         if (verified.length > 0) {
             movies4uActiveMirrors = verified;
+            MOVIES4U_PRIMARY_INDEX_URL = verified[0].endsWith('/') ? verified[0] : `${verified[0]}/`;
             lastMirrorDiscoveryTime = Date.now();
-            console.log(`[Movies4u Mirror Engine] ⭐ Verified active fast mirror: ${movies4uActiveMirrors[0]}`);
+            console.log(`[Movies4u Updater] ⭐ Successfully updated active Movies4U mirror to: ${movies4uActiveMirrors[0]}`);
+        } else {
+            console.warn(`[Movies4u Updater] ⚠️ All discovery probes failed. Keeping current fallback: ${movies4uActiveMirrors[0]}`);
         }
-    } catch (_) {}
+    } catch (e: any) {
+        console.warn(`[Movies4u Updater] Discovery error: ${e?.message || e}`);
+    }
     finally {
         isDiscoveringMirrors = false;
     }
 
-    return { primary: movies4uActiveMirrors[0] || 'https://new8.movies4u.garden', mirrors: movies4uActiveMirrors, fromCache: false };
+    return { primary: movies4uActiveMirrors[0] || 'https://new9.movies4u.garden', mirrors: movies4uActiveMirrors, fromCache: false };
 }
 
 // Initial background startup discovery
@@ -101,7 +208,7 @@ export async function getDirectM3u8FromMorenciusId(fileIdOrUrl: string, mirrorOr
         const rawId = fileIdOrUrl.includes('/')
             ? (fileIdOrUrl.split('?')[0].split('#')[0].split('/').filter(Boolean).pop() || '')
             : fileIdOrUrl;
-        const refererUrl = mirrorOrigin || movies4uActiveMirrors[0] || 'https://new8.movies4u.garden/';
+        const refererUrl = mirrorOrigin || getPrimaryMovies4uMirror();
         
         // Prioritize active, highly-responsive domains (m4uplay.quest / vidhidefast / vidhidevip)
         const candidateEmbedUrls: string[] = [];

@@ -4,7 +4,44 @@ import path from 'path';
 import axios from 'axios';
 import http from 'http';
 import https from 'https';
+import dns from 'dns';
 import jwt from 'jsonwebtoken';
+
+const publicDnsResolver = new dns.Resolver();
+try {
+    publicDnsResolver.setServers(['8.8.8.8', '1.1.1.1']);
+} catch (_) {}
+
+function publicDnsLookup(hostname: string, options: any, callback: any) {
+    if (typeof options === 'function') {
+        callback = options;
+        options = {};
+    }
+    const isAll = options && options.all;
+    publicDnsResolver.resolve4(hostname, (err, addresses) => {
+        if (err || !addresses || addresses.length === 0) {
+            dns.lookup(hostname, options, callback);
+        } else {
+            if (isAll) {
+                callback(null, addresses.map(a => ({ address: a, family: 4 })));
+            } else {
+                callback(null, addresses[0], 4);
+            }
+        }
+    });
+}
+
+const httpsAgent = new https.Agent({
+    lookup: publicDnsLookup,
+    rejectUnauthorized: false,
+    keepAlive: false,
+    timeout: 30000
+});
+const httpAgent = new http.Agent({
+    keepAlive: true,
+    timeout: 30000
+});
+
 import { XtreamAPI } from './xtream/XtreamAPI';
 import { LogoService } from './services/logoService';
 
@@ -19,16 +56,6 @@ if (!fs.existsSync(DARK_SIDE)) {
 if (!fs.existsSync(LIGHT_SIDE)) {
     fs.mkdirSync(LIGHT_SIDE, { recursive: true });
 }
-
-const httpsAgent = new https.Agent({
-    rejectUnauthorized: false,
-    keepAlive: true,
-    timeout: 30000
-});
-const httpAgent = new http.Agent({
-    keepAlive: true,
-    timeout: 30000
-});
 
 export interface StalkerConfig {
     type?: 'stalker' | 'xtream';
@@ -276,10 +303,15 @@ export class StalkerAPI {
             delete headers['cookie'];
             delete headers['X-User-Agent'];
             delete headers['x-user-agent'];
-        } else if (targetUrl.includes('timst') || targetUrl.includes('tiktokcdn') || targetUrl.includes('casadenoval') || targetUrl.includes('diffevixed') || targetUrl.includes('vilevodules') || targetUrl.includes('hiveatick') || targetUrl.includes('cdx-08192') || targetUrl.includes('epidd') || targetUrl.includes('epiembeds') || targetUrl.includes('embedindia')) {
+        } else if (targetUrl.includes('timst') || targetUrl.includes('servehttp.com') || targetUrl.includes('shoewiki') || targetUrl.includes('tim-streams') || targetUrl.includes('tiktokcdn') || targetUrl.includes('casadenoval') || targetUrl.includes('diffevixed') || targetUrl.includes('vilevodules') || targetUrl.includes('hiveatick') || targetUrl.includes('cdx-08192') || targetUrl.includes('epidd') || targetUrl.includes('epiembeds') || targetUrl.includes('embedindia')) {
             headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-            headers['Referer'] = 'https://timst.cfd/';
-            headers['Origin'] = 'https://timst.cfd';
+            if (targetUrl.includes('servehttp.com') || targetUrl.includes('shoewiki') || targetUrl.includes('tim-streams')) {
+                headers['Referer'] = 'https://shoewiki.click/';
+                headers['Origin'] = 'https://shoewiki.click';
+            } else {
+                headers['Referer'] = 'https://timst.cfd/';
+                headers['Origin'] = 'https://timst.cfd';
+            }
             headers['Accept'] = '*/*';
             delete headers['Authorization'];
             delete headers['authorization'];

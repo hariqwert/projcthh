@@ -460,35 +460,122 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
         }
 
         /* ==========================================================================
-           MOBILE LANDSCAPE OPTIMIZATION FOR STREAM CONFIGURATION & MODALS
+           MOBILE LANDSCAPE OPTIMIZATION FOR STREAM CONFIGURATION, SETTINGS & MODALS
            ========================================================================== */
-        @media (max-height: 540px) and (orientation: landscape) {
-            #qualityServerModal, #subtitlesModal, #aniSkipModal, #bingrDownloadModal {
+        @media (max-height: 560px) and (orientation: landscape) {
+            #qualityServerModal,
+            #subtitlesModal,
+            #aniSkipModal,
+            #bingrDownloadModal,
+            #mobileMoreMenuSheet,
+            #episodesDrawer {
                 position: fixed !important;
                 top: 0 !important;
                 bottom: 0 !important;
                 left: auto !important;
                 right: 0 !important;
-                width: min(90vw, 400px) !important;
-                max-width: 400px !important;
+                width: min(92vw, 540px) !important;
+                max-width: 540px !important;
                 height: 100vh !important;
                 height: 100dvh !important;
                 max-height: 100dvh !important;
                 border-radius: 0 !important;
-                padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px !important;
+                border-top-left-radius: 20px !important;
+                border-bottom-left-radius: 20px !important;
+                padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 14px !important;
                 overflow-y: auto !important;
                 overscroll-behavior: contain !important;
-                border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
-                background: rgba(9, 10, 14, 0.97) !important;
-                backdrop-filter: blur(24px) !important;
-                -webkit-backdrop-filter: blur(24px) !important;
-                box-shadow: -10px 0 32px rgba(0, 0, 0, 0.9) !important;
+                border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+                background: rgba(9, 10, 14, 0.98) !important;
+                backdrop-filter: blur(28px) !important;
+                -webkit-backdrop-filter: blur(28px) !important;
+                box-shadow: -14px 0 40px rgba(0, 0, 0, 0.95) !important;
                 z-index: 105 !important;
                 transform: none !important;
             }
-            #qualityServerModal #qualityList, #qualityServerModal #serverList {
-                max-height: 110px !important;
+
+            /* Quality & Server dual column boxes in landscape */
+            #qualityServerModal #qualityList,
+            #qualityServerModal #serverList {
+                max-height: 140px !important;
             }
+            #qualityServerModal #serverList button {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                font-size: 11px !important;
+            }
+
+            /* Language Dub Clusters & Audio Channels 3-column compact grid in landscape */
+            #qualityServerModal .grid-cols-2.sm\:grid-cols-3,
+            #audioModeSelectorGrid,
+            #animeServersQuickGrid {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 5px !important;
+            }
+            #qualityServerModal .grid-cols-2.sm\:grid-cols-3 button,
+            #audioModeSelectorGrid button,
+            #animeServersQuickGrid button {
+                padding: 5px 8px !important;
+                border-radius: 10px !important;
+            }
+
+            /* Audio & Subtitles Modal column boxes in landscape */
+            #subtitlesModal #audioTracksList,
+            #subtitlesModal #subtitlesList {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+                max-height: calc(100dvh - 120px) !important;
+            }
+            #subtitlesModal #audioTracksList > div,
+            #subtitlesModal #subtitlesList button {
+                margin: 0 !important;
+                padding: 6px 8px !important;
+                font-size: 11px !important;
+            }
+            #subtitlesModal .grid-cols-4 {
+                gap: 4px !important;
+                margin-bottom: 8px !important;
+            }
+            #subtitlesModal .grid-cols-4 button {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                font-size: 10px !important;
+            }
+
+            /* Lossless Download Modal column boxes in landscape */
+            #bingrDownloadModal #bingrDownloadBody {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            #bingrDownloadModal .glass-sub-panel {
+                padding: 8px !important;
+                font-size: 11px !important;
+            }
+
+            /* Player Settings Sheet in landscape */
+            #mobileMoreMenuSheet .grid-cols-2 {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            #mobileMoreMenuSheet button {
+                padding: 6px 8px !important;
+            }
+            #mobileMoreMenuSheet .speed-btn {
+                padding: 4px 6px !important;
+                font-size: 10px !important;
+            }
+
+            /* TV Episodes Picker Drawer in landscape */
+            #episodesDrawer .episodes-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+                max-height: calc(100dvh - 110px) !important;
+            }
+
             #embedProvidersGrid {
                 gap: 6px !important;
             }
@@ -1091,6 +1178,14 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                         <span id="streamLoadingPercent" class="text-white font-semibold">24%</span>
                     </div>
                 </div>
+
+                <!-- Quick Skip Current Server Action in Loading State -->
+                <div class="mt-3 w-full flex items-center justify-center">
+                    <button type="button" onclick="skipCurrentServer(event)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-600/50 shadow-md transition-all active:scale-95 cursor-pointer" title="Skip current stream server and try next server">
+                        <i data-lucide="skip-forward" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Skip Server &amp; Try Next</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -1192,6 +1287,10 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 <button id="btnOpenQualityServerMob" onclick="toggleQualityServerModal(); if(event) event.stopPropagation();" class="ott-circle-btn" title="Server & Quality">
                     <i data-lucide="sliders" class="w-4 h-4"></i>
                 </button>
+                <!-- 3.5. Skip Server (Try Next Source) -->
+                <button id="btnSkipServerMob" onclick="skipCurrentServer(event)" class="ott-circle-btn text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 border border-amber-500/20" title="Skip Current Server (Try Next)">
+                    <i data-lucide="skip-forward" class="w-4 h-4 text-amber-400"></i>
+                </button>
                 <!-- 4. Episodes Icon (If Series or Anime) -->
                 <button id="btnEpisodesDrawerMob" onclick="toggleEpisodesDrawer(); if(event) event.stopPropagation();" class="ott-circle-btn <?= ($type === 'tv' || $type === 'anime') ? '' : 'hidden' ?>" title="Episodes Picker">
                     <i data-lucide="layers" class="w-4 h-4"></i>
@@ -1227,6 +1326,10 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 <!-- 3. Server + Quality Icon -->
                 <button id="btnOpenQualityServer" onclick="toggleQualityServerModal()" class="ott-circle-btn" title="Server & Quality">
                     <i data-lucide="sliders" class="w-4 h-4"></i>
+                </button>
+                <!-- 3.5. Skip Server (Try Next Source) -->
+                <button id="btnSkipServer" onclick="skipCurrentServer(event)" class="ott-circle-btn text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 border border-amber-500/20" title="Skip Current Server (Try Next Source)">
+                    <i data-lucide="skip-forward" class="w-4 h-4 text-amber-400"></i>
                 </button>
                 <!-- 4. Episodes Icon (If Series or Anime) -->
                 <button id="btnEpisodesDrawer" onclick="toggleEpisodesDrawer()" class="ott-circle-btn <?= ($type === 'tv' || $type === 'anime') ? '' : 'hidden' ?>" title="Episodes Picker">
@@ -1529,6 +1632,14 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                     <span class="text-[10px] text-zinc-500">Sub · Dub</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="animeServersQuickGrid">
+                    <button type="button" onclick="switchServerCluster('vidbolt')" class="p-2 rounded-xl text-left transition-colors bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+                        <div class="truncate text-zinc-100 font-semibold text-[11px]">VidBolt Master</div>
+                        <div class="text-[10px] text-zinc-400 truncate">HLS · 32 Dubs Multi-Audio</div>
+                    </button>
+                    <button type="button" onclick="switchServerCluster('vaplayer')" class="p-2 rounded-xl text-left transition-colors bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+                        <div class="truncate text-zinc-100 font-semibold text-[11px]">VAPlayer</div>
+                        <div class="text-[10px] text-zinc-400 truncate">HLS · CloudFabric 1080p</div>
+                    </button>
                     <button type="button" onclick="switchServerCluster('megaplay_buzz')" class="p-2 rounded-xl text-left transition-colors bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
                         <div class="truncate text-zinc-100 font-semibold text-[11px]">MegaPlay Buzz</div>
                         <div class="text-[10px] text-zinc-400 truncate">HLS · Multi-Bitrate</div>
@@ -2353,6 +2464,8 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             ['anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'aniembed', 'zanix'].includes(_explicitSrvParam)
         );
         const ANIME_SPECIAL_SERVERS = [
+            { id: 'vidbolt', name: 'VidBolt (Multi-Audio 1080p Anime Master / 32 Dubs)', cc: 'US' },
+            { id: 'vaplayer', name: 'VAPlayer (WASM Decrypted CloudFabric HLS)', cc: 'RU' },
             { id: 'anikoto', name: 'Anikoto HD (1080p Pure HLS / Japanese SUB)', cc: 'JP' },
             { id: 'anikoto_dub', name: 'Anikoto HD (English DUB / 1080p Pure HLS)', cc: 'US' },
             { id: 'anivexa', name: 'Kitsune Anivexa (Multi-Engine 1080p & Sub/Dub)', cc: 'JP' },
@@ -2396,11 +2509,14 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
 
         const DEFAULT_SERVERS = isAnimeContent ? ANIME_SPECIAL_SERVERS : [
             { id: 'vidlink', name: 'VidLink Pro (Decrypted 1080p / Direct CDN)', cc: 'US' },
+            { id: 'vidbolt', name: 'VidBolt (Multi-Audio HLS Master / 32 Dubs)', cc: 'US' },
             { id: 'vidrift', name: 'Vidrift (Decrypted Multi-Provider HLS)', cc: 'IN' },
             { id: 'm4u', name: 'Movie 4U (Movies4u / Acek CDN)', cc: 'IN' },
             { id: 'prism', name: 'Prism (Multi-Audio 1080p / Direct CDN)', cc: 'GL' },
             { id: 's80', name: 'Moscow (Fast Direct HLS / StreamRip)', cc: 'US' },
             { id: 's30', name: 'Nova (Direct Fast HLS / Prism 1080p)', cc: 'US' },
+            { id: 'framex', name: 'FrameX TV (Multi-Source 4K/1080p Movies, TV & Anime)', cc: 'US' },
+            { id: 'vaplayer', name: 'VAPlayer (WASM Decrypted CloudFabric HLS)', cc: 'RU' },
             { id: 'filmu', name: 'Filmu / Vidly (Native HLS / Decrypted)', cc: 'IN' },
             { id: 'two_embed', name: '2Embed (Swish / 2vCDN Direct HLS)', cc: 'US' },
             { id: 'smashy', name: 'SmashyStream (Multi-Host / Filemoon & Wish HLS)', cc: 'US' },
@@ -2410,7 +2526,6 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             { id: 's31', name: 'Orion (Worker CDN Direct)', cc: 'US' },
             { id: 'sm_hub', name: 'SM Movie Hub Pro (Direct VOD/MKV/Dual Audio)', cc: 'BD' },
             { id: 's70', name: 'Polaris (Multi-Language Dubs / HLS)', cc: 'US' },
-            { id: 'framex', name: 'FrameX TV (Multi-Source 4K/1080p Movies, TV & Anime)', cc: 'US' },
             { id: 's81', name: 'Novo (Direct StreamRip / High-Speed HLS)', cc: 'US' },
             { id: 's40', name: 'Aphelion (DarkMatter / 1080p Direct HLS)', cc: 'GL' },
             { id: 's3', name: 'Edmunds (High Reliability Proxy / 1080p)', cc: 'US' },
@@ -2536,6 +2651,25 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
         }
 
         function startInitialStreamPlayback() {
+            if (userSkippedServers && userSkippedServers.has(CURRENT_SERVER)) {
+                const priorityOrder = [
+                    'vidlink',
+                    'vidbolt',
+                    'vidrift',
+                    'm4u',
+                    'prism', 'citadel', 'evion', 'pulse', 'volt', 'nimbus',
+                    's80',
+                    's30',
+                    'framex',
+                    'vaplayer'
+                ];
+                const alt = priorityOrder.find(s => !userSkippedServers.has(s));
+                if (alt) {
+                    console.log(`[Bingr] Initial server ${CURRENT_SERVER} is in user skipped list — defaulting to ${alt}`);
+                    CURRENT_SERVER = alt;
+                    if (typeof updateServerListUI === 'function') updateServerListUI();
+                }
+            }
             const hasDirectStream = DIRECT_STREAM_URL && (DIRECT_STREAM_URL.startsWith('http') || DIRECT_STREAM_URL.startsWith('/'));
             if (hasDirectStream) {
                 const isDirectMp4 = DIRECT_STREAM_URL.includes('tokyoinsider.com') || DIRECT_STREAM_URL.toLowerCase().includes('.mp4');
@@ -2929,18 +3063,50 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             return true;
         }
 
+        let userSkippedServers = new Set(JSON.parse(localStorage.getItem('stalker_user_skipped_servers') || '[]'));
+
+        function skipCurrentServer(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (!CURRENT_SERVER) return;
+            const curName = getServerName(CURRENT_SERVER);
+            showToast(`Skipping ${curName} — switching to next server...`, 'info');
+            failedServers.add(CURRENT_SERVER);
+            cascadeFallback(CURRENT_SERVER);
+        }
+        window.skipCurrentServer = skipCurrentServer;
+
+        function toggleSkipUserServer(e, srvId) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (!srvId) return;
+            if (userSkippedServers.has(srvId)) {
+                userSkippedServers.delete(srvId);
+                showToast(`Unblocked ${getServerName(srvId)}`);
+            } else {
+                userSkippedServers.add(srvId);
+                showToast(`Skipped ${getServerName(srvId)} (will not auto-select)`);
+                if (CURRENT_SERVER === srvId) {
+                    skipCurrentServer(e);
+                }
+            }
+            try {
+                localStorage.setItem('stalker_user_skipped_servers', JSON.stringify([...userSkippedServers]));
+            } catch (_) {}
+            renderServerList();
+        }
+        window.toggleSkipUserServer = toggleSkipUserServer;
+
         function cascadeFallback(failedServerId) {
             if (playerMode === 'embed') return;
             isCascading = false;
-            failedServers.add(failedServerId);
+            if (failedServerId) failedServers.add(failedServerId);
             const isAnimeMode = (typeof MEDIA_TYPE !== 'undefined' && MEDIA_TYPE === 'anime') || (MEDIA_TYPE !== 'movie' && (Boolean(window.MAL_ID) || Boolean(window.ANILIST_ID)));
             const fallbackOrder = isAnimeMode
-                ? ['anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'tokyoinsider', 'hianime', 'bing_anime', 'animesalt', 'vidlink', 'vidrift', 'filmu', 'vidsrc', 'zanix', 'flux', 'two_embed', 'kisskh', 'asiaflix', 's40', 'framex']
+                ? ['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 's80', 's30', 'framex', 'vaplayer', 'anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'tokyoinsider', 'hianime', 'bing_anime', 'animesalt', 'vidlink', 'vidrift', 'filmu', 'vidsrc', 'zanix', 'flux', 'two_embed', 'kisskh', 'asiaflix', 's40']
                 : (MEDIA_TYPE === 'tv'
-                    ? ['vidlink', 'vidrift', 'm4u', 'prism', 's80', 's30', 'two_embed', 'flux', 'filmu', 's62', 's31', 'sm_hub', 's70', 'framex', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro']
-                    : ['vidlink', 'vidrift', 'm4u', 'prism', 's80', 's30', 'filmu', 'two_embed', 'smashy', 's62', 'flux', 's31', 'sm_hub', 's70', 'framex', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro']);
-            // Find next unattempted direct server in priority sequence (never stuck on failed servers)
-            const nextServer = fallbackOrder.find(srv => !failedServers.has(srv));
+                    ? ['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 'citadel', 's80', 's30', 'framex', 'vaplayer', 'two_embed', 'flux', 'filmu', 's62', 's31', 'sm_hub', 's70', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro']
+                    : ['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 'citadel', 's80', 's30', 'framex', 'vaplayer', 'filmu', 'two_embed', 'smashy', 's62', 'flux', 's31', 'sm_hub', 's70', 's81', 's40', 's3', 'vidsrc', 's60', 's63', 's61', 'cinepro']);
+            // Find next unattempted direct server in priority sequence (never stuck on failed servers or user-skipped servers)
+            const nextServer = fallbackOrder.find(srv => !failedServers.has(srv) && !userSkippedServers.has(srv));
             if (nextServer) {
                 console.log(`[Bingr Cascade] Stepping down from "${failedServerId}" to "${nextServer}"...`);
                 CURRENT_SERVER = nextServer;
@@ -4022,11 +4188,14 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             // Multi-Language Dub Server Clusters Fast Switcher
             const fastSwitchClusters = [
                 { id: 'vidlink', name: 'VidLink Pro', desc: 'Decrypted Direct CDN' },
+                { id: 'vidbolt', name: 'VidBolt', desc: 'Multi-Audio 1080p HLS (32 Dubs)' },
                 { id: 'vidrift', name: 'Vidrift', desc: 'Decrypted Multi-HLS' },
                 { id: 'm4u', name: 'Movie 4U (m4u)', desc: 'Direct M3U8 Master' },
-                { id: 'prism', name: 'Prism', desc: 'Multi-Audio 1080p CDN' },
+                { id: 'prism', name: 'Prism (Bingr)', desc: 'Multi-Audio 1080p CDN' },
                 { id: 's80', name: 'Moscow (s80)', desc: 'Fast Direct HLS' },
                 { id: 's30', name: 'Nova (s30)', desc: 'Fast Direct HLS' },
+                { id: 'framex', name: 'FrameX TV', desc: 'Multi-Source 4K/1080p' },
+                { id: 'vaplayer', name: 'VAPlayer', desc: 'CloudFabric 1080p Master HLS' },
                 { id: 'filmu', name: 'Filmu / Vidly', desc: 'Decrypted Native HLS' },
                 { id: 's62', name: 'Bastion (s62)', desc: 'Dual Audio & Dubs' },
                 { id: 's31', name: 'Orion (s31)', desc: 'Worker High-Speed' },
@@ -4724,29 +4893,50 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 const res = await fetch(`/api/bingr/servers${queryParam}`);
                 const data = await res.json();
                 if (data.status === 'success' && data.servers && data.servers.length > 0) {
-                    const animeAllowed = ['anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'tokyoinsider', 'hianime', 'bing_anime', 'animesalt', 'vidlink', 'vidrift', 'zanix', 'flux', 'filmu', 'two_embed', 'vidsrc', 'kisskh', 'asiaflix', 's40', 'framex'];
+                    const animeAllowed = ['vidlink', 'vidbolt', 'vidrift', 'm4u', 'prism', 's80', 's30', 'framex', 'vaplayer', 'anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'tokyoinsider', 'hianime', 'bing_anime', 'animesalt', 'zanix', 'flux', 'filmu', 'two_embed', 'vidsrc', 'kisskh', 'asiaflix', 's40'];
                     const pureAnimeOnly = ['anikoto', 'anikoto_dub', 'anivexa', 'reanime', 'megaplay_buzz', 'animepahe', 'tokyoinsider', 'hianime', 'bing_anime', 'animesalt', 'aniembed', 'zanix'];
                     let list = isAnime 
                         ? data.servers.filter(s => animeAllowed.includes(s.id))
                         : data.servers.filter(s => !pureAnimeOnly.includes(s.id));
+
+                    const seenIds = new Set();
+                    list = list.filter(s => {
+                        if (!s || !s.id || seenIds.has(s.id)) return false;
+                        seenIds.add(s.id);
+                        return true;
+                    });
+
+                    const priorityOrder = [
+                        'vidlink',
+                        'vidbolt',
+                        'vidrift',
+                        'm4u',
+                        'prism', 'citadel', 'evion', 'pulse', 'volt', 'nimbus',
+                        's80',
+                        's30',
+                        'framex',
+                        'vaplayer'
+                    ];
+                    const getPriorityIndex = (id) => {
+                        const idx = priorityOrder.indexOf(id);
+                        return idx === -1 ? 999 : idx;
+                    };
+
                     if (isAnime) {
                         const hasAnikoto = list.some(s => s.id === 'anikoto');
                         const hasAnikotoDub = list.some(s => s.id === 'anikoto_dub');
                         const hasAnivexa = list.some(s => s.id === 'anivexa');
                         const hasReanime = list.some(s => s.id === 'reanime');
-                        const hasMega = list.some(s => s.id === 'megaplay_buzz');
-                        const hasPahe = list.some(s => s.id === 'animepahe');
-                        const hasBing = list.some(s => s.id === 'bing_anime');
                         const prepend = [];
                         if (!hasAnikoto) prepend.push({ id: 'anikoto', name: 'Anikoto HD (1080p Pure HLS / Japanese SUB)', cc: 'JP' });
                         if (!hasAnikotoDub) prepend.push({ id: 'anikoto_dub', name: 'Anikoto HD (English DUB / 1080p Pure HLS)', cc: 'US' });
                         if (!hasAnivexa) prepend.push({ id: 'anivexa', name: 'Kitsune Anivexa (Multi-Engine 1080p & Sub/Dub)', cc: 'JP' });
                         if (!hasReanime) prepend.push({ id: 'reanime', name: 'ReAnime FlixCloud (1080p Decrypted & Soft Subs)', cc: 'JP' });
-                        if (!hasMega) prepend.push({ id: 'megaplay_buzz', name: 'MegaPlay Buzz (Direct Multi-Bitrate HLS)', cc: 'GL' });
-                        if (!hasPahe) prepend.push({ id: 'animepahe', name: 'AnimePahe (Direct Google CDN MP4)', cc: 'JP' });
-                        if (!hasBing) prepend.push({ id: 'bing_anime', name: 'Bing Anime (Multi-Audio HLS & Direct)', cc: 'JP' });
-                        availableServers = [...prepend, ...list];
+                        const allAnime = [...list, ...prepend];
+                        allAnime.sort((a, b) => getPriorityIndex(a.id) - getPriorityIndex(b.id));
+                        availableServers = allAnime;
                     } else {
+                        list.sort((a, b) => getPriorityIndex(a.id) - getPriorityIndex(b.id));
                         availableServers = list.length > 0 ? list : DEFAULT_SERVERS;
                     }
                 } else {
@@ -4762,17 +4952,33 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             const list = document.getElementById('serverList');
             if (!list) return;
 
-            list.innerHTML = availableServers.map(srv => {
+            const headerHtml = `
+                <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-zinc-800 px-0.5 text-[11px]">
+                    <span class="text-zinc-400 truncate mr-1">Current: <span class="font-bold text-zinc-100">${getServerName(CURRENT_SERVER)}</span></span>
+                    <button type="button" onclick="skipCurrentServer(event)" class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 rounded-md transition-all cursor-pointer shrink-0">
+                        <i data-lucide="skip-forward" class="w-3 h-3 text-amber-400"></i> Skip Server
+                    </button>
+                </div>
+            `;
+
+            const rowsHtml = availableServers.map(srv => {
                 const isSelected = srv.id === CURRENT_SERVER;
+                const isSkipped = userSkippedServers && userSkippedServers.has(srv.id);
                 const flag = srv.cc === 'BD' ? '🇧🇩' : (srv.cc === 'IN' ? '🇮🇳' : (srv.cc === 'US' ? '🇺🇸' : (srv.cc === 'JP' ? '🇯🇵' : (srv.cc === 'KR' ? '🇰🇷' : (srv.cc === 'IT' ? '🇮🇹' : (srv.cc === 'IS' ? '🇮🇸' : (srv.cc === 'TR' ? '🇹🇷' : (srv.cc === 'GL' ? '🌐' : '⚡'))))))));
                 return `
-                    <button onclick="switchServer('${srv.id}')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold text-left transition-all ${isSelected ? 'bg-zinc-200 text-zinc-950 shadow-sm' : 'bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:bg-zinc-800'}">
-                        <span class="truncate">${flag} ${srv.name.split('(')[0].trim()}</span>
-                        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-950 shrink-0 ml-1"></i>' : ''}
-                    </button>
+                    <div class="flex items-center gap-1.5 w-full">
+                        <button onclick="switchServer('${srv.id}')" class="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-bold text-left transition-all ${isSkipped ? 'opacity-40 bg-zinc-950 border border-zinc-900 text-zinc-500' : (isSelected ? 'bg-zinc-200 text-zinc-950 shadow-sm' : 'bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:bg-zinc-800')}">
+                            <span class="truncate ${isSkipped ? 'line-through' : ''}">${flag} ${srv.name.split('(')[0].trim()}</span>
+                            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-zinc-950 shrink-0 ml-1"></i>' : (isSkipped ? '<span class="text-[9px] text-red-400 font-normal shrink-0 ml-1">Skipped</span>' : '')}
+                        </button>
+                        <button type="button" onclick="toggleSkipUserServer(event, '${srv.id}')" title="${isSkipped ? 'Unblock server' : 'Skip & exclude server'}" class="p-1.5 rounded-xl text-xs font-bold transition-all border ${isSkipped ? 'bg-red-950/40 text-red-400 border-red-500/40 hover:bg-red-900/50' : 'bg-zinc-900/90 text-zinc-500 hover:text-amber-400 border-zinc-800 hover:border-amber-500/40'} cursor-pointer shrink-0">
+                            <i data-lucide="${isSkipped ? 'ban' : 'skip-forward'}" class="w-3 h-3"></i>
+                        </button>
+                    </div>
                 `;
             }).join('');
 
+            list.innerHTML = headerHtml + rowsHtml;
             if (window.lucide) lucide.createIcons();
         }
 
@@ -6969,7 +7175,7 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             }},
             { id: 'vidrift_embed', name: 'Vidrift (Direct Embed)', url: (t, id, s, e) => {
                 const isDub = (urlParams.get('audio') === 'dub' || window._embedAudioMode === 'dub');
-                return (t === 'tv' || t === 'series') ? `https://embed.vidrift.in/embed/tv/${id}/${s || 1}/${e || 1}${isDub ? '?dub=true&audio=hindi' : ''}` : `https://embed.vidrift.in/embed/movie/${id}${isDub ? '?dub=true&audio=hindi' : ''}`;
+                return (t === 'tv' || t === 'series') ? `https://embed.vidrift.net/embed/tv/${id}/${s || 1}/${e || 1}${isDub ? '?dub=true&audio=hindi' : ''}` : `https://embed.vidrift.net/embed/movie/${id}${isDub ? '?dub=true&audio=hindi' : ''}`;
             }},
             { id: 'm4uhd_vip', name: 'M4UHD VIP (Multi-Source Cluster)', url: (t, id) => `https://m4uhd.vip/search/${id}.html` },
             { id: 'arc018_stream', name: 'Arc018 Stream (Fast HD Embed)', url: (t, id) => `https://arc018.stream/` },

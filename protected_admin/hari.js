@@ -2915,6 +2915,9 @@ async function fetchMaintenanceSettings() {
         const res = await secureFetch('/api/admin/maintenance');
         const data = await res.json();
         
+        if (typeof window.updateDeadKillUi === 'function') {
+            window.updateDeadKillUi(data.deadKill);
+        }
         if (document.getElementById("maintenanceAdminBypassToggle")) document.getElementById("maintenanceAdminBypassToggle").checked = !!data.maintenanceAdminBypass;
         maintenanceToggle.checked = !!data.maintenanceMode;
         if (document.getElementById('consumetMaintenanceToggle')) document.getElementById('consumetMaintenanceToggle').checked = !!data.consumetMaintenance;
@@ -3140,6 +3143,127 @@ function showAdminToast(title, message, type = 'info') {
     }
 }
 window.showAdminToast = showAdminToast;
+
+// --- EMERGENCY KILL SWITCH & SELF-DESTRUCT MECHANISMS ---
+async function handleDeadKillToggle(isChecked) {
+    try {
+        const res = await secureFetch('/api/admin/maintenance/dead-kill', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: isChecked })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            updateDeadKillUi(data.deadKill);
+            if (data.deadKill) {
+                showToast('DEAD KILL ENGAGED', 'Server is now in prohibited state. All public requests receive bare white 403 page.', 'error');
+            } else {
+                showToast('DEAD KILL DEACTIVATED', 'Server revived to normal public operation.', 'success');
+            }
+        } else {
+            const toggle = document.getElementById('deadKillToggle');
+            if (toggle) toggle.checked = !isChecked;
+            showToast('Error', data.message || 'Failed to update Dead Kill state.', 'error');
+        }
+    } catch (err) {
+        const toggle = document.getElementById('deadKillToggle');
+        if (toggle) toggle.checked = !isChecked;
+        showToast('Error', 'Connection error updating Dead Kill.', 'error');
+    }
+}
+window.handleDeadKillToggle = handleDeadKillToggle;
+
+function updateDeadKillUi(isDead) {
+    const toggle = document.getElementById('deadKillToggle');
+    const badge = document.getElementById('deadKillStatusBadge');
+    if (toggle) toggle.checked = !!isDead;
+    if (badge) {
+        if (isDead) {
+            badge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold tracking-wider uppercase flex items-center gap-1.5 animate-pulse';
+            badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span> DEAD KILL (403 BARE)';
+        } else {
+            badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold tracking-wider uppercase flex items-center gap-1.5';
+            badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ONLINE (NORMAL)';
+        }
+    }
+}
+window.updateDeadKillUi = updateDeadKillUi;
+
+function openSelfDestructModal() {
+    const modal = document.getElementById('selfDestructModal');
+    const input = document.getElementById('selfDestructConfirmInput');
+    const btn = document.getElementById('selfDestructExecuteBtn');
+    if (input) input.value = '';
+    if (btn) btn.disabled = true;
+    if (modal) modal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+}
+window.openSelfDestructModal = openSelfDestructModal;
+
+function closeSelfDestructModal() {
+    const modal = document.getElementById('selfDestructModal');
+    if (modal) modal.classList.add('hidden');
+}
+window.closeSelfDestructModal = closeSelfDestructModal;
+
+function validateSelfDestructInput() {
+    const input = document.getElementById('selfDestructConfirmInput');
+    const btn = document.getElementById('selfDestructExecuteBtn');
+    if (input && btn) {
+        btn.disabled = input.value.trim().toUpperCase() !== 'CONFIRM_KILL';
+    }
+}
+window.validateSelfDestructInput = validateSelfDestructInput;
+
+async function executeSelfDestruct() {
+    const actionSelect = document.getElementById('selfDestructActionSelect');
+    const action = actionSelect ? actionSelect.value : 'shutdown';
+    const btn = document.getElementById('selfDestructExecuteBtn');
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Terminating...';
+    }
+
+    try {
+        const res = await secureFetch('/api/admin/maintenance/self-destruct', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                confirmCode: 'CONFIRM_KILL',
+                action: action
+            })
+        });
+        const data = await res.json();
+        closeSelfDestructModal();
+
+        if (res.ok && data.status === 'success') {
+            const modeText = action === 'crash' ? 'Server Panic Crasher' : 'Emergency Hard Shutdown';
+            showToast('SYSTEM TERMINATING', `${modeText} executed. Server is terminating NOW.`, 'error');
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 z-[99999] bg-black/95 flex flex-col items-center justify-center p-6 text-center';
+            overlay.innerHTML = `
+                <div class="p-5 rounded-3xl bg-rose-950/60 border border-rose-500/40 text-rose-400 mb-5 animate-pulse">
+                    <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <h1 class="text-3xl font-black text-white tracking-tight mb-2">SERVER TERMINATED</h1>
+                <p class="text-xs font-mono text-rose-300 max-w-md">Process suicide complete. Port 3000 has stopped listening. To restart, launch the daemon from terminal.</p>
+            `;
+            document.body.appendChild(overlay);
+        } else {
+            showToast('Error', data.message || 'Self-destruct request rejected.', 'error');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="power" class="w-4 h-4"></i> Execute Kill';
+            }
+        }
+    } catch (err) {
+        closeSelfDestructModal();
+        showToast('Server Stopped', 'The server process has halted and connection was dropped.', 'error');
+    }
+}
+window.executeSelfDestruct = executeSelfDestruct;
 
 window.handleVideoTypeChange = function() {
     const typeSelect = document.getElementById('maintenanceVideoType');

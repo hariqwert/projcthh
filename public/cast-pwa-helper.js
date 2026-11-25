@@ -24,19 +24,9 @@
             console.log('[PWA] Application successfully installed.');
         });
 
-        // Zero local file caching: delete all CacheStorage buckets and unregister any Service Workers
-        if ('caches' in window) {
-            caches.keys().then((keys) => {
-                keys.forEach((key) => {
-                    caches.delete(key).catch(() => {});
-                });
-            }).catch(() => {});
-        }
-
-        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-            navigator.serviceWorker.getRegistrations().then((regs) => {
-                regs.forEach((reg) => reg.unregister().catch(() => {}));
-            }).catch(() => {});
+        // Ensure service worker is registered for offline capability
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
         }
     }
 

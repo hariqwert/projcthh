@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05050a" />
-  <link rel="icon" type="image/svg+xml" href="/aetheris_infinity.svg" />
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Aetheris — Offline Dino Arcade</title>
   <style>
     *, *::before, *::after {
@@ -517,21 +518,26 @@
       const netText = document.getElementById('netStatusText');
       const offlineHint = document.getElementById('offlineHint');
 
-      // Web Audio Retro Synth Beeps
+      // Web Audio Retro Synth Beeps with Harmonic Depth
       let audioCtx = null;
-      function playTone(freq, dur, type) {
+      function playTone(freq, dur, type, endFreq) {
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = type || 'square';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          }
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + dur);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
         } catch (e) {}
       }
 
@@ -543,7 +549,7 @@
       hiScoreEl.textContent = String(hiScore).padStart(5, '0');
 
       let score = 0;
-      let speed = 7.2;
+      let speed = 4.4;
       let running = false;
       let gameOver = false;
       let frame = 0;
@@ -629,7 +635,7 @@
 
       function resetGame() {
         score = 0;
-        speed = 7.4;
+        speed = 4.4;
         frame = 0;
         obstacles = [];
         dino.y = GROUND_Y - 62;
@@ -638,7 +644,7 @@
         dino.jumps = 0;
         gameOver = false;
         running = true;
-        playTone(520, 0.08, 'square');
+        playTone(440, 0.12, 'triangle', 660);
       }
 
       function triggerJump() {
@@ -647,29 +653,29 @@
           return;
         }
         if (dino.grounded || dino.jumps < 2) {
-          dino.vy = dino.grounded ? -14.4 : -12.2;
+          dino.vy = dino.grounded ? -12.4 : -10.8;
           dino.grounded = false;
           dino.jumps++;
-          playTone(dino.jumps === 1 ? 620 : 840, 0.09, 'square');
+          playTone(dino.jumps === 1 ? 480 : 720, 0.12, 'sine', dino.jumps === 1 ? 780 : 960);
         }
       }
 
       function spawnObstacle() {
-        const isBird = score > 180 && Math.random() < 0.3;
+        const isBird = score > 220 && Math.random() < 0.25;
         if (isBird) {
-          const heights = [GROUND_Y - 48, GROUND_Y - 88, GROUND_Y - 120];
+          const heights = [GROUND_Y - 50, GROUND_Y - 95, GROUND_Y - 130];
           const by = heights[Math.floor(Math.random() * heights.length)];
           obstacles.push({
             type: 'ptero',
             x: W + 30,
             y: by,
-            w: 48,
-            h: 30
+            w: 42,
+            h: 26
           });
         } else {
-          const cluster = Math.floor(Math.random() * 3) + 1;
-          const cw = 22 * cluster + (cluster - 1) * 6;
-          const ch = cluster === 1 ? 58 : (cluster === 2 ? 50 : 44);
+          const cluster = Math.floor(Math.random() * 2) + 1;
+          const cw = 20 * cluster + (cluster - 1) * 6;
+          const ch = cluster === 1 ? 48 : 42;
           obstacles.push({
             type: 'cactus',
             cluster,
@@ -684,23 +690,23 @@
       function update() {
         if (!running || gameOver) return;
         frame++;
-        score += 0.18;
+        score += 0.12;
         const intScore = Math.floor(score);
         curScoreEl.textContent = String(intScore).padStart(5, '0');
 
         if (intScore > 0 && intScore % 100 === 0 && frame % 6 === 0) {
-          playTone(880, 0.07, 'sine');
-          setTimeout(() => playTone(1180, 0.12, 'sine'), 70);
+          playTone(660, 0.08, 'triangle', 880);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 1320), 80);
         }
 
-        speed = Math.min(17.5, 7.4 + score * 0.0055);
+        speed = Math.min(8.6, 4.4 + score * 0.002);
 
-        // Dino physics
-        const targetH = dino.ducking && dino.grounded ? 40 : 62;
+        // Dino floaty, forgiving physics
+        const targetH = dino.ducking && dino.grounded ? 38 : 62;
         dino.h = targetH;
 
         if (!dino.grounded) {
-          dino.vy += dino.ducking ? 1.45 : 0.78;
+          dino.vy += dino.ducking ? 0.95 : 0.52;
           dino.y += dino.vy;
           if (dino.y >= GROUND_Y - dino.h) {
             dino.y = GROUND_Y - dino.h;
@@ -712,20 +718,20 @@
           dino.y = GROUND_Y - dino.h;
         }
 
-        // Spawn obstacles
+        // Spawn obstacles with generous gaps so it is always passable
         const lastOb = obstacles[obstacles.length - 1];
-        const minGap = 280 + speed * 16 + Math.random() * 190;
+        const minGap = 360 + speed * 22 + Math.random() * 180;
         if (!lastOb || (W - lastOb.x) > minGap) {
           spawnObstacle();
         }
 
-        // Move & check collisions
+        // Move & check collisions with highly forgiving padding
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const ob = obstacles[i];
           ob.x -= speed;
 
-          // Forgiving hitbox padding
-          const pad = 6;
+          // Forgiving hitbox padding (14px padding prevents clipping/false deaths)
+          const pad = 14;
           if (
             dino.x + pad < ob.x + ob.w - pad &&
             dino.x + dino.w - pad > ob.x + pad &&
@@ -734,7 +740,7 @@
           ) {
             gameOver = true;
             running = false;
-            playTone(190, 0.22, 'sawtooth');
+            playTone(320, 0.28, 'sawtooth', 65);
             if (intScore > hiScore) {
               hiScore = intScore;
               try { localStorage.setItem('aetheris_dino_hi', String(hiScore)); } catch (e) {}
@@ -914,18 +920,9 @@
   </script>
   <script>
     (function () {
-      try {
-        if ('caches' in window && typeof caches.keys === 'function') {
-          caches.keys().then(function (keys) {
-            keys.forEach(function (k) { caches.delete(k).catch(function () {}); });
-          }).catch(function () {});
-        }
-        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            regs.forEach(function (reg) { reg.unregister().catch(function () {}); });
-          }).catch(function () {});
-        }
-      } catch (e) {}
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+      }
     })();
   </script>
 <script src="/watchdog.js"></script>

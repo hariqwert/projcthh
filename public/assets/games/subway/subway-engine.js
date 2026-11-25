@@ -23,10 +23,10 @@
   // =========================================================================
   const LANE_WIDTH = 3.15;
   const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
-  const GRAVITY = -64;
-  const JUMP_VEL = 19.2;
-  const SUPER_JUMP_VEL = 26.2;
-  const FAST_FALL_VEL = -40;
+  const GRAVITY = -32;
+  const JUMP_VEL = 15.5;
+  const SUPER_JUMP_VEL = 20.8;
+  const FAST_FALL_VEL = -24;
   const TRAIN_HEIGHT = 3.6;
   const TRAIN_WIDTH = 2.68;
   const SEGMENT_LEN = 34;
@@ -333,46 +333,59 @@
       }
       this.lastCoinTime = now;
       const base = 784 * Math.pow(1.045, this.coinStreak);
-      this.playTone(base, base * 1.35, 0.085, 'triangle', 0.12, 0);
-      this.playTone(base * 1.5, base * 1.52, 0.065, 'sine', 0.07, 0.03);
+      // Cheerful sparkling retro coin arpeggio
+      this.playTone(base, base * 1.35, 0.085, 'triangle', 0.14, 0);
+      this.playTone(base * 1.5, base * 1.55, 0.075, 'sine', 0.09, 0.025);
+      this.playTone(base * 2.0, base * 2.02, 0.065, 'sine', 0.06, 0.05);
     }
 
     swipe() {
-      this.playTone(280, 520, 0.075, 'sine', 0.07, 0);
+      // Crisp swoosh on lane change
+      this.playTone(340, 680, 0.07, 'sine', 0.08, 0);
+      this.playTone(680, 240, 0.05, 'triangle', 0.05, 0.03);
     }
 
     jump(superJump) {
-      this.playTone(superJump ? 250 : 210, superJump ? 760 : 530, superJump ? 0.19 : 0.13, 'triangle', 0.12, 0);
+      // Juicy cartoon boing jump sound with upward frequency glide
+      this.playTone(superJump ? 260 : 220, superJump ? 840 : 580, superJump ? 0.22 : 0.16, 'triangle', 0.15, 0);
+      this.playTone(superJump ? 520 : 440, superJump ? 1100 : 880, superJump ? 0.18 : 0.12, 'sine', 0.08, 0.02);
     }
 
     roll() {
-      this.playTone(340, 125, 0.1, 'sawtooth', 0.06, 0);
+      // Smooth slide whoosh
+      this.playTone(380, 140, 0.11, 'sawtooth', 0.07, 0);
+      this.playTone(260, 95, 0.09, 'sine', 0.06, 0.02);
     }
 
     powerup() {
-      this.playTone(523, 523, 0.08, 'triangle', 0.11, 0);
-      this.playTone(659, 659, 0.08, 'triangle', 0.11, 0.055);
-      this.playTone(784, 784, 0.09, 'triangle', 0.11, 0.11);
-      this.playTone(1046, 1080, 0.22, 'sine', 0.12, 0.17);
+      // Triumphant 4-note victory flourish
+      this.playTone(523.25, 523.25, 0.09, 'triangle', 0.13, 0);
+      this.playTone(659.25, 659.25, 0.09, 'triangle', 0.13, 0.06);
+      this.playTone(783.99, 783.99, 0.10, 'triangle', 0.13, 0.12);
+      this.playTone(1046.50, 1174.66, 0.24, 'sine', 0.15, 0.18);
     }
 
     hoverboard() {
-      this.playTone(240, 680, 0.15, 'sawtooth', 0.09, 0);
-      this.playTone(580, 960, 0.19, 'sine', 0.09, 0.05);
+      // Sci-fi hoverboard ignition pulse
+      this.playTone(220, 720, 0.16, 'sawtooth', 0.10, 0);
+      this.playTone(620, 1080, 0.22, 'sine', 0.11, 0.04);
+      this.playTone(1080, 440, 0.15, 'triangle', 0.07, 0.12);
     }
 
     shieldBreak() {
-      this.playTone(520, 100, 0.26, 'sawtooth', 0.15, 0);
-      this.playTone(280, 75, 0.3, 'square', 0.1, 0.04);
+      this.playTone(560, 110, 0.26, 'sawtooth', 0.16, 0);
+      this.playTone(320, 80, 0.3, 'square', 0.11, 0.04);
     }
 
     stumble() {
-      this.playTone(185, 90, 0.16, 'square', 0.11, 0);
+      this.playTone(220, 95, 0.16, 'square', 0.12, 0);
     }
 
     crash() {
-      this.playTone(165, 42, 0.34, 'sawtooth', 0.17, 0);
-      this.playTone(95, 32, 0.4, 'square', 0.13, 0.05);
+      // Low arcade explosion sound
+      this.playTone(180, 40, 0.38, 'sawtooth', 0.18, 0);
+      this.playTone(120, 30, 0.44, 'square', 0.14, 0.04);
+      this.playTone(65, 25, 0.5, 'sine', 0.16, 0.08);
     }
 
     stationChime() {
@@ -1778,9 +1791,9 @@
       this.distance = 0;
       this.score = 0;
       this.runCoins = 0;
-      this.speed = 27;
-      this.baseSpeed = 27;
-      this.maxSpeed = 56;
+      this.speed = 15;
+      this.baseSpeed = 15;
+      this.maxSpeed = 26;
       this.hoverboards = 3;
 
       this.lane = 1;
@@ -2541,49 +2554,56 @@
       const pickTrain = () => nonRampTrains[Math.floor(Math.random() * nonRampTrains.length)] || 'graffiti';
 
       if (roll < 0.30) {
+        // Ramp train on one lane with safe climb, train on second, third lane completely OPEN
         const rampLane = Math.floor(Math.random() * 3);
-        const otherLane = (rampLane + 1 + Math.floor(Math.random() * 2)) % 3;
+        const secondLane = (rampLane + 1) % 3;
+        // thirdLane is completely open
         this._spawnTrain(rampLane, z - 6, 'ramp', 0);
         this._spawnTrain(rampLane, z - 24, pickTrain(), 0);
         this._spawnCoinLine(rampLane, z - 2, 11, 2.6, TRAIN_HEIGHT + 1.05);
-        const moveSpd = this.distance > 110 ? 11 + Math.random() * 6 : 0;
-        this._spawnTrain(otherLane, z - 16, pickTrain(), moveSpd);
-        this.nextSpawnZ = z - 44;
-      } else if (roll < 0.58) {
+        this._spawnTrain(secondLane, z - 18, pickTrain(), 0);
+        const openLane = (rampLane + 2) % 3;
+        this._spawnCoinLine(openLane, z - 2, 8, 2.4, 1.05);
+        this.nextSpawnZ = z - 52;
+      } else if (roll < 0.60) {
+        // One train lane, one jumpable hurdle lane, one completely clear runner lane
         const openLane = Math.floor(Math.random() * 3);
-        for (let l = 0; l < 3; l++) {
-          if (l !== openLane) {
-            const isMoving = Math.random() < 0.36 && this.distance > 140;
-            this._spawnTrain(l, z - 8 - (l * 4), pickTrain(), isMoving ? 10.5 : 0);
-          }
-        }
-        const bKind = Math.random() < 0.5 ? 'low' : 'high';
-        this._spawnBarrier(openLane, z - 6, bKind);
+        const trainLane = (openLane + 1) % 3;
+        const hurdleLane = (openLane + 2) % 3;
+        this._spawnTrain(trainLane, z - 10, pickTrain(), 0);
+        const bKind = Math.random() < 0.6 ? 'low' : 'high';
+        this._spawnBarrier(hurdleLane, z - 6, bKind);
         if (bKind === 'low') {
-          this._spawnCoinArc(openLane, z - 6, 5, 2.0, 1.05, 2.2);
+          this._spawnCoinArc(hurdleLane, z - 6, 5, 2.0, 1.05, 2.2);
         } else {
-          this._spawnCoinLine(openLane, z - 1, 6, 2.2, 0.85);
+          this._spawnCoinLine(hurdleLane, z - 1, 6, 2.2, 0.85);
         }
-        this.nextSpawnZ = z - 36;
-      } else if (roll < 0.82) {
+        // openLane is guaranteed safe and filled with coins
+        this._spawnCoinLine(openLane, z - 2, 9, 2.2, 1.05);
+        this.nextSpawnZ = z - 48;
+      } else if (roll < 0.85) {
+        // Gentle barrier arrangement: Low barrier, high barrier, and GUARANTEED OPEN third lane
         const lanesOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
         this._spawnBarrier(lanesOrder[0], z, 'low');
-        this._spawnBarrier(lanesOrder[1], z, 'high');
-        this._spawnBarrier(lanesOrder[2], z - 12, 'full');
-        this._spawnCoinArc(lanesOrder[0], z, 5, 1.9, 1.05, 2.1);
-        this._spawnCoinLine(lanesOrder[1], z - 9, 5, 2.2, 1.05);
-        this.nextSpawnZ = z - 30;
+        this._spawnCoinArc(lanesOrder[0], z, 5, 2.0, 1.05, 2.1);
+        this._spawnBarrier(lanesOrder[1], z - 8, 'high');
+        this._spawnCoinLine(lanesOrder[1], z - 8, 5, 2.2, 0.85);
+        // Guaranteed open escape path on third lane
+        this._spawnCoinLine(lanesOrder[2], z - 4, 8, 2.4, 1.05);
+        this.nextSpawnZ = z - 48;
       } else {
+        // Single train + wide open field with double coins
         const startLane = Math.random() < 0.5 ? 0 : 2;
-        this._spawnTrain(startLane, z - 5, pickTrain(), 0);
-        this._spawnTrain(1, z - 22, pickTrain(), this.distance > 160 ? 12 : 0);
+        this._spawnTrain(startLane, z - 6, pickTrain(), 0);
         const coinLane = startLane === 0 ? 2 : 0;
-        this._spawnCoinLine(coinLane, z - 2, 8, 2.3, 1.05);
-        this.nextSpawnZ = z - 40;
+        this._spawnCoinLine(coinLane, z - 2, 10, 2.4, 1.05);
+        this._spawnCoinLine(1, z - 4, 6, 2.4, 1.05);
+        this.nextSpawnZ = z - 48;
       }
 
-      if (Math.random() < 0.25) {
-        const kinds = ['magnet', 'sneakers', 'multiplier', 'jetpack'];
+      // Generous powerup distribution (45% chance per wave for easy, rewarding gameplay)
+      if (Math.random() < 0.45) {
+        const kinds = ['magnet', 'sneakers', 'multiplier', 'jetpack', 'hoverboard'];
         const chosen = kinds[Math.floor(Math.random() * kinds.length)];
         const pLane = Math.floor(Math.random() * 3);
         const onRoof = this.activeTrains.some((t) => t.lane === pLane && Math.abs(t.mesh.position.z - (z - 10)) < 12);
@@ -2702,9 +2722,9 @@
     _stepPlaying(dt, now) {
       const def = this.getRunnerDef();
 
-      const jetBoost = this.powers.jetpack > 0 ? 1.55 : 1.0;
-      const targetBaseSpeed = Math.min(this.maxSpeed, this.baseSpeed + this.distance * 0.011);
-      this.speed = THREE.MathUtils.damp(this.speed, targetBaseSpeed * jetBoost, 5, dt);
+      const jetBoost = this.powers.jetpack > 0 ? 1.45 : 1.0;
+      const targetBaseSpeed = Math.min(this.maxSpeed, this.baseSpeed + this.distance * 0.003);
+      this.speed = THREE.MathUtils.damp(this.speed, targetBaseSpeed * jetBoost, 4, dt);
 
       const moveDist = this.speed * dt;
       this.distance += moveDist;
@@ -2854,11 +2874,11 @@
         }
 
         const dx = Math.abs(this.playerX - LANES[t.lane]);
-        if (dx < TRAIN_WIDTH * 0.44 && this.powers.jetpack <= 0) {
+        if (dx < TRAIN_WIDTH * 0.32 && this.powers.jetpack <= 0) {
           const backZ = tz - t.halfLenBack;
           const solidFrontZ = tz + (t.isRamp ? t.rampStartZ : t.halfLenFront);
-          if (0 >= backZ + 0.3 && 0 <= solidFrontZ + 0.35 && this.playerY < TRAIN_HEIGHT - 0.72) {
-            const isSideBrush = 0 < solidFrontZ - 1.2 && Math.abs(lateralVel) > 3.5;
+          if (0 >= backZ + 0.6 && 0 <= solidFrontZ + 0.05 && this.playerY < TRAIN_HEIGHT - 0.95) {
+            const isSideBrush = 0 < solidFrontZ - 1.2 && Math.abs(lateralVel) > 4.2;
             this._handleObstacleImpact(isSideBrush);
             if (this.mode !== 'playing') return;
           }
@@ -2876,11 +2896,11 @@
         bar.mesh.position.z += moveDist;
         const bz = bar.mesh.position.z;
 
-        if (Math.abs(bz) < 0.78 && Math.abs(this.playerX - LANES[bar.lane]) < 1.1 && this.powers.jetpack <= 0) {
+        if (Math.abs(bz) < 0.42 && Math.abs(this.playerX - LANES[bar.lane]) < 0.75 && this.powers.jetpack <= 0) {
           let hit = false;
-          if (bar.kind === 'low' && this.playerY < 1.05) hit = true;
-          else if (bar.kind === 'high' && !this.rolling && this.playerY < 2.65) hit = true;
-          else if (bar.kind === 'full' && this.playerY < 2.55) hit = true;
+          if (bar.kind === 'low' && this.playerY < 0.60) hit = true;
+          else if (bar.kind === 'high' && !this.rolling && this.playerY < 2.2 && this.playerY > 1.2) hit = true;
+          else if (bar.kind === 'full' && this.playerY < 2.2) hit = true;
 
           if (hit) {
             this._handleObstacleImpact(false);

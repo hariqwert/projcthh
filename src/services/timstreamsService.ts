@@ -1,17 +1,40 @@
 import axios from 'axios';
 import https from 'https';
 import http from 'http';
+import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
 import { exec, execFile } from 'child_process';
 
+const publicDnsResolver = new dns.Resolver();
+try {
+    publicDnsResolver.setServers(['8.8.8.8', '1.1.1.1']);
+} catch (_) {}
+
+function publicDnsLookup(hostname: string, options: any, callback: any) {
+    if (typeof options === 'function') {
+        callback = options;
+        options = {};
+    }
+    const isAll = options && options.all;
+    publicDnsResolver.resolve4(hostname, (err, addresses) => {
+        if (err || !addresses || addresses.length === 0) {
+            dns.lookup(hostname, options, callback);
+        } else {
+            if (isAll) {
+                callback(null, addresses.map(a => ({ address: a, family: 4 })));
+            } else {
+                callback(null, addresses[0], 4);
+            }
+        }
+    });
+}
+
 const agent = new https.Agent({
+    lookup: publicDnsLookup,
     rejectUnauthorized: false,
-    keepAlive: true,
-    maxSockets: Infinity,
-    maxFreeSockets: 50,
-    timeout: 0,
-    keepAliveMsecs: 10000
+    keepAlive: false,
+    timeout: 10000
 });
 
 export interface TimChannelStream {
@@ -194,10 +217,10 @@ function mapRawTimEvent(ev: any): TimLiveEvent {
 }
 
 const TIMSTREAMS_MIRRORS = [
-    'https://timstreams.co.rw',
+    'https://tim-streams.com',
     'https://timst.top',
-    'https://timst.cfd',
-    'https://tim-streams.com'
+    'https://timstreams.co.rw',
+    'https://timst.cfd'
 ];
 
 /**
@@ -417,7 +440,51 @@ async function resolveBinaryTokenUrl(tokenUrl: string, embedUrl?: string): Promi
             }
         }
     } catch (e: any) {
-        // Fallback: curl sub-process
+        // Fallback 1: Pure Node https.request with custom DNS agent
+        try {
+            const tk = tokenUrl.substring(tokenUrl.lastIndexOf('/') + 1);
+            let referer = 'https://shoewiki.click/';
+            let origin = 'https://shoewiki.click';
+            if (embedUrl && embedUrl.startsWith('http')) {
+                try {
+                    const u = new URL(embedUrl);
+                    origin = u.origin;
+                    referer = u.origin + '/';
+                } catch (_) {}
+            }
+            const buf = await new Promise<Buffer | null>((resolve) => {
+                const req = https.request(tokenUrl, {
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                        'Referer': referer,
+                        'Origin': origin,
+                        'Accept': '*/*'
+                    },
+                    agent: agent,
+                    timeout: 6000
+                }, (r) => {
+                    const chunks: Buffer[] = [];
+                    r.on('data', c => chunks.push(c));
+                    r.on('end', () => resolve(Buffer.concat(chunks)));
+                });
+                req.on('error', () => resolve(null));
+                req.on('timeout', () => { req.destroy(); resolve(null); });
+                req.end();
+            });
+            if (buf && buf.length > 2) {
+                const b = new Uint8Array(buf);
+                const s = b[0];
+                let o = '';
+                for (let i = 1; i < b.length; i++) {
+                    o += String.fromCharCode(b[i] ^ tk.charCodeAt((i - 1) % tk.length) ^ ((s + i - 1) & 255));
+                }
+                if (o.startsWith('http') && o.includes('.m3u8')) {
+                    return o;
+                }
+            }
+        } catch (_) {}
+
+        // Fallback 2: curl sub-process
         try {
             const tk = tokenUrl.substring(tokenUrl.lastIndexOf('/') + 1);
             let referer = 'https://ehgembxe.cfd/';
@@ -541,6 +608,47 @@ export async function extractM3u8FromHtml(html: string, embedUrl?: string): Prom
 }
 
 /**
+ * Follow HTTP redirects and fetch HTML using custom agent (resolves shoewiki.click and dynamic redirects)
+ */
+function fetchHtmlWithRedirect(targetUrl: string, referer: string = 'https://tim-streams.com/'): Promise<{ html: string; finalUrl: string } | null> {
+    return new Promise((resolve) => {
+        let redirects = 0;
+        function doReq(curUrl: string, curRef: string) {
+            if (++redirects > 6) return resolve(null);
+            try {
+                const isHttps = curUrl.startsWith('https:');
+                const client = isHttps ? https : http;
+                const req = client.request(curUrl, {
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                        'Referer': curRef,
+                        'Origin': 'https://tim-streams.com'
+                    },
+                    agent: isHttps ? agent : undefined,
+                    timeout: 8000
+                }, (res) => {
+                    if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                        res.resume();
+                        const next = res.headers.location.startsWith('http') ? res.headers.location : new URL(res.headers.location, curUrl).href;
+                        return doReq(next, curUrl);
+                    }
+                    let body = '';
+                    res.on('data', chunk => body += chunk);
+                    res.on('end', () => resolve({ html: body, finalUrl: curUrl }));
+                });
+                req.on('error', () => resolve(null));
+                req.on('timeout', () => { req.destroy(); resolve(null); });
+                req.end();
+            } catch (_) {
+                resolve(null);
+            }
+        }
+        doReq(targetUrl, referer);
+    });
+}
+
+/**
  * Fallback to native curl sub-process if Cloudflare WAF or TLS fingerprint blocks Node axios
  */
 function fetchHtmlViaCurl(url: string, referer: string = 'https://timstreams.co.rw/'): Promise<string | null> {
@@ -578,41 +686,72 @@ export async function resolveEmbedUrl(embedUrl: string, forceFresh = false): Pro
     const browserHeaders = {
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9',
-        'Referer': 'https://timstreams.co.rw/',
-        'Origin': 'https://timstreams.co.rw',
+        'Referer': 'https://tim-streams.com/',
+        'Origin': 'https://tim-streams.com',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
     };
 
-    // Prioritize active working mirror (ehgembxe.cfd) first; avoid dead exmxbxe.cfd timeouts
-    const normalizedUrl = embedUrl.replace(/exmxbxe\.cfd/g, 'ehgembxe.cfd');
-    const candidates = [normalizedUrl];
-    if (normalizedUrl !== embedUrl) {
-        candidates.push(embedUrl);
+    // Keep original embed URL first (especially for shoewiki.click and direct embeds)
+    const candidates = [embedUrl];
+    if (embedUrl.includes('exmxbxe.cfd')) {
+        candidates.push(embedUrl.replace(/exmxbxe\.cfd/g, 'ehgembxe.cfd'));
     }
 
     for (const urlToTry of candidates) {
         let html: string | null = null;
-        try {
-            const res = await axios.get(urlToTry, {
-                headers: browserHeaders,
-                httpsAgent: agent,
-                timeout: 9000
-            });
-            if (res.status === 200 && typeof res.data === 'string') {
-                html = res.data;
+        let finalEmbedUrl = urlToTry;
+
+        // Try redirect-following fetcher first (handles 302 redirects to /play/<JWT>)
+        const fetchRes = await fetchHtmlWithRedirect(urlToTry, 'https://tim-streams.com/');
+        if (fetchRes && fetchRes.html && fetchRes.html.length > 50) {
+            html = fetchRes.html;
+            finalEmbedUrl = fetchRes.finalUrl;
+        }
+
+        if (!html) {
+            try {
+                const res = await axios.get(urlToTry, {
+                    headers: browserHeaders,
+                    httpsAgent: agent,
+                    maxRedirects: 6,
+                    timeout: 9000
+                });
+                if (res.status === 200 && typeof res.data === 'string') {
+                    html = res.data;
+                }
+            } catch (e: any) {
+                html = await fetchHtmlViaCurl(urlToTry, 'https://tim-streams.com/');
             }
-        } catch (e: any) {
-            html = await fetchHtmlViaCurl(urlToTry, 'https://timstreams.co.rw/');
         }
 
         if (html) {
-            const m3u8 = await extractM3u8FromHtml(html, urlToTry);
+            const m3u8 = await extractM3u8FromHtml(html, finalEmbedUrl);
             if (m3u8 && !m3u8.includes('epidd.hundxvision.co.uk')) {
-                streamUrlCache.set(embedUrl, { m3u8, timestamp: Date.now() });
-                if (urlToTry !== embedUrl) {
-                    streamUrlCache.set(urlToTry, { m3u8, timestamp: Date.now() });
+                let isValidStream = true;
+                if (m3u8.includes('servehttp.com') || m3u8.includes('/main/secure/')) {
+                    try {
+                        const check = await axios.get(m3u8, {
+                            headers: {
+                                'User-Agent': browserHeaders['User-Agent'],
+                                'Referer': 'https://shoewiki.click/'
+                            },
+                            httpsAgent: agent,
+                            timeout: 2500,
+                            validateStatus: () => true
+                        });
+                        if (check.status >= 400) {
+                            isValidStream = false;
+                            console.info(`[TimStreamsService] Upstream returned HTTP ${check.status} for ${m3u8}, skipping dead stream candidate`);
+                        }
+                    } catch (_) {}
                 }
-                return m3u8;
+                if (isValidStream) {
+                    streamUrlCache.set(embedUrl, { m3u8, timestamp: Date.now() });
+                    if (finalEmbedUrl !== embedUrl) {
+                        streamUrlCache.set(finalEmbedUrl, { m3u8, timestamp: Date.now() });
+                    }
+                    return m3u8;
+                }
             }
         }
     }
@@ -791,6 +930,28 @@ export async function resolveTimChannel(channelSlugOrId: string, forceFresh = fa
         }
     }
 
+    // 1b. High-speed direct resolution via TimStreams 2026 /api/watch/:slug
+    try {
+        const watchRes = await axios.get(`https://tim-streams.com/api/watch/${encodeURIComponent(cleanSlug)}`, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept': 'application/json, text/plain, */*',
+                'Referer': 'https://tim-streams.com/'
+            },
+            httpsAgent: agent,
+            timeout: 5000
+        });
+        const watchItem = watchRes.data?.item || watchRes.data;
+        if (watchItem && Array.isArray(watchItem.streams) && watchItem.streams.length > 0) {
+            for (const st of watchItem.streams) {
+                if (st.url) {
+                    const resolved = await resolveEmbedUrl(st.url, forceFresh);
+                    if (resolved) return resolved;
+                }
+            }
+        }
+    } catch (_) {}
+
     // 2. Fetch or retrieve from cache
     const channels = await getTimChannels();
     
@@ -856,34 +1017,24 @@ export async function resolveTimChannel(channelSlugOrId: string, forceFresh = fa
         } catch(e) {}
     }
 
-    // 4. Fallback: Check if cleanSlug is an exmxbxe or timst slug directly (e.g. e/6x2ugx9gojm5, 6x2ugx9gojm5, b3sfc94n-6526 or nhmzkzez-7144)
-    const directSlugCandidates = [
-        cleanSlug,
-        cleanSlug.replace(/^e[_-]/i, ''),
-        cleanSlug.replace(/^e\//i, ''),
-        cleanSlug.replace(/^ev[_-]/i, '')
-    ];
+    // 4. Fallback: Check if cleanSlug is an exmxbxe or timst slug directly (e.g. 6x2ugx9gojm5, b3sfc94n-6526 or nhmzkzez-7144)
+    // Only execute if cleanSlug conforms to an actual embed token pattern (not a named channel slug like sec-network)
+    const isEmbedSlugPattern = /^[a-z0-9]{6,16}(?:-\d+)?$/i.test(cleanSlug) || /^e[_-][a-z0-9]+/i.test(cleanSlug);
+    const isNamedChannelWord = /[-_](?:network|sports|news|action|arena|cricket|premier|football|league|channel)/i.test(cleanSlug);
 
-    for (const s of directSlugCandidates) {
-        if (!s) continue;
-        const testUrls = [
-            `https://ehgembxe.cfd/${s}`,
-            `https://ehgembxe.cfd/e/${s}`,
-            `https://grandemx.org/${s}`,
-            `https://grandemx.org/e/${s}`,
-            `https://exmxbxe.cfd/${s}`,
-            `https://exmxbxe.cfd/e/${s}`,
-            `https://timstreams.co.rw/${s}`,
-            `https://timstreams.co.rw/e/${s}`,
-            `https://timst.top/${s}`,
-            `https://timst.top/e/${s}`,
-            `https://timst.cfd/${s}`
-        ];
-        for (const u of testUrls) {
-            try {
-                const resolved = await resolveEmbedUrl(u, forceFresh);
-                if (resolved) return resolved;
-            } catch (e) {}
+    if (isEmbedSlugPattern && !isNamedChannelWord) {
+        const uniqueSlug = cleanSlug.replace(/^(?:e|ev)[_-]/i, '').replace(/^e\//i, '').trim();
+        if (uniqueSlug) {
+            const testUrls = [
+                `https://shoewiki.click/${uniqueSlug}`,
+                `https://ehgembxe.cfd/${uniqueSlug}`
+            ];
+            for (const u of testUrls) {
+                try {
+                    const resolved = await resolveEmbedUrl(u, forceFresh);
+                    if (resolved) return resolved;
+                } catch (e) {}
+            }
         }
     }
 

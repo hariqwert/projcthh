@@ -1,1 +1,70 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="sonyliv_1090556293" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Sabah FC vs Barcelona - 25 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037139/footlive2511/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk1" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [Zyphora Sony Backup M3U (Hindi)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (Zyphora Sony Backup M3U (Hindi))
+https://sonymtmnew-akamaized.pages.dev/hls/live/2022322/footlive2511/HIN/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk2" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [Zyphora Sony Backup M3U (Tamil)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (Zyphora Sony Backup M3U (Tamil))
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037140/footlive2511/TAM/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk3" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [Zyphora Sony Backup M3U (Telugu)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (Zyphora Sony Backup M3U (Telugu))
+https://sonymtmnew-akamaized.pages.dev/hls/live/2022317/footlive2511/TEL/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk4" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [Zyphora Sony Backup M3U (Kannada)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (Zyphora Sony Backup M3U (Kannada))
+https://sonymtmnew-akamaized.pages.dev/hls/live/2022320/footlive2511/KAN/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk5" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [DRMLive SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (DRMLive SonyLIV JSON)
+https://sonyeventsglobal.akamaized.net/hls/live/2037139/footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk6" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [DRMLive SonyLIV JSON (HIN)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (DRMLive SonyLIV JSON (HIN))
+https://sonyeventsglobal.akamaized.net/hls/live/2022322/footlive2511/HIN/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk7" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [DRMLive SonyLIV JSON (TAM)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (DRMLive SonyLIV JSON (TAM))
+https://sonyeventsglobal.akamaized.net/hls/live/2037140/footlive2511/TAM/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk8" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [DRMLive SonyLIV JSON (TEL)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (DRMLive SonyLIV JSON (TEL))
+https://sonyeventsglobal.akamaized.net/hls/live/2022317/footlive2511/TEL/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556293_bk9" tvg-name="ENG | Sabah FC vs Barcelona - 25 Nov 2026 [DRMLive SonyLIV JSON (KAN)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343521422198_UCL26_MD5_Sabah_FC_vs_Barcelona_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Sabah FC vs Barcelona - 25 Nov 2026 (DRMLive SonyLIV JSON (KAN))
+https://sonyeventsglobal.akamaized.net/hls/live/2022320/footlive2511/KAN/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556292" tvg-name="ENG | Slavia Praha vs Villarreal - 25 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795341493241198_UCL26_MD5_Slavia_Praha_vs_Villarreal_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Slavia Praha vs Villarreal - 25 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2120301/footlive2511/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556292_bk1" tvg-name="ENG | Slavia Praha vs Villarreal - 25 Nov 2026 [DRMLive SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795341493241198_UCL26_MD5_Slavia_Praha_vs_Villarreal_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Slavia Praha vs Villarreal - 25 Nov 2026 (DRMLive SonyLIV JSON)
+https://sonyeventsglobal.akamaized.net/hls/live/2120301/footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556337_ENG" tvg-name="Sporting CP vs Manchester United - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350347649820_UCL26_MD5_Sporting_CP_vs_Man_United_landscape_thumb.jpg" group-title="SonyLIV-Football",Sporting CP vs Manchester United - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2105079/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556337_ENG_bk1" tvg-name="Sporting CP vs Manchester United - 26 Nov 2026 [ENG] [DRMLive SonyLIV JSON (HIN)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350347649820_UCL26_MD5_Sporting_CP_vs_Man_United_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",Sporting CP vs Manchester United - 26 Nov 2026 [ENG] (DRMLive SonyLIV JSON (HIN))
+https://sonyeventsglobal.akamaized.net/hls/live/2043696/Footlive2511/HIN/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556337_ENG_bk2" tvg-name="Sporting CP vs Manchester United - 26 Nov 2026 [ENG] [DRMLive SonyLIV JSON (TAM)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350347649820_UCL26_MD5_Sporting_CP_vs_Man_United_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",Sporting CP vs Manchester United - 26 Nov 2026 [ENG] (DRMLive SonyLIV JSON (TAM))
+https://sonyeventsglobal.akamaized.net/hls/live/2118672/Footlive2511/TAM/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556337_ENG_bk3" tvg-name="Sporting CP vs Manchester United - 26 Nov 2026 [ENG] [DRMLive SonyLIV JSON (TEL)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350347649820_UCL26_MD5_Sporting_CP_vs_Man_United_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",Sporting CP vs Manchester United - 26 Nov 2026 [ENG] (DRMLive SonyLIV JSON (TEL))
+https://sonyeventsglobal.akamaized.net/hls/live/2105080/Footlive2511/TEL/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556337_ENG_bk4" tvg-name="Sporting CP vs Manchester United - 26 Nov 2026 [ENG] [DRMLive SonyLIV JSON (KAN)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350347649820_UCL26_MD5_Sporting_CP_vs_Man_United_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",Sporting CP vs Manchester United - 26 Nov 2026 [ENG] (DRMLive SonyLIV JSON (KAN))
+https://sonyeventsglobal.akamaized.net/hls/live/2094590/Footlive2511/KAN/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556338_ENG" tvg-name="Club Brugge vs Liverpool - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350640916820_UCL26_MD5_Club_Brugge_vs_Liverpool_landscape_thumb.jpg" group-title="SonyLIV-Football",Club Brugge vs Liverpool - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2118669/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556339_ENG" tvg-name="Lille vs Bayern Munich - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795350859703820_UCL26_MD5_Lille_vs_Bayern_landscape_thumb.jpg" group-title="SonyLIV-Football",Lille vs Bayern Munich - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2118670/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556329_ENG" tvg-name="PSG vs AS Roma - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343735792198_UCL26_MD5_PSG_vs_roma_landscape_thumb.jpg" group-title="SonyLIV-Football",PSG vs AS Roma - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2037141/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556336_ENG" tvg-name="Atlético de Madrid vs Viking FK - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795344031626198_UCL26_MD5_Atletico_vs_Viking_landscape_thumb.jpg" group-title="SonyLIV-Football",Atlético de Madrid vs Viking FK - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2037143/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556335_ENG" tvg-name="Inter Milan vs VfB Stuttgart - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029666/1795343863613198_UCL26_MD5_Inter_vs_Stuttgart_landscape_thumb.jpg" group-title="SonyLIV-Football",Inter Milan vs VfB Stuttgart - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2037142/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+
+#EXTINF:-1 tvg-id="sonyliv_1090556340_ENG" tvg-name="Shakhtar Donetsk vs Fenerbahçe - 26 Nov 2026 [ENG]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029672/1795351785173820_UCL26_MD5_Shakhtar_Donetsk_vs_Fenerbahce_landscape_thumb.jpg" group-title="SonyLIV-Football",Shakhtar Donetsk vs Fenerbahçe - 26 Nov 2026 [ENG]
+https://sonyeventsglobal.akamaized.net/hls/live/2118668/Footlive2511/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795678100~acl=/*~id=52616742814523162763668479338238~hmac=20492d49a30cb56005596f82cf24fb1e49302538dcfe8f97f49e1d46889d46a4
+

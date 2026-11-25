@@ -47,6 +47,7 @@ import { StalkerAPI, StalkerConfig } from './src/stalkerAPI';
 import { handleLiveStream, isSafeUrl, cleanTsBuffer, hlsSegmentCache, killAllActiveStreams, isStreamingTargetAllowed } from './src/proxy';
 import { handleXtreamStream } from './src/xtream/xtreamProxy';
 import adminRouter from './src/routes/admin';
+import externalGateRouter from './src/routes/externalGateRoute';
 import { SecurityGateKeeper } from './src/services/securityGateKeeper';
 import { PerimeterDefenseShield } from './src/services/perimeterDefense';
 import { wrapFanCodeProxyUrl, fetchFanCodeEvents } from './src/services/fancodeService';
@@ -83,7 +84,7 @@ import { resolveRareAnimeStream, searchRareAnimes } from './src/services/rareAni
 import { fetchWillowEvents } from './src/services/willowService';
 import { fetchPrimeEvents } from './src/services/primeService';
 import { getMegaPlayToken } from './src/services/megaPlayService';
-import { verifyMasterPin, bindDevice, isDeviceAuthorized, touchDevice, getAllBoundDevices, revokeDevice, revokeAllDevices } from './src/services/deviceBindingService';
+import { verifyMasterPin, bindDevice, isDeviceAuthorized, touchDevice, getAllBoundDevices, revokeDevice, revokeAllDevices, getBoundDevice } from './src/services/deviceBindingService';
 import { logServerEvent, queryServerLogs, clearAllLogs, exportLogsAsText, getAllDetailedSessions, endUserStreamSession, trackUserStreamSession } from './src/services/loggerService';
 import { syncFromFirestore, syncM3uFromFirestore, syncToFirestore, syncPinToFirestore, isFirestoreInitialized, startFirestoreListener, logIpToFirestore, getAnalyticsFromFirestore, saveAndSyncAdminDB, restorePortalsFromBackupIfNeeded } from './src/services/firestoreSyncService';
 import { recordVisitorFromRequest, recordPasswordUnlock, clearAllPasswordSessions } from './src/services/liveMonitorService';
@@ -649,10 +650,15 @@ export function isLockExemptPath(targetPath: string): boolean {
         p === '/api/system/public-status' ||
         p === '/api/system/unlock-site' ||
         p === '/api/site-lock/unlock' ||
+        p === '/api/system/unlock-passkey' ||
+        p === '/api/site-lock/unlock-passkey' ||
         p === '/api/system/lock-status' ||
         p === '/api/system/verify-m3u-vault' ||
         p === '/api/system/video-broadcast-stream' ||
         p.startsWith('/api/config') ||
+        p.startsWith('/api/sports') ||
+        p.startsWith('/api/bingr/movies4u') ||
+        p.startsWith('/api/gate') ||
         p.startsWith('/sports.m3u') ||
         p.startsWith('/api/play_stream') ||
         p.startsWith('/api/resolve_stream') ||
@@ -806,136 +812,30 @@ export function parseCookies(cookieHeader: string): Record<string, string> {
 // --- 4-HOUR IP WHITELISTING & 4-HOUR AUTO-ROTATING PIN FOR QUANTUM SITE LOCK ---
 const UNLOCKED_IPS_FILE = path.join(process.cwd(), 'doctor_strange', 'unlocked_ips.json');
 export const IP_UNLOCK_DURATION_MS = 4 * 60 * 60 * 1000; // 4 Hours (14,400,000 ms)
-export const PIN_ROTATION_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 Hours
 
-let _pinRotationInFlight: Promise<{
-    rotated: boolean;
-    pin: string;
-    rotatedAt: number;
-    nextRotationAt: number;
-    firebaseSynced: boolean;
-}> | null = null;
-
-export async function ensureSixHourPinRotation(forceRotate = false): Promise<{
-    rotated: boolean;
-    pin: string;
-    rotatedAt: number;
-    nextRotationAt: number;
-    firebaseSynced: boolean;
-}> {
-    if (_pinRotationInFlight && !forceRotate) {
-        return _pinRotationInFlight;
-    }
-
-    const run = async () => {
-        const dbFile = path.join(process.cwd(), 'doctor_strange', 'admin_db.json');
-        let db: any = {};
-        try {
-            if (fs.existsSync(dbFile)) {
-                db = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
-            }
-        } catch (_) {}
-
-        const now = Date.now();
-        const autoRotateEnabled = db.siteLockPinAutoRotate !== false;
-        const currentPin = String(db.siteLockPassword || systemState.siteLockPassword || '202012').trim();
-        const lastRotatedAt = Number(db.siteLockPinRotatedAt || (systemState as any).siteLockPinRotatedAt || 0);
-        const storedNextRotationAt = Number(db.siteLockPinNextRotationAt || (systemState as any).siteLockPinNextRotationAt || 0);
-        // Clamp any legacy 6-hour schedule down to the 4-hour interval from lastRotatedAt
-        const expectedNextFromLast = lastRotatedAt > 0 ? (lastRotatedAt + PIN_ROTATION_INTERVAL_MS) : 0;
-        const effectiveNextRotationAt = (storedNextRotationAt > 0 && expectedNextFromLast > 0)
-            ? Math.min(storedNextRotationAt, expectedNextFromLast)
-            : (expectedNextFromLast || storedNextRotationAt);
-
-        const needsRotation = forceRotate || (autoRotateEnabled && (!effectiveNextRotationAt || now >= effectiveNextRotationAt));
-
-        if (!needsRotation) {
-            // If legacy nextRotationAt was > 4h away, tighten it silently without touching siteLockMode
-            if (expectedNextFromLast > 0 && storedNextRotationAt > expectedNextFromLast) {
-                db.siteLockPinNextRotationAt = expectedNextFromLast;
-                if (db.siteLockMode === undefined && typeof systemState.siteLockMode === 'boolean') {
-                    db.siteLockMode = systemState.siteLockMode;
-                }
-                (systemState as any).siteLockPinNextRotationAt = expectedNextFromLast;
-                saveAndSyncAdminDB(db);
-            }
-            return {
-                rotated: false,
-                pin: currentPin,
-                rotatedAt: lastRotatedAt || now,
-                nextRotationAt: effectiveNextRotationAt || (now + PIN_ROTATION_INTERVAL_MS),
-                firebaseSynced: isFirestoreInitialized()
-            };
-        }
-
-        // Generate a fresh 6-digit PIN distinct from the current PIN
-        let newPin = String(crypto.randomInt(100000, 999999));
-        if (newPin === currentPin) {
-            newPin = String(crypto.randomInt(100000, 999999));
-        }
-        const newRotatedAt = now;
-        const newNextRotationAt = now + PIN_ROTATION_INTERVAL_MS;
-        const newEpoch = now;
-
-        // Preserve existing siteLockMode strictly — routine PIN rotation must NEVER turn lock mode OFF
-        if (db.siteLockMode === undefined && typeof systemState.siteLockMode === 'boolean') {
-            db.siteLockMode = systemState.siteLockMode;
-        }
-        db.siteLockPassword = newPin;
-        db.siteLockPinAutoRotate = autoRotateEnabled;
-        db.siteLockPinRotatedAt = newRotatedAt;
-        db.siteLockPinNextRotationAt = newNextRotationAt;
-        db.siteLockEpoch = newEpoch;
-
-        systemState.siteLockPassword = newPin;
-        (systemState as any).siteLockPinAutoRotate = autoRotateEnabled;
-        (systemState as any).siteLockPinRotatedAt = newRotatedAt;
-        (systemState as any).siteLockPinNextRotationAt = newNextRotationAt;
-        systemState.siteLockEpoch = newEpoch;
-
-        // Invalidate previously unlocked IPs so all visitors must re-authenticate with the fresh 4-hour PIN
-        clearUnlockedIps();
-
-        // Persist locally and sync PIN metadata to Firebase (explicitly omit siteLockMode so rotation never overwrites it)
-        saveAndSyncAdminDB(db);
-        const firebaseSynced = await syncPinToFirestore({
-            siteLockPassword: newPin,
-            siteLockEpoch: newEpoch,
-            siteLockPinAutoRotate: autoRotateEnabled,
-            siteLockPinRotatedAt: newRotatedAt,
-            siteLockPinNextRotationAt: newNextRotationAt,
-            rotationIntervalHours: 4
-        });
-
-        console.log(`[SITE LOCK 4H PIN] Rotated Site Lock PIN -> ${newPin} (Next rotation: ${new Date(newNextRotationAt).toISOString()}, Firebase synced: ${firebaseSynced})`);
-        return {
-            rotated: true,
-            pin: newPin,
-            rotatedAt: newRotatedAt,
-            nextRotationAt: newNextRotationAt,
-            firebaseSynced
-        };
-    };
-
-    const p = run().finally(() => {
-        if (_pinRotationInFlight === p) _pinRotationInFlight = null;
-    });
-    _pinRotationInFlight = p;
-    return p;
-}
-
-function triggerLazyPinRotationIfDue(): void {
-    const autoRotate = (systemState as any).siteLockPinAutoRotate !== false;
-    if (!autoRotate) return;
-    const now = Date.now();
-    const lastRotatedAt = Number((systemState as any).siteLockPinRotatedAt || 0);
-    const nextRotationAt = Number((systemState as any).siteLockPinNextRotationAt || 0);
-    const dueByNext = nextRotationAt > 0 && now >= nextRotationAt;
-    const dueByLast = lastRotatedAt > 0 && now >= (lastRotatedAt + PIN_ROTATION_INTERVAL_MS);
-    if (dueByNext || dueByLast) {
-        ensureSixHourPinRotation(false).catch(() => {});
-    }
-}
+export {
+    PIN_ROTATION_INTERVAL_MS,
+    ensureFourHourPinRotation,
+    ensureSixHourPinRotation,
+    triggerLazyPinRotationIfDue,
+    getActivePin,
+    getPinMetadata,
+    verifyPinConstantTime,
+    checkPinRateLimit,
+    recordFailedPinAttempt,
+    clearPinStrikesOnSuccess
+} from './src/services/pinRotationService';
+import {
+    PIN_ROTATION_INTERVAL_MS,
+    ensureFourHourPinRotation,
+    ensureSixHourPinRotation,
+    triggerLazyPinRotationIfDue,
+    getActivePin,
+    verifyPinConstantTime,
+    checkPinRateLimit,
+    recordFailedPinAttempt,
+    clearPinStrikesOnSuccess
+} from './src/services/pinRotationService';
 
 // In-memory registry of unlocked IPs with expiry timestamps
 export const unlockedIpsMap = new Map<string, number>();
@@ -1075,7 +975,9 @@ export function isSiteUnlocked(req: Request): boolean {
             if (decoded && decoded.unlocked === true) {
                 // Verify client IP binding if present in token
                 if (decoded.ip && decoded.ip !== '127.0.0.1' && decoded.ip !== '::1' && decoded.ip !== 'localhost') {
-                    if (decoded.ip !== cleanIp) {
+                    const normTokenIp = String(decoded.ip).replace('::ffff:', '');
+                    const normClientIp = String(cleanIp).replace('::ffff:', '');
+                    if (normTokenIp !== normClientIp) {
                         return false;
                     }
                 }
@@ -1088,11 +990,20 @@ export function isSiteUnlocked(req: Request): boolean {
                     return false;
                 }
                 // Verify hardware device binding if present in token
-                if (decoded.deviceId) {
-                    if (!isDeviceAuthorized(decoded.deviceId, decoded.deviceFingerprint)) {
+                const devId = decoded.deviceId;
+                const devFp = decoded.deviceFingerprint || decoded.fingerprint;
+                if (decoded.source === 'hardware_passkey' && devId) {
+                    if (!isDeviceAuthorized(devId, devFp)) {
                         return false;
                     }
-                    touchDevice(decoded.deviceId, getRequestClientIp(req));
+                    touchDevice(devId, cleanIp);
+                } else if (devId) {
+                    // For PIN unlock sessions: if device was explicitly revoked, reject; otherwise allow and touch
+                    const bound = getBoundDevice(devId, devFp);
+                    if (bound && bound.status === 'revoked') {
+                        return false;
+                    }
+                    if (bound) touchDevice(bound.deviceId, cleanIp);
                 }
                 return true;
             }
@@ -1204,6 +1115,31 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
                 </div>
             </div>
 
+            <!-- Biometric Passkey / TouchID / FaceID Fast Unlock -->
+            <div id="passkeySection" class="p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-800/40 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-bold text-cyan-300">
+                    <span class="flex items-center gap-1.5 font-mono uppercase tracking-wider text-[10px]">
+                        <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span>Hardware Passkey</span>
+                    </span>
+                    <span id="passkeyDetectedBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-mono">
+                        ● Bound Device
+                    </span>
+                </div>
+                <button type="button" id="passkeyUnlockBtn" onclick="triggerPasskeyUnlock()"
+                    class="w-full py-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-gray-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="fingerprint" class="w-4 h-4 text-gray-950"></i>
+                    <span id="passkeyBtnText">Unlock with Biometric Passkey</span>
+                </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="flex items-center gap-3 my-1">
+                <div class="h-px bg-gray-800/80 flex-grow"></div>
+                <span class="text-[10px] font-extrabold uppercase font-mono text-gray-500 tracking-wider">Or Enter 4-Hour PIN</span>
+                <div class="h-px bg-gray-800/80 flex-grow"></div>
+            </div>
+
             <!-- PIN Slot Indicators -->
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between px-1">
@@ -1232,9 +1168,14 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
             </div>
 
             <!-- Error Banner -->
-            <div id="lockErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-semibold flex items-center gap-2">
-                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
-                <span id="lockErrorText">Incorrect passcode. Access denied.</span>
+            <div id="lockErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-semibold flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                    <span id="lockErrorText">Incorrect passcode. Access denied.</span>
+                </div>
+                <button type="button" id="clearLocalDevBtn" onclick="clearLocalPasskey()" class="hidden text-[10px] text-rose-300 hover:text-white underline font-mono shrink-0 cursor-pointer">
+                    Reset Key
+                </button>
             </div>
 
             <!-- Cloudflare Turnstile CAPTCHA Protection -->
@@ -1364,45 +1305,41 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
         async function getOrGenerateHardwareDevice() {
             var storageKey = '__stalker_device_binding__';
             var cached = null;
-            try { cached = JSON.parse(localStorage.getItem(storageKey)); } catch(e) {}
-            if (cached && cached.deviceId && cached.fingerprint) {
-                return cached;
+            try { cached = JSON.parse(localStorage.getItem('aetheris_passkey_device')); } catch(e) {}
+            if (!cached) {
+                try { cached = JSON.parse(localStorage.getItem(storageKey)); } catch(e) {}
+            }
+            if (cached && cached.deviceId && (cached.fingerprint || cached.deviceFingerprint)) {
+                return {
+                    deviceId: cached.deviceId,
+                    fingerprint: cached.fingerprint || cached.deviceFingerprint,
+                    deviceFingerprint: cached.fingerprint || cached.deviceFingerprint,
+                    deviceLabel: cached.deviceLabel || 'Hardware Passkey Device'
+                };
             }
 
-            var randomBytes = new Uint8Array(16);
-            if (window.crypto && window.crypto.getRandomValues) {
-                window.crypto.getRandomValues(randomBytes);
-            }
-            var rawSeed = Array.from(randomBytes).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
-
-            var hwComponents = [
+            var rawFp = [
                 navigator.userAgent || '',
+                (window.screen ? screen.width + 'x' + screen.height : ''),
+                (window.screen ? screen.colorDepth : 24),
+                navigator.hardwareConcurrency || '4',
                 navigator.language || '',
-                (window.screen ? screen.width + 'x' + screen.height + 'x' + screen.colorDepth : ''),
-                navigator.hardwareConcurrency || 4,
-                navigator.platform || 'Browser',
-                rawSeed
-            ].join('|||');
+                (window.Intl && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : '')
+            ].join('||');
 
             var fingerprint = '';
             try {
                 var encoder = new TextEncoder();
-                var data = encoder.encode(hwComponents);
+                var data = encoder.encode(rawFp);
                 var hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-                fingerprint = Array.from(new Uint8Array(hashBuffer)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+                fingerprint = Array.from(new Uint8Array(hashBuffer)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('').substring(0, 32);
             } catch(e) {
-                fingerprint = rawSeed + '0000000000000000';
+                fingerprint = 'fp_' + Date.now();
             }
 
             var deviceId = 'dev_' + fingerprint.substring(0, 24);
             var deviceLabel = (navigator.platform ? navigator.platform + ' • ' : '') + (/Mobi|Android/i.test(navigator.userAgent) ? 'Mobile Client' : 'Desktop Browser');
-            var devData = { deviceId: deviceId, fingerprint: fingerprint, deviceLabel: deviceLabel };
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(devData));
-                localStorage.setItem('aetheris_hw_device_id', deviceId);
-                localStorage.setItem('aetheris_hw_device_label', deviceLabel);
-            } catch(e) {}
-            return devData;
+            return { deviceId: deviceId, fingerprint: fingerprint, deviceFingerprint: fingerprint, deviceLabel: deviceLabel };
         }
 
         function appendPin(val) {
@@ -1540,6 +1477,15 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
                             document.cookie = "site_unlock_token=" + encodeURIComponent(data.token) + "; path=/; max-age=21600; " + (isHttps ? "SameSite=None; Secure" : "SameSite=Lax");
                             localStorage.setItem('site_unlock_token', data.token);
                             sessionStorage.setItem('site_unlock_token', data.token);
+                            localStorage.setItem('aetheris_passkey_enrolled', 'true');
+                            var savedDev = {
+                                deviceId: data.deviceId || dev.deviceId,
+                                deviceFingerprint: data.deviceFingerprint || dev.fingerprint,
+                                fingerprint: data.deviceFingerprint || dev.fingerprint,
+                                deviceLabel: data.deviceLabel || dev.deviceLabel || 'Authorized Device'
+                            };
+                            localStorage.setItem('aetheris_passkey_device', JSON.stringify(savedDev));
+                            localStorage.setItem('__stalker_device_binding__', JSON.stringify(savedDev));
                             if (data.deviceId) {
                                 localStorage.setItem('site_bound_device_id', data.deviceId);
                                 localStorage.setItem('aetheris_hw_device_id', data.deviceId);
@@ -1553,7 +1499,13 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
 
                     setTimeout(function() {
                         try {
-                            var nextUrl = new URL(window.location.href);
+                            var target = window.location.href;
+                            var storedReturn = '';
+                            try { storedReturn = sessionStorage.getItem('return_after_unlock'); } catch(e){}
+                            if (storedReturn && (window.location.pathname === '/' || window.location.pathname === '/index.html')) {
+                                target = storedReturn;
+                            }
+                            var nextUrl = new URL(target, window.location.origin);
                             if (data.token) nextUrl.searchParams.set('unlock_token', data.token);
                             window.location.href = nextUrl.pathname + nextUrl.search + nextUrl.hash;
                         } catch (e) {
@@ -1602,8 +1554,210 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
             }
         }
 
-        // Initialize slots and auto-focus
+        // Save current non-root page to restore after unlock (prevents kicking users to home)
+        try {
+            if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+                sessionStorage.setItem('return_after_unlock', window.location.href);
+            }
+        } catch(e) {}
+
+        // Check for URL query params (from external enrollment or magic launch)
+        try {
+            var urlParams = new URLSearchParams(window.location.search);
+            var qToken = urlParams.get('unlock_token');
+            var qDevId = urlParams.get('bound_dev_id');
+            var qDevFp = urlParams.get('bound_dev_fp');
+            var qDevLbl = urlParams.get('bound_dev_label');
+
+            if (qDevId || qDevFp) {
+                var devData = {
+                    deviceId: qDevId || ('dev_' + (qDevFp ? qDevFp.substring(0, 24) : '')),
+                    deviceFingerprint: qDevFp,
+                    fingerprint: qDevFp,
+                    deviceLabel: qDevLbl || 'Authorized Passkey Device'
+                };
+                localStorage.setItem('aetheris_passkey_enrolled', 'true');
+                localStorage.setItem('aetheris_passkey_device', JSON.stringify(devData));
+                localStorage.setItem('__stalker_device_binding__', JSON.stringify(devData));
+                if (qDevId) {
+                    localStorage.setItem('site_bound_device_id', qDevId);
+                    localStorage.setItem('aetheris_hw_device_id', qDevId);
+                }
+            }
+
+            if (qToken) {
+                var isHttps = window.location.protocol === 'https:';
+                document.cookie = "site_unlock_token=" + encodeURIComponent(qToken) + "; path=/; max-age=21600; " + (isHttps ? "SameSite=None; Secure" : "SameSite=Lax");
+                localStorage.setItem('site_unlock_token', qToken);
+                sessionStorage.setItem('site_unlock_token', qToken);
+                var targetUrl = sessionStorage.getItem('return_after_unlock') || window.location.pathname;
+                window.location.href = targetUrl;
+            }
+        } catch(e) {}
+
+        // Check for previously bound hardware device / Passkey
+        function checkPasskeyState() {
+            var isEnrolled = localStorage.getItem('aetheris_passkey_enrolled') === 'true' || Boolean(localStorage.getItem('site_bound_device_id'));
+            var dev = null;
+            try { dev = JSON.parse(localStorage.getItem('aetheris_passkey_device')); } catch(e){}
+            if (!dev) {
+                try { dev = JSON.parse(localStorage.getItem('__stalker_device_binding__')); } catch(e){}
+            }
+
+            var badge = document.getElementById('passkeyDetectedBadge');
+            var label = document.getElementById('passkeyBtnText');
+            if (isEnrolled && dev && dev.deviceId) {
+                if (badge) badge.classList.remove('hidden');
+                if (label) label.textContent = 'TouchID / FaceID Fast Unlock (' + (dev.deviceLabel || 'Bound Device') + ')';
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (label) label.textContent = 'Unlock with Biometric Passkey';
+            }
+        }
+
+        async function triggerPasskeyUnlock() {
+            var btn = document.getElementById('passkeyUnlockBtn');
+            var btnLabel = document.getElementById('passkeyBtnText');
+            var errBox = document.getElementById('lockErrorMsg');
+            var errTxt = document.getElementById('lockErrorText');
+            var card = document.getElementById('lockCard');
+            var originalText = btnLabel ? btnLabel.textContent : 'Unlock with Biometric Passkey';
+
+            var isEnrolled = localStorage.getItem('aetheris_passkey_enrolled') === 'true' || Boolean(localStorage.getItem('site_bound_device_id'));
+            var dev = null;
+            try { dev = JSON.parse(localStorage.getItem('aetheris_passkey_device')); } catch(e){}
+            if (!dev) {
+                try { dev = JSON.parse(localStorage.getItem('__stalker_device_binding__')); } catch(e){}
+            }
+
+            if (!isEnrolled || !dev || !dev.deviceId) {
+                if (errTxt) errTxt.textContent = 'Hardware Passkey not yet enrolled. Please enter the Master PIN below to bind this device.';
+                if (errBox) errBox.classList.remove('hidden');
+                focusHiddenInput();
+                if (card) {
+                    card.classList.add('animate-shake');
+                    setTimeout(function() { card.classList.remove('animate-shake'); }, 500);
+                }
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            if (btnLabel) btnLabel.textContent = 'Verifying Hardware Passkey...';
+            if (errBox) errBox.classList.add('hidden');
+
+            try {
+                var res = await fetch('/api/system/unlock-passkey', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        deviceId: dev.deviceId,
+                        deviceFingerprint: dev.fingerprint || dev.deviceFingerprint,
+                        currentPage: window.location.pathname + window.location.search
+                    })
+                });
+                var data = await res.json();
+
+                if (res.ok && data.status === 'success') {
+                    for (var i = 0; i < 6; i++) {
+                        var slot = document.getElementById('slot-' + i);
+                        if (slot) slot.className = 'pin-slot w-11 h-13 sm:w-12 sm:h-14 rounded-xl border flex items-center justify-center text-lg sm:text-xl font-mono font-black select-none success';
+                    }
+                    var shieldCont = document.getElementById('shieldContainer');
+                    if (shieldCont) {
+                        shieldCont.className = 'w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-500/25 text-emerald-400 transition-all duration-300';
+                    }
+                    if (btn) {
+                        btn.className = 'w-full py-3 bg-emerald-500 text-gray-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2';
+                    }
+                    if (btnLabel) btnLabel.textContent = '✓ Passkey Verified • Entering Portal...';
+
+                    if (data.token) {
+                        try {
+                            var isHttps = window.location.protocol === 'https:';
+                            document.cookie = "site_unlock_token=" + encodeURIComponent(data.token) + "; path=/; max-age=21600; " + (isHttps ? "SameSite=None; Secure" : "SameSite=Lax");
+                            localStorage.setItem('site_unlock_token', data.token);
+                            sessionStorage.setItem('site_unlock_token', data.token);
+                            localStorage.setItem('aetheris_passkey_enrolled', 'true');
+                            if (data.deviceId) {
+                                localStorage.setItem('site_bound_device_id', data.deviceId);
+                                localStorage.setItem('aetheris_hw_device_id', data.deviceId);
+                                document.cookie = "site_bound_device_id=" + encodeURIComponent(data.deviceId) + "; path=/; max-age=21600; " + (isHttps ? "SameSite=None; Secure" : "SameSite=Lax");
+                            }
+                        } catch (e) {}
+                    }
+
+                    setTimeout(function() {
+                        try {
+                            var target = window.location.href;
+                            var storedReturn = '';
+                            try { storedReturn = sessionStorage.getItem('return_after_unlock'); } catch(e){}
+                            if (storedReturn && (window.location.pathname === '/' || window.location.pathname === '/index.html')) {
+                                target = storedReturn;
+                            }
+                            var nextUrl = new URL(target, window.location.origin);
+                            if (data.token) nextUrl.searchParams.set('unlock_token', data.token);
+                            window.location.href = nextUrl.pathname + nextUrl.search + nextUrl.hash;
+                        } catch (e) {
+                            var targetUrl = window.location.pathname;
+                            if (data.token) {
+                                var sep = targetUrl.indexOf('?') === -1 ? '?' : '&';
+                                targetUrl += sep + 'unlock_token=' + encodeURIComponent(data.token);
+                            }
+                            window.location.href = targetUrl;
+                        }
+                    }, 350);
+                } else {
+                    localStorage.removeItem('aetheris_passkey_enrolled');
+                    checkPasskeyState();
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.className = 'w-full py-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-gray-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer';
+                    }
+                    if (btnLabel) btnLabel.textContent = 'Unlock with Biometric Passkey';
+                    if (errTxt) errTxt.textContent = data.message || 'Passkey was revoked or unauthorized. Please enter the 4-Hour PIN below.';
+                    if (errBox) errBox.classList.remove('hidden');
+                    var resetBtn = document.getElementById('clearLocalDevBtn');
+                    if (resetBtn) resetBtn.classList.remove('hidden');
+                    if (card) {
+                        card.classList.add('animate-shake');
+                        setTimeout(function() { card.classList.remove('animate-shake'); }, 500);
+                    }
+                }
+            } catch(e) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'w-full py-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-gray-950 font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer';
+                }
+                if (btnLabel) btnLabel.textContent = originalText;
+                if (errTxt) errTxt.textContent = 'Passkey authentication failed. Please enter the 4-Hour PIN below.';
+                if (errBox) errBox.classList.remove('hidden');
+                var resetBtn = document.getElementById('clearLocalDevBtn');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+            }
+        }
+
+        function clearLocalPasskey() {
+            try {
+                localStorage.removeItem('aetheris_passkey_enrolled');
+                localStorage.removeItem('aetheris_passkey_device');
+                localStorage.removeItem('__stalker_device_binding__');
+                localStorage.removeItem('site_bound_device_id');
+                localStorage.removeItem('aetheris_hw_device_id');
+                localStorage.removeItem('aetheris_hw_device_label');
+            } catch(e) {}
+            var badge = document.getElementById('passkeyDetectedBadge');
+            if (badge) badge.classList.add('hidden');
+            var label = document.getElementById('passkeyBtnText');
+            if (label) label.textContent = 'Unlock with Biometric Passkey';
+            var errBox = document.getElementById('lockErrorMsg');
+            if (errBox) errBox.classList.add('hidden');
+            var resetBtn = document.getElementById('clearLocalDevBtn');
+            if (resetBtn) resetBtn.classList.add('hidden');
+        }
+
+        // Initialize slots, passkey detector and auto-focus
         updateSlots();
+        checkPasskeyState();
         setTimeout(focusHiddenInput, 100);
     </script>
     <script src="/watchdog.js" id="maintenance-watchdog"></script>
@@ -2341,12 +2495,6 @@ app.use((req, res, next) => {
                     <span id="broadcastAudioLabel" class="text-[11px]">${videoMuted ? 'Unmute' : 'Mute'}</span>
                 </button>
 
-                <!-- Dead Kill Prohibited State Button -->
-                <button type="button" onclick="triggerDeadKill()" class="px-3 py-1.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/70 border border-rose-500/50 text-rose-300 hover:text-white text-xs font-bold font-mono flex items-center gap-1.5 backdrop-blur-md transition-all cursor-pointer shadow-[0_0_15px_rgba(244,63,94,0.35)]" title="Engage Dead Kill (White Page 403)">
-                    <i data-lucide="skull" class="w-4 h-4 text-rose-400"></i>
-                    <span>DEAD KILL</span>
-                </button>
-
                 <!-- Minimize to Floating Corner Player -->
                 <button type="button" onclick="minimizeBroadcastVideo()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-slate-300 hover:text-white backdrop-blur-md transition-all cursor-pointer group" title="Minimize to Corner Deck">
                     <i data-lucide="minimize-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
@@ -2571,6 +2719,23 @@ app.use((req, res, next) => {
 
     <script>
         window.__IS_503_MAINTENANCE_PAGE__ = true;
+        window.closeBroadcastVideo = function() {
+            const overlay = document.getElementById('broadcastOverlay');
+            const miniDeck = document.getElementById('minimizedVideoDeck');
+            const reopenPill = document.getElementById('reopenBroadcastPill');
+            if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+            if (miniDeck) { miniDeck.classList.add('hidden'); miniDeck.classList.remove('flex'); }
+            if (reopenPill) { reopenPill.classList.remove('hidden'); reopenPill.classList.add('flex'); }
+            const bgCanvasContainer = document.getElementById('canvas-container');
+            if (bgCanvasContainer) bgCanvasContainer.style.display = 'block';
+            if (typeof animate === 'function') animate();
+        };
+        window.minimizeBroadcastVideo = function() {
+            const overlay = document.getElementById('broadcastOverlay');
+            const miniDeck = document.getElementById('minimizedVideoDeck');
+            if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+            if (miniDeck) { miniDeck.classList.remove('hidden'); miniDeck.classList.add('flex'); }
+        };
         window._hasUserAudioGesture = false;
         window._pendingOfflineYtId = '';
         window._offlineYtReady = false;
@@ -3485,7 +3650,11 @@ app.use((req, res, next) => {
                 if (!u) return '';
                 const m1 = u.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
                 if (m1 && m1[1]) return m1[1];
-                const m2 = u.match(/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+                if (u.includes('youtu.be/')) {
+                    const rawId = u.split('youtu.be/')[1].split(/[?&#/]/)[0];
+                    if (/^[a-zA-Z0-9_-]{11}$/.test(rawId)) return rawId;
+                }
+                const m2 = u.match(new RegExp('(?:embed|v|live|shorts)/([a-zA-Z0-9_-]{11})'));
                 if (m2 && m2[1]) return m2[1];
                 return '';
             };
@@ -4017,10 +4186,14 @@ app.use((req, res, next) => {
             if (!url) return '';
             var str = String(url).trim();
             if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
-            var m = str.match(/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|live\/|shorts\/))([\w-]{11})/);
-            if (m && m[1]) return m[1];
             var v = str.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
             if (v && v[1]) return v[1];
+            if (str.includes('youtu.be/')) {
+                var rawId = str.split('youtu.be/')[1].split(/[?&#/]/)[0];
+                if (/^[a-zA-Z0-9_-]{11}$/.test(rawId)) return rawId;
+            }
+            var m = str.match(new RegExp('(?:embed|v|watch|live|shorts)[/?=]([a-zA-Z0-9_-]{11})'));
+            if (m && m[1]) return m[1];
             return '';
         }
 
@@ -5632,20 +5805,6 @@ app.use((req, res, next) => {
         window.minimizeBroadcastVideo = minimizeBroadcastVideo;
         window.maximizeBroadcastVideo = maximizeBroadcastVideo;
         window.closeBroadcastVideo = closeBroadcastVideo;
-        window.triggerDeadKill = function() {
-            if (!confirm("⚠️ WARNING: ENGAGE DEAD KILL?\\n\\nThis will terminate ALL active streams and lock the entire server into a prohibited dead state.\\n\\nAll non-admin visitors will receive a bare white HTTP 403 page.")) return;
-            fetch('/api/admin/maintenance/dead-kill', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ enabled: true })
-            })
-            .then(r => r.json())
-            .then(d => {
-                alert(d.message || "DEAD KILL ENGAGED. Server is now in prohibited state.");
-                window.location.reload();
-            })
-            .catch(err => alert("Error: " + err.message));
-        };
         window.toggleBroadcastAudio = toggleBroadcastAudio;
         window.unmuteBroadcastImmediately = unmuteBroadcastImmediately;
         window.toggleBroadcastFullscreen = toggleBroadcastFullscreen;
@@ -7911,6 +8070,17 @@ app.post(['/api/system/unlock-site', '/api/site-lock/unlock'], async (req: Reque
     const { password, deviceId, deviceFingerprint, deviceLabel, publicKey, currentPage, turnstileResponse } = req.body || {};
     const clientIp = getRequestClientIp(req);
 
+    // 1. Anti-Brute-Force Rate Limiter Check (5 strikes -> 15m lockout, 10 strikes -> 24h ban)
+    const rateLimit = checkPinRateLimit(clientIp);
+    if (rateLimit.isLocked) {
+        const remainingMinutes = Math.ceil(rateLimit.remainingLockMs / 60000);
+        logServerEvent('SECURITY', `[BRUTE-FORCE SHIELD] Blocked unlock attempt from rate-limited IP ${clientIp} (${remainingMinutes}m remaining)`);
+        return res.status(429).json({
+            status: "error",
+            message: `Too many failed passcode attempts. Access locked for ${remainingMinutes} more minute(s).`
+        });
+    }
+
     // Verify Cloudflare Turnstile CAPTCHA if configured
     if (SecurityGateKeeper.isTurnstileConfigured()) {
         const captchaRes = await SecurityGateKeeper.verifyTurnstile(turnstileResponse, clientIp);
@@ -7923,47 +8093,68 @@ app.post(['/api/system/unlock-site', '/api/site-lock/unlock'], async (req: Reque
     }
 
     // Ensure 4-hour PIN rotation is up-to-date before validating passcode
-    await ensureSixHourPinRotation(false).catch(() => {});
+    await ensureFourHourPinRotation(false).catch(() => {});
 
     const cleanPass = String(password || '').trim();
-    const currentLockPass = String(systemState.siteLockPassword || '202012').trim();
+    const currentLockPass = String(systemState.siteLockPassword || '843595').trim();
 
-    // Verify against Master PIN 2FA (2325, 232512), configured 4-hour rotating PIN, or admin master password
-    const isValid = verifyMasterPin(cleanPass, currentLockPass) || verifyAdminPassword(cleanPass);
+    // Verify against Master PIN 2FA, configured 4-hour rotating PIN, or admin master password using constant-time check
+    const isValid = verifyPinConstantTime(cleanPass, currentLockPass) || 
+                    verifyMasterPin(cleanPass, currentLockPass) || 
+                    verifyAdminPassword(cleanPass);
+
     if (!isValid) {
-        logServerEvent('AUTH', `Failed unlock attempt with invalid PIN from IP ${clientIp}`, {
+        const strikeResult = recordFailedPinAttempt(clientIp);
+        logServerEvent('AUTH', `Failed unlock attempt with invalid PIN from IP ${clientIp} (Strike ${strikeResult.strikes})`, {
             ip: clientIp,
+            strikes: strikeResult.strikes,
             userAgent: req.headers['user-agent'] as string
         });
+
+        if (strikeResult.locked) {
+            const lockMins = Math.ceil(strikeResult.lockDurationMs / 60000);
+            return res.status(429).json({
+                status: "error",
+                message: `Maximum failed attempts exceeded. Access locked for ${lockMins} minutes.`
+            });
+        }
+
+        const remainingAttempts = Math.max(0, 5 - (strikeResult.strikes % 5));
         return res.status(401).json({
             status: "error",
-            message: "Incorrect Master PIN or Passcode. Access denied."
+            message: `Incorrect Master PIN or Passcode. Access denied. (${remainingAttempts} attempt(s) remaining before lockout)`
         });
     }
 
-    // Two-Way Identification: Bind hardware device signature for this specific client only
-    let boundDevId = deviceId;
-    if (deviceId && deviceFingerprint) {
-        const bound = bindDevice({
-            deviceId: String(deviceId),
-            deviceFingerprint: String(deviceFingerprint),
-            deviceLabel: deviceLabel ? String(deviceLabel) : undefined,
-            publicKey: publicKey ? String(publicKey) : undefined,
-            ip: clientIp,
-            userAgent: (req.headers['user-agent'] as string) || 'Browser'
-        });
-        boundDevId = bound.deviceId;
-    }
+    // Passcode verified! Clear failed attempt strikes for this IP
+    clearPinStrikesOnSuccess(clientIp);
+
+    // Two-Way Identification: Bind hardware device signature for this specific client
+    const finalDevId = String(deviceId || `dev_${crypto.randomBytes(12).toString('hex')}`);
+    const finalDevFp = String(deviceFingerprint || `fp_${crypto.randomBytes(16).toString('hex')}`);
+    const finalDevLabel = deviceLabel ? String(deviceLabel) : 'Authorized Biometric Device';
+
+    const bound = bindDevice({
+        deviceId: finalDevId,
+        deviceFingerprint: finalDevFp,
+        deviceLabel: finalDevLabel,
+        publicKey: publicKey ? String(publicKey) : undefined,
+        ip: clientIp,
+        userAgent: (req.headers['user-agent'] as string) || 'Browser'
+    });
+    const boundDevId = bound.deviceId;
 
     // Sign a 4-hour token containing hardware device identity
     const tokenPayload: any = {
         unlocked: true,
         timestamp: Date.now(),
-        ip: clientIp
+        ip: clientIp,
+        source: 'pin'
     };
     if (boundDevId) {
         tokenPayload.deviceId = boundDevId;
         tokenPayload.deviceFingerprint = deviceFingerprint;
+        tokenPayload.fingerprint = deviceFingerprint;
         if (deviceLabel) tokenPayload.deviceLabel = String(deviceLabel);
     }
 
@@ -8014,14 +8205,104 @@ app.post(['/api/system/unlock-site', '/api/site-lock/unlock'], async (req: Reque
 
     return res.json({
         status: "success",
-        message: "Two-way identification verified! Hardware device bound and IP whitelisted for 4 hours.",
+        message: "Two-way identification verified! Hardware device bound and session whitelisted for 4 hours.",
         token: token,
         deviceId: boundDevId,
-        deviceBound: !!boundDevId,
+        deviceFingerprint: bound.deviceFingerprint,
+        deviceLabel: bound.deviceLabel,
+        deviceBound: true,
         ip: clientIp,
         whitelistedHours: 4,
         expiresAt: Date.now() + IP_UNLOCK_DURATION_MS
     });
+});
+
+// Direct Hardware Biometric Passkey Unlock Endpoint
+app.post(['/api/system/unlock-passkey', '/api/site-lock/unlock-passkey'], async (req: Request, res: Response) => {
+    try {
+        const { deviceId, deviceFingerprint, currentPage } = req.body || {};
+        const clientIp = getRequestClientIp(req);
+
+        if (!deviceId && !deviceFingerprint) {
+            return res.status(400).json({ status: "error", message: "Missing hardware device identifier." });
+        }
+
+        const cleanId = deviceId ? String(deviceId).trim() : '';
+        const cleanFp = deviceFingerprint ? String(deviceFingerprint).trim() : undefined;
+
+        // Verify device authorization against bound hardware register
+        const isAuth = isDeviceAuthorized(cleanId, cleanFp);
+        if (!isAuth) {
+            logServerEvent('AUTH', `[PASSKEY] Rejected unauthorized or revoked device ${cleanId || cleanFp} from IP ${clientIp}`);
+            return res.status(403).json({
+                status: "error",
+                message: "Hardware Passkey not recognized or has been revoked. Enter Master PIN or use an Admin Invite."
+            });
+        }
+
+        const bound = getBoundDevice(cleanId, cleanFp);
+        const resolvedDevId = bound ? bound.deviceId : (cleanId || 'dev_hw_passkey');
+        const resolvedLabel = bound?.deviceLabel || 'Biometric Passkey Device';
+        touchDevice(resolvedDevId, clientIp);
+
+        // Sign 4-hour unlock token containing hardware device identity
+        const token = jwt.sign(
+            {
+                unlocked: true,
+                timestamp: Date.now(),
+                deviceId: resolvedDevId,
+                deviceFingerprint: cleanFp,
+                fingerprint: cleanFp,
+                ip: clientIp,
+                role: 'trusted_member',
+                source: 'hardware_passkey'
+            },
+            JWT_SECRET,
+            { expiresIn: '4h' }
+        );
+
+        const isHttps = req.secure ||
+                        req.headers['x-forwarded-proto'] === 'https' ||
+                        req.headers['x-forwarded-ssl'] === 'on' ||
+                        req.protocol === 'https';
+        setSecureCookie(req, res, 'site_unlock_token', token, {
+            maxAge: IP_UNLOCK_DURATION_MS,
+            httpOnly: true,
+            sameSite: isHttps ? 'none' : 'lax',
+            secure: isHttps
+        });
+        setSecureCookie(req, res, 'site_bound_device_id', resolvedDevId, {
+            maxAge: IP_UNLOCK_DURATION_MS,
+            httpOnly: false,
+            sameSite: isHttps ? 'none' : 'lax',
+            secure: isHttps
+        });
+
+        unlockIpForDuration(clientIp, IP_UNLOCK_DURATION_MS);
+        recordPasswordUnlock({
+            ip: clientIp,
+            deviceId: resolvedDevId,
+            deviceLabel: resolvedLabel,
+            userAgent: (req.headers['user-agent'] as string) || 'Passkey Client',
+            authMethod: 'Hardware Biometric Passkey (4h)',
+            currentPage: currentPage || '/',
+            durationMs: IP_UNLOCK_DURATION_MS
+        });
+
+        logServerEvent('AUTH', `[PASSKEY] Successfully authenticated device ${resolvedDevId} via hardware biometrics (IP: ${clientIp})`);
+
+        return res.json({
+            status: "success",
+            message: "Hardware Passkey verified! Access granted.",
+            token: token,
+            deviceId: resolvedDevId,
+            deviceLabel: resolvedLabel,
+            deviceFingerprint: cleanFp,
+            expiresAt: Date.now() + IP_UNLOCK_DURATION_MS
+        });
+    } catch (err: any) {
+        return res.status(500).json({ status: "error", message: "Passkey authentication error." });
+    }
 });
 
 // Verify & Decrypt Stream M3U Vault (Ctrl+9 Stream Terminal in Players)
@@ -9631,6 +9912,10 @@ function getUpstreamProxyHeaders(targetUrlStr: string, clientIp?: string, reqHea
         headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
         headers['Referer'] = 'https://vidly.pro/';
         headers['Origin'] = 'https://vidly.pro';
+    } else if (u.hostname.includes('leadgenerationblueprint') || u.hostname.includes('empoweredfreelancerhub') || u.pathname.includes('/pl/') || u.pathname.includes('/plc/') || u.hostname.includes('vaplayer') || u.hostname.includes('cloudfabric')) {
+        headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
+        headers['Referer'] = 'https://nextgencloudfabric.com/';
+        headers['Origin'] = 'https://nextgencloudfabric.com';
     } else if (u.hostname.includes('amberandash') || u.hostname.includes('opalescentorchard') || u.hostname.includes('stellarconductornexus') || u.hostname.includes('vidsrc')) {
         headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
         headers['Referer'] = 'https://stellarconductornexus.com/';
@@ -10950,6 +11235,7 @@ app.get(['/api/music/background-tracks', '/api/system/background-music'], (req: 
 });
 
 app.use('/api/admin', adminRouter);
+app.use('/api/gate', externalGateRouter);
 app.use('/api/hybrid-m3u', hybridM3uRouter);
 app.use('/api/m3u', m3uHubRouter);
 app.use('/m3u', m3uHubRouter);

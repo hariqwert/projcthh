@@ -37,6 +37,12 @@ import {
     recordPoisonedStream,
     getPoisonGuardStats
 } from '../services/poisonStreamGuard';
+import {
+    getPrimaryMovies4uMirror,
+    movies4uActiveMirrors,
+    discoverAndPromoteMovies4uMirrors,
+    lastMirrorDiscoveryTime
+} from '../services/movies4uService';
 
 const router = Router();
 const tmdbHttpsAgent = new https.Agent({ keepAlive: true, family: 4, maxSockets: 100 });
@@ -263,7 +269,7 @@ router.get('/servers', (req: Request, res: Response) => {
                     Boolean(req.query.mal) || 
                     Boolean(req.query.anilistId);
     if (isAnime) {
-        const animeIds = ['megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'aniembed', 'vidlink', 'vidrift', 'filmu', 'vidsrc', 'zanix', 'flux', 'kisskh', 'asiaflix', 's40', 'framex'];
+        const animeIds = ['vidlink', 'vidbolt', 'vidrift', 'm4u', 's80', 's30', 'framex', 'vaplayer', 'megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'aniembed', 'filmu', 'vidsrc', 'zanix', 'flux', 'kisskh', 'asiaflix', 's40'];
         const animeServers = animeIds
             .map(id => BINGR_SERVERS.find(s => s.id === id))
             .filter((s): s is BingrServerCluster => Boolean(s));
@@ -273,11 +279,35 @@ router.get('/servers', (req: Request, res: Response) => {
 });
 
 router.get('/anime_servers', (req: Request, res: Response) => {
-    const animeIds = ['megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'aniembed', 'vidlink', 'vidrift', 'filmu', 'vidsrc', 'zanix', 'flux', 'kisskh', 'asiaflix', 's40', 'framex'];
+    const animeIds = ['vidlink', 'vidbolt', 'vidrift', 'm4u', 's80', 's30', 'framex', 'vaplayer', 'megaplay_buzz', 'animepahe', 'bing_anime', 'tokyoinsider', 'hianime', 'animesalt', 'aniembed', 'filmu', 'vidsrc', 'zanix', 'flux', 'kisskh', 'asiaflix', 's40'];
     const animeServers = animeIds
         .map(id => BINGR_SERVERS.find(s => s.id === id))
         .filter((s): s is BingrServerCluster => Boolean(s));
     res.json({ status: 'success', servers: animeServers });
+});
+
+router.get('/movies4u/status', (_req: Request, res: Response) => {
+    res.json({
+        status: 'success',
+        primary: getPrimaryMovies4uMirror(),
+        mirrors: movies4uActiveMirrors,
+        lastDiscoveryTime: lastMirrorDiscoveryTime,
+        discoverySource: 'https://movies4u.build/'
+    });
+});
+
+router.post('/movies4u/refresh', async (_req: Request, res: Response) => {
+    try {
+        const result = await discoverAndPromoteMovies4uMirrors(true);
+        res.json({
+            status: 'success',
+            primary: result.primary,
+            mirrors: result.mirrors,
+            fromCache: result.fromCache
+        });
+    } catch (e: any) {
+        res.status(500).json({ status: 'error', message: e?.message || 'Failed to refresh Movies4U mirrors' });
+    }
 });
 
 /**

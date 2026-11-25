@@ -918,18 +918,38 @@ const STREAMIC_HEADERS = {
     'X-SSIG': 'bytmo8xialhem066'
 };
 
+function normalizeCategoryKey(rawCat: string): string {
+    const cat = String(rawCat || '').toLowerCase().trim();
+    if (cat === 'pilkanozna' || cat === 'pilkanozna_wazne') return 'football';
+    if (cat === 'koszykowka') return 'basketball';
+    if (cat === 'siatkowka') return 'volleyball';
+    if (cat === 'krykiet') return 'cricket';
+    if (cat === 'tenis') return 'tennis';
+    if (cat === 'hokej') return 'hockey';
+    if (cat === 'boks') return 'boxing';
+    return cat || 'default';
+}
+
 const SPORT_DURATIONS: Record<string, number> = {
+    football: 115,
     pilkanozna: 115,
     pilkanozna_wazne: 120,
+    basketball: 150,
     koszykowka: 150,
+    tennis: 180,
     tenis: 180,
+    hockey: 160,
     hokej: 160,
     americanfootball: 210,
     baseball: 190,
+    cricket: 300,
     krykiet: 300,
     dart: 120,
     snooker: 180,
+    boxing: 210,
     boks: 210,
+    volleyball: 130,
+    siatkowka: 130,
     mma: 210,
     motorsport: 130,
     formula1: 130,
@@ -939,16 +959,24 @@ const SPORT_DURATIONS: Record<string, number> = {
 };
 
 const SPORT_INFO: Record<string, { name: string; emoji: string }> = {
+    football: { name: 'Football', emoji: '⚽' },
     pilkanozna: { name: 'Football', emoji: '⚽' },
     pilkanozna_wazne: { name: 'Football (Top Match)', emoji: '⚽' },
+    tennis: { name: 'Tennis', emoji: '🎾' },
     tenis: { name: 'Tennis', emoji: '🎾' },
+    basketball: { name: 'Basketball', emoji: '🏀' },
     koszykowka: { name: 'Basketball', emoji: '🏀' },
+    hockey: { name: 'Ice Hockey', emoji: '🏒' },
     hokej: { name: 'Ice Hockey', emoji: '🏒' },
     americanfootball: { name: 'American Football (NFL)', emoji: '🏈' },
     baseball: { name: 'Baseball (MLB)', emoji: '⚾' },
+    cricket: { name: 'Cricket', emoji: '🏏' },
     krykiet: { name: 'Cricket', emoji: '🏏' },
+    volleyball: { name: 'Volleyball', emoji: '🏐' },
+    siatkowka: { name: 'Volleyball', emoji: '🏐' },
     dart: { name: 'Darts', emoji: '🎯' },
     snooker: { name: 'Snooker', emoji: '🎱' },
+    boxing: { name: 'Boxing', emoji: '🥊' },
     boks: { name: 'Boxing', emoji: '🥊' },
     mma: { name: 'MMA / UFC', emoji: '🥊' },
     motorsport: { name: 'Motorsport', emoji: '🏎️' },
@@ -967,7 +995,8 @@ const FAMOUS_LEAGUES_KEYWORDS = [
 ];
 
 function isFamousEvent(raw: any): boolean {
-    if (raw.category === 'pilkanozna_wazne' || raw.category === 'formula1' || raw.category === 'mma' || raw.category === 'krykiet') {
+    const cat = normalizeCategoryKey(raw.category);
+    if (cat === 'football' || raw.category === 'pilkanozna_wazne' || raw.category === 'formula1' || raw.category === 'mma' || cat === 'cricket') {
         return true;
     }
     const l = (raw.league || '').toLowerCase();
@@ -1016,7 +1045,7 @@ function transformStreamicEvent(raw: any, nowEpochSec: number): StreamicSportEve
     const startTime = Number(raw.startTime || raw.time || Math.floor(Date.now() / 1000));
     const startDate = new Date(startTime * 1000);
     const ist = formatToIST(startDate);
-    let categoryKey = raw.category || raw.cat || 'default';
+    let categoryKey = normalizeCategoryKey(raw.category || raw.cat || 'default');
     const rawLeague = (raw.league || '').toLowerCase();
     const rawTitleStr = (typeof raw.title === 'string' ? raw.title : JSON.stringify(raw.title || '')).toLowerCase();
     if (rawLeague.includes('asian games') || rawTitleStr.includes('asian games') || rawLeague.includes('asia games') || rawTitleStr.includes('asia games') || categoryKey === 'asian_games' || categoryKey === 'asiangames') {
@@ -1069,7 +1098,9 @@ function transformStreamicEvent(raw: any, nowEpochSec: number): StreamicSportEve
 
     let title = raw.title;
     if (typeof title === 'object' && title !== null) {
-        if (title.pl) {
+        if (title.en && (title.en.home || title.en.away)) {
+            title = `${title.en.home || ''} vs ${title.en.away || ''}`.trim();
+        } else if (title.pl && (title.pl.home || title.pl.away)) {
             title = `${title.pl.home || ''} vs ${title.pl.away || ''}`.trim();
         } else {
             title = Object.values(title).join(' vs ');
@@ -1485,7 +1516,7 @@ function resolveOfficialThumbnail(event: StreamicSportEvent): string {
     if (l.includes('bundesliga') || t.includes('bundesliga')) {
         return OFFICIAL_LEAGUE_COVERS.bundesliga;
     }
-    if (cat === 'krykiet' || l.includes('cricket') || t.includes('cricket') || l.includes('ipl') || l.includes('bbl') || l.includes('ashes') || l.includes('zimbabwe') || l.includes('australia')) {
+    if (cat === 'cricket' || cat === 'krykiet' || l.includes('cricket') || t.includes('cricket') || l.includes('ipl') || l.includes('bbl') || l.includes('ashes') || l.includes('zimbabwe') || l.includes('australia')) {
         return OFFICIAL_LEAGUE_COVERS.cricket;
     }
     if (cat === 'formula1' || cat === 'motorsport' || l.includes('f1')) {
@@ -1605,7 +1636,7 @@ export async function fetchEspnCricketEvents(): Promise<StreamicSportEvent[]> {
                 const converted = convertEventToTimChannels({
                     title: matchTitle,
                     league: leagueName,
-                    category: 'krykiet',
+                    category: 'cricket',
                     channels: stations
                 });
 
@@ -1638,7 +1669,7 @@ export async function fetchEspnCricketEvents(): Promise<StreamicSportEvent[]> {
                     id: `espn_cricket_${ev.id || Math.random().toString(36).substring(2, 9)}`,
                     title: matchTitle,
                     rawTitle: matchTitle,
-                    category: 'krykiet',
+                    category: 'cricket',
                     sportName: 'Cricket',
                     sportEmoji: '🏏',
                     league: leagueName,
@@ -1787,7 +1818,7 @@ export async function fetchEspnSoccerEvents(): Promise<StreamicSportEvent[]> {
                 const converted = convertEventToTimChannels({
                     title: matchTitle,
                     league: leagueName,
-                    category: 'pilkanozna',
+                    category: 'football',
                     channels: stations
                 });
 
@@ -1815,7 +1846,7 @@ export async function fetchEspnSoccerEvents(): Promise<StreamicSportEvent[]> {
                     id: `espn_soccer_${ev.id || Math.random().toString(36).substring(2, 9)}`,
                     title: matchTitle,
                     rawTitle: matchTitle,
-                    category: 'pilkanozna',
+                    category: 'football',
                     sportName: 'Football',
                     sportEmoji: '⚽',
                     league: leagueName,

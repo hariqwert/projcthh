@@ -1170,14 +1170,9 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
             </div>
 
             <!-- Error Banner -->
-            <div id="lockErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-semibold flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
-                    <span id="lockErrorText">Incorrect passcode. Access denied.</span>
-                </div>
-                <button type="button" id="clearLocalDevBtn" onclick="clearLocalPasskey()" class="hidden text-[10px] text-rose-300 hover:text-white underline font-mono shrink-0 cursor-pointer">
-                    Reset Key
-                </button>
+            <div id="lockErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-semibold flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                <span id="lockErrorText">Incorrect passcode. Access denied.</span>
             </div>
 
             <!-- Cloudflare Turnstile CAPTCHA Protection -->
@@ -1718,8 +1713,7 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
                     if (btnLabel) btnLabel.textContent = 'Unlock with Biometric Passkey';
                     if (errTxt) errTxt.textContent = data.message || 'Passkey was revoked or unauthorized. Please enter the 4-Hour PIN below.';
                     if (errBox) errBox.classList.remove('hidden');
-                    var resetBtn = document.getElementById('clearLocalDevBtn');
-                    if (resetBtn) resetBtn.classList.remove('hidden');
+                    clearLocalPasskey();
                     if (card) {
                         card.classList.add('animate-shake');
                         setTimeout(function() { card.classList.remove('animate-shake'); }, 500);
@@ -1733,8 +1727,7 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
                 if (btnLabel) btnLabel.textContent = originalText;
                 if (errTxt) errTxt.textContent = 'Passkey authentication failed. Please enter the 4-Hour PIN below.';
                 if (errBox) errBox.classList.remove('hidden');
-                var resetBtn = document.getElementById('clearLocalDevBtn');
-                if (resetBtn) resetBtn.classList.remove('hidden');
+                clearLocalPasskey();
             }
         }
 
@@ -1751,10 +1744,6 @@ export function renderLockScreenHtml(title: string, message: string, hint: strin
             if (badge) badge.classList.add('hidden');
             var label = document.getElementById('passkeyBtnText');
             if (label) label.textContent = 'Unlock with Biometric Passkey';
-            var errBox = document.getElementById('lockErrorMsg');
-            if (errBox) errBox.classList.add('hidden');
-            var resetBtn = document.getElementById('clearLocalDevBtn');
-            if (resetBtn) resetBtn.classList.add('hidden');
         }
 
         // Initialize slots, passkey detector and auto-focus

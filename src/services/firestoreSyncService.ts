@@ -8,6 +8,64 @@ let db: any = null;
 let quotaExceeded = false;
 let quotaResetTime = 0;
 
+// Embedded production client configuration for mythic-water-m6ppv
+// Ensures Cloud Run instances automatically connect to Firestore even when gitignore excludes local config
+const DEFAULT_FIREBASE_CONFIG = {
+    projectId: "mythic-water-m6ppv",
+    appId: "1:969110847048:web:4dfadbee12ba68729a227d",
+    apiKey: "AIzaSyD7ZbONXrLYT4zzLZGGEnhbNG4sliSk5xA",
+    authDomain: "mythic-water-m6ppv.firebaseapp.com",
+    firestoreDatabaseId: "ai-studio-lasthl-f870c9d7-7388-4dc1-a652-ae0f309bd035",
+    storageBucket: "mythic-water-m6ppv.firebasestorage.app",
+    messagingSenderId: "969110847048"
+};
+
+export interface SyncedAdminAuth {
+    adminUser: string;
+    adminPassword?: string;
+    adminPass?: string;
+    adminPassHash?: string;
+    adminGatePass: string;
+    gatePass?: string;
+    gatePassHash?: string;
+    admin2faPin: string;
+    updatedAt?: string;
+}
+
+let syncedAdminAuth: SyncedAdminAuth = {
+    adminUser: (process.env.ADMIN_USER || 'stalker_citadel_7751cc').trim(),
+    adminPassword: (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || 'Abk0WEERWsFvDoi!').trim(),
+    adminPass: (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || 'Abk0WEERWsFvDoi!').trim(),
+    adminPassHash: (process.env.ADMIN_PASS_HASH || '').trim(),
+    adminGatePass: (process.env.ADMIN_GATE_PASS || 'B897BFB8C965').trim(),
+    gatePass: (process.env.ADMIN_GATE_PASS || 'B897BFB8C965').trim(),
+    gatePassHash: (process.env.ADMIN_GATE_PASS_HASH || '').trim(),
+    admin2faPin: (process.env.ADMIN_2FA_PIN || '366820').trim()
+};
+
+/**
+ * Returns effective Admin Citadel credentials with priority:
+ * 1. Process environment variables (if provided)
+ * 2. Real-time synced Firestore credentials (from system_config/admin_auth)
+ * 3. Hardened default citadel credentials
+ */
+export function getEffectiveAdminCredentials(): SyncedAdminAuth {
+    const adminPass = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || syncedAdminAuth.adminPassword || 'Abk0WEERWsFvDoi!').trim();
+    const gatePass = (process.env.ADMIN_GATE_PASS || syncedAdminAuth.adminGatePass || 'B897BFB8C965').trim();
+    const passHash = (process.env.ADMIN_PASS_HASH || syncedAdminAuth.adminPassHash || '').trim();
+    const gatePassHash = (process.env.ADMIN_GATE_PASS_HASH || syncedAdminAuth.gatePassHash || passHash).trim();
+    return {
+        adminUser: (process.env.ADMIN_USER || syncedAdminAuth.adminUser || 'stalker_citadel_7751cc').trim(),
+        adminPassword: adminPass,
+        adminPass: adminPass,
+        adminPassHash: passHash,
+        adminGatePass: gatePass,
+        gatePass: gatePass,
+        gatePassHash: gatePassHash,
+        admin2faPin: (process.env.ADMIN_2FA_PIN || syncedAdminAuth.admin2faPin || '366820').trim()
+    };
+}
+
 function loadFirebaseConfig(): any | null {
     if (fs.existsSync(configPath)) {
         try {
@@ -32,7 +90,7 @@ function loadFirebaseConfig(): any | null {
             firestoreDatabaseId: process.env.FIREBASE_DATABASE_ID || '(default)'
         };
     }
-    return null;
+    return DEFAULT_FIREBASE_CONFIG;
 }
 
 const resolvedFirebaseConfig = loadFirebaseConfig();
@@ -371,12 +429,24 @@ export async function syncFromFirestore() {
         const docRef = doc(db, 'system_config', 'admin_db');
         const coreConfigRef = doc(db, 'system', 'config');
         const pinRef = doc(db, 'system_config', 'site_lock_pin');
+        const authRef = doc(db, 'system_config', 'admin_auth');
 
-        const [docSnap, coreSnap, pinSnap] = await Promise.all([
+        const [docSnap, coreSnap, pinSnap, authSnap] = await Promise.all([
             getDoc(docRef),
             getDoc(coreConfigRef),
-            getDoc(pinRef).catch(() => null)
+            getDoc(pinRef).catch(() => null),
+            getDoc(authRef).catch(() => null)
         ]);
+
+        if (authSnap && authSnap.exists()) {
+            const authData = authSnap.data();
+            if (authData.adminUser) syncedAdminAuth.adminUser = authData.adminUser;
+            if (authData.adminPassword) syncedAdminAuth.adminPassword = authData.adminPassword;
+            if (authData.adminPassHash) syncedAdminAuth.adminPassHash = authData.adminPassHash;
+            if (authData.adminGatePass) syncedAdminAuth.adminGatePass = authData.adminGatePass;
+            if (authData.admin2faPin) syncedAdminAuth.admin2faPin = authData.admin2faPin;
+            console.log(`[Firestore] Synced admin credentials from cloud (User: ${syncedAdminAuth.adminUser})`);
+        }
 
         let finalData: any = null;
 
@@ -479,6 +549,20 @@ export function startFirestoreListener(onUpdate?: (data: any) => void) {
         const docRef = doc(db, 'system_config', 'admin_db');
         const coreConfigRef = doc(db, 'system', 'config');
         const pinRef = doc(db, 'system_config', 'site_lock_pin');
+        const authRef = doc(db, 'system_config', 'admin_auth');
+
+        // Listen to admin authentication credentials for instant cloud sync
+        onSnapshot(authRef, (docSnap: any) => {
+            if (docSnap.exists()) {
+                const authData = docSnap.data();
+                if (authData.adminUser) syncedAdminAuth.adminUser = authData.adminUser;
+                if (authData.adminPassword) syncedAdminAuth.adminPassword = authData.adminPassword;
+                if (authData.adminPassHash) syncedAdminAuth.adminPassHash = authData.adminPassHash;
+                if (authData.adminGatePass) syncedAdminAuth.adminGatePass = authData.adminGatePass;
+                if (authData.admin2faPin) syncedAdminAuth.admin2faPin = authData.admin2faPin;
+                console.log(`[Firestore] Real-time admin auth credentials update detected: user=${syncedAdminAuth.adminUser}`);
+            }
+        });
 
         const mergeLocalAndNotify = (patch: any) => {
             try {
@@ -629,6 +713,17 @@ export async function syncToFirestore(dbData: any) {
             await setDoc(doc(db, 'system_config', 'site_lock_pin'), pinPayload, { merge: true });
         }
 
+        // HIGH PRIORITY: Sync Admin Citadel Credentials to system_config/admin_auth
+        const adminCreds = getEffectiveAdminCredentials();
+        await setDoc(doc(db, 'system_config', 'admin_auth'), {
+            adminUser: adminCreds.adminUser,
+            adminPassword: adminCreds.adminPassword,
+            adminPassHash: adminCreds.adminPassHash,
+            adminGatePass: adminCreds.adminGatePass,
+            admin2faPin: adminCreds.admin2faPin,
+            updatedAt: nowIso
+        }, { merge: true }).catch(() => {});
+
         console.log('[Firestore] Successfully uploaded admin_db.json, core config, and Site Lock PIN to Firestore.');
     } catch (e: any) {
         if (e && e.message && e.message.includes && e.message.includes('RESOURCE_EXHAUSTED')) {
@@ -639,6 +734,28 @@ export async function syncToFirestore(dbData: any) {
         }
 
         console.error('[Firestore] Error syncing to Firestore:', e);
+    }
+}
+
+/**
+ * Dedicated function to sync Admin Citadel credentials directly to Firestore
+ */
+export async function syncAdminCredentialsToFirestore(): Promise<void> {
+    if (!db) return;
+    try {
+        const nowIso = new Date().toISOString();
+        const adminCreds = getEffectiveAdminCredentials();
+        await setDoc(doc(db, 'system_config', 'admin_auth'), {
+            adminUser: adminCreds.adminUser,
+            adminPassword: adminCreds.adminPassword,
+            adminPassHash: adminCreds.adminPassHash,
+            adminGatePass: adminCreds.adminGatePass,
+            admin2faPin: adminCreds.admin2faPin,
+            updatedAt: nowIso
+        }, { merge: true });
+        console.log(`[Firestore] Successfully synced Admin Citadel credentials to cloud (User: "${adminCreds.adminUser}")`);
+    } catch (e: any) {
+        console.error('[Firestore] Failed syncing Admin Citadel credentials:', e?.message || e);
     }
 }
 

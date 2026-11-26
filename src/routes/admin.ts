@@ -1,4 +1,4 @@
-import { syncToFirestore, syncM3uToFirestore, deleteM3uFromFirestore, saveAndSyncAdminDB, syncPinToFirestore, isFirestoreInitialized, restorePortalsFromBackupIfNeeded } from "../services/firestoreSyncService";
+import { syncToFirestore, syncM3uToFirestore, deleteM3uFromFirestore, saveAndSyncAdminDB, syncPinToFirestore, isFirestoreInitialized, restorePortalsFromBackupIfNeeded, getEffectiveAdminCredentials } from "../services/firestoreSyncService";
 import axios from "axios";
 import { Router, Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
@@ -1764,8 +1764,9 @@ router.post('/gate-verify', async (req: Request, res: Response) => {
     }
 
     // 3. Constant-Time Passcode Verification
-    const gatePass = (process.env.ADMIN_GATE_PASS || process.env.ADMIN_PASSWORD || '').trim();
-    const gatePassHash = (process.env.ADMIN_GATE_PASS_HASH || process.env.ADMIN_PASS_HASH || '').trim();
+    const creds = getEffectiveAdminCredentials();
+    const gatePass = creds.adminGatePass;
+    const gatePassHash = creds.adminPassHash || creds.gatePassHash;
 
     let isValid = false;
     if (gatePass && SecurityGateKeeper.constantTimeCompare(cleanPass, gatePass)) {
@@ -1879,9 +1880,10 @@ router.post('/login', async (req: Request, res: Response) => {
         });
     }
 
-    const adminUser = (process.env.ADMIN_USER || '').trim();
-    const adminPassHash = (process.env.ADMIN_PASS_HASH || '').trim();
-    const adminPass = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || '').trim();
+    const creds = getEffectiveAdminCredentials();
+    const adminUser = creds.adminUser;
+    const adminPassHash = creds.adminPassHash;
+    const adminPass = creds.adminPassword || creds.adminPass;
 
     const cleanUsername = String(username || '').trim().toLowerCase();
     const cleanPassword = String(password || '').trim();
@@ -2032,7 +2034,8 @@ router.post('/verify-2fa', async (req: Request, res: Response) => {
     }
 
     const cleanPin = String(pin).trim();
-    const primaryPin = (process.env.ADMIN_2FA_PIN_PRIMARY || process.env.ADMIN_2FA_PIN || '').trim();
+    const creds = getEffectiveAdminCredentials();
+    const primaryPin = (process.env.ADMIN_2FA_PIN_PRIMARY || creds.admin2faPin).trim();
     const secondaryPin = (process.env.ADMIN_2FA_PIN_SECONDARY || '').trim();
     const db = getDB();
     const dbPin = (db.admin2faPin || '').trim();

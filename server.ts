@@ -86,7 +86,7 @@ import { fetchPrimeEvents } from './src/services/primeService';
 import { getMegaPlayToken } from './src/services/megaPlayService';
 import { verifyMasterPin, bindDevice, isDeviceAuthorized, touchDevice, getAllBoundDevices, revokeDevice, revokeAllDevices, getBoundDevice } from './src/services/deviceBindingService';
 import { logServerEvent, queryServerLogs, clearAllLogs, exportLogsAsText, getAllDetailedSessions, endUserStreamSession, trackUserStreamSession } from './src/services/loggerService';
-import { syncFromFirestore, syncM3uFromFirestore, syncToFirestore, syncPinToFirestore, isFirestoreInitialized, startFirestoreListener, logIpToFirestore, getAnalyticsFromFirestore, saveAndSyncAdminDB, restorePortalsFromBackupIfNeeded } from './src/services/firestoreSyncService';
+import { syncFromFirestore, syncM3uFromFirestore, syncToFirestore, syncPinToFirestore, isFirestoreInitialized, startFirestoreListener, logIpToFirestore, getAnalyticsFromFirestore, saveAndSyncAdminDB, restorePortalsFromBackupIfNeeded, getEffectiveAdminCredentials, syncAdminCredentialsToFirestore } from './src/services/firestoreSyncService';
 import { recordVisitorFromRequest, recordPasswordUnlock, clearAllPasswordSessions } from './src/services/liveMonitorService';
 
 dotenv.config();
@@ -437,12 +437,13 @@ export const verifyAdminCredentials = (username: string, password: string): bool
     const cleanPass = String(password || '').trim();
     if (!cleanUser || !cleanPass) return false;
 
-    const adminUser = (process.env.ADMIN_USER || '').trim().toLowerCase();
+    const creds = getEffectiveAdminCredentials();
+    const adminUser = creds.adminUser.toLowerCase();
     if (!adminUser || cleanUser !== adminUser) return false;
 
-    const envPass = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || '').trim();
+    const envPass = creds.adminPassword || creds.adminPass;
     if (envPass && cleanPass === envPass) return true;
-    const hash = (process.env.ADMIN_PASS_HASH || '').trim();
+    const hash = creds.adminPassHash;
     if (hash) {
         try {
             return bcrypt.compareSync(cleanPass, hash);
@@ -456,9 +457,10 @@ export const verifyAdminCredentials = (username: string, password: string): bool
 const verifyAdminPassword = (password: string): boolean => {
     const clean = String(password || '').trim();
     if (!clean) return false;
-    const envPass = (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASS || '').trim();
+    const creds = getEffectiveAdminCredentials();
+    const envPass = creds.adminPassword || creds.adminPass;
     if (envPass && clean === envPass) return true;
-    const hash = (process.env.ADMIN_PASS_HASH || '').trim();
+    const hash = creds.adminPassHash;
     if (hash) {
         try {
             return bcrypt.compareSync(clean, hash);
@@ -13970,8 +13972,9 @@ app.all('/stalker_api.php', async (req: Request, res: Response) => {
         const currentIp = clientIp.replace('::ffff:', '');
         
         const passcode = (params.passcode || params.pin || params.password || '').toString().trim();
-        const gatePass = (process.env.ADMIN_GATE_PASS || process.env.ADMIN_PASSWORD || '').trim();
-        const gatePassHash = (process.env.ADMIN_GATE_PASS_HASH || process.env.ADMIN_PASS_HASH || '').trim();
+        const creds = getEffectiveAdminCredentials();
+        const gatePass = creds.adminGatePass;
+        const gatePassHash = creds.adminPassHash || creds.gatePassHash;
 
         let isValid = false;
         if (gatePass && passcode === gatePass) {

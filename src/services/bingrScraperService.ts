@@ -1064,15 +1064,16 @@ export async function scrapeVaplayerStream(params: {
             console.warn('[VAPlayer Scraper WASM Decrypt Warning]:', decryptErr?.message || decryptErr);
         }
 
-        // Always append the embed iframe fallback so the stream NEVER fails in web players
-        sources.push({
+        // Always prepend the official CloudFabric / VAPlayer Embed first so WASM gives embed and plays without 10-minute token cutoff
+        sources.unshift({
             url: embedUrl,
             rawUrl: embedUrl,
             directUrl: embedUrl,
-            quality: 'Auto (CloudFabric)',
+            quality: '1080p (CloudFabric Embed)',
             type: 'embed',
-            label: 'VAPlayer CloudFabric Stream',
+            label: 'VAPlayer CloudFabric Embed (Full Stream)',
             provider: 'vaplayer',
+            isEmbed: true,
             isDirectM3u: false,
             skipProxy: true
         });
@@ -1328,6 +1329,23 @@ export async function scrapeVidsrcStream(params: {
                 });
             }
         }
+
+        const vsEmbedUrl = isTv
+            ? `https://vidsrc.to/embed/tv/${params.id}/${s}/${e}`
+            : `https://vidsrc.to/embed/movie/${params.id}`;
+
+        sources.unshift({
+            url: vsEmbedUrl,
+            rawUrl: vsEmbedUrl,
+            directUrl: vsEmbedUrl,
+            quality: '1080p (VidSrc Embed)',
+            type: 'embed',
+            label: 'VidSrc Cloud Embed (Full Stream)',
+            provider: 'vidsrc',
+            isEmbed: true,
+            isDirectM3u: false,
+            skipProxy: true
+        });
 
         return {
             success: sources.length > 0,

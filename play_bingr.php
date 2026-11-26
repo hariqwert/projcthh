@@ -27,6 +27,16 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <title><?php echo htmlspecialchars($title); ?> | Bingr 4K Cinema Player</title>
+    <script>
+        // Suppress Tailwind production warning in browser console
+        (function() {
+            const _origWarn = console.warn;
+            console.warn = function(...args) {
+                if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com should not be used in production')) return;
+                return _origWarn.apply(console, args);
+            };
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" crossorigin></script>
     <script src="/search_launcher.js"></script>
@@ -3323,10 +3333,18 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
 
             // 1.5 Auto-switch DASH manifests (.mpd) to native MP4 if available (Hls.js cannot parse MPEG-DASH)
             if ((streamUrl.includes('.mpd') || (currentSrcObj && currentSrcObj.type === 'application/dash+xml')) && Array.isArray(window.bingrSources)) {
-                const mp4Alt = window.bingrSources.find(s => s && (s.type === 'video/mp4' || (s.url && s.url.toLowerCase().includes('.mp4'))));
+                if (!window._failedSourcesSet) window._failedSourcesSet = new Set();
+                window._failedSourcesSet.add(streamUrl);
+                const mp4Alt = window.bingrSources.find(s => s && !window._failedSourcesSet.has(s.url) && !window._failedSourcesSet.has(s.rawUrl) && (s.type === 'video/mp4' || (s.url && s.url.toLowerCase().includes('.mp4'))));
                 if (mp4Alt && mp4Alt.url && mp4Alt.url !== streamUrl) {
-                    console.log('[Player Engine] DASH manifest detected. Hls.js requires HLS; auto-switching to native MP4:', mp4Alt.label || mp4Alt.quality);
+                    console.log('[Player Engine] DASH manifest detected. Hls.js requires HLS; auto-switching to unfailed native MP4:', mp4Alt.label || mp4Alt.quality);
                     initHlsPlayer(mp4Alt.url);
+                    return;
+                }
+                const embedAlt = window.bingrSources.find(s => s && (s.type === 'embed' || s.isEmbed));
+                if (embedAlt && embedAlt.url) {
+                    console.log('[Player Engine] DASH manifest detected and direct MP4s failed; switching to embed player:', embedAlt.url);
+                    switchPlayerMode('embed', 'vidlink_pro', false, embedAlt.url);
                     return;
                 }
             }
@@ -3398,16 +3416,28 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                     mainVideo.onerror = null;
                     const errCode = mainVideo.error ? mainVideo.error.code : 0;
                     console.warn('[Video Player] Direct video stream load error on', effectiveUrl, 'code:', errCode, e);
+                    if (!window._failedSourcesSet) window._failedSourcesSet = new Set();
+                    window._failedSourcesSet.add(effectiveUrl);
+                    window._failedSourcesSet.add(streamUrl);
+                    if (rawUrl) window._failedSourcesSet.add(rawUrl);
+
                     if (errCode === 3) {
                         // MEDIA_ERR_DECODE: browser codec/container mismatch — fail over cleanly without poisoning backend URL
                         showToast('Stream format issue — switching server...', 'info');
                     }
-                    // Try next available source within window.bingrSources before cascading to next server
+                    // Try next available unfailed source within window.bingrSources before cascading
                     const allSrcs = window.bingrSources || [];
-                    const curIdx = allSrcs.findIndex(s => s && (s.url === streamUrl || s.url === effectiveUrl || s.rawUrl === effectiveUrl));
-                    if (curIdx >= 0 && curIdx + 1 < allSrcs.length && allSrcs[curIdx + 1]?.url) {
-                        console.log(`[Video Player] Source #${curIdx + 1} failed, trying backup source #${curIdx + 2} on "${CURRENT_SERVER}"...`);
-                        initHlsPlayer(allSrcs[curIdx + 1].url);
+                    const nextSrc = allSrcs.find(s => s && s.url && !window._failedSourcesSet.has(s.url) && !window._failedSourcesSet.has(s.rawUrl));
+                    if (nextSrc) {
+                        console.log(`[Video Player] Switching to backup source "${nextSrc.label || nextSrc.quality}" on "${CURRENT_SERVER}"...`);
+                        initHlsPlayer(nextSrc.url);
+                        return;
+                    }
+                    // If all direct sources failed, check if there is an embed option available on this server
+                    const embedFallback = allSrcs.find(s => s && (s.type === 'embed' || s.isEmbed));
+                    if (embedFallback && embedFallback.url) {
+                        console.log('[Video Player] Direct streams failed. Switching to embed player fallback:', embedFallback.url);
+                        switchPlayerMode('embed', 'vidlink_pro', false, embedFallback.url);
                         return;
                     }
                     console.warn('[Video Player] Direct video stream load error. Triggering fallback cascade...');
@@ -7178,6 +7208,8 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 return (t === 'tv' || t === 'series') ? `https://embed.vidrift.net/embed/tv/${id}/${s || 1}/${e || 1}${isDub ? '?dub=true&audio=hindi' : ''}` : `https://embed.vidrift.net/embed/movie/${id}${isDub ? '?dub=true&audio=hindi' : ''}`;
             }},
             { id: 'm4uhd_vip', name: 'M4UHD VIP (Multi-Source Cluster)', url: (t, id) => `https://m4uhd.vip/search/${id}.html` },
+            { id: 'vaplayer_embed', name: 'VAPlayer (CloudFabric Embed)', url: (t, id, s, e) => (t === 'tv' || t === 'series' || t === 'anime') ? `https://vaplayer.ru/embed/tv/${id}/${s || 1}/${e || 1}/` : `https://vaplayer.ru/embed/movie/${id}/` },
+            { id: 'framex_embed', name: 'FrameX TV (Official Embed)', url: (t, id, s, e) => (t === 'tv' || t === 'series' || t === 'anime') ? `https://framextv.cc/embed/tv/${id}/${s || 1}/${e || 1}` : `https://framextv.cc/embed/movie/${id}` },
             { id: 'arc018_stream', name: 'Arc018 Stream (Fast HD Embed)', url: (t, id) => `https://arc018.stream/` },
             { id: 'm4u_custom', name: 'Movie 4U (Direct Embed)', url: () => customEmbedUrl || 'https://new8.movies4u.garden' }
         ];

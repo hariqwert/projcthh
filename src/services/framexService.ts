@@ -610,6 +610,22 @@ async function scrapeFrameXMovieTvInternal(params: {
         if (gatheredSources.length >= 2) break;
     }
 
+    // Include official FrameX TV Embed so stream never cuts off at 10 minutes
+    const framexEmbedUrl = type === 'tv'
+        ? `https://framextv.cc/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://framextv.cc/embed/movie/${tmdbId}`;
+
+    gatheredSources.push({
+        url: framexEmbedUrl,
+        rawUrl: framexEmbedUrl,
+        quality: '1080p Embed (Full Duration)',
+        type: 'embed',
+        server: 'FrameX Web Player',
+        label: 'FrameX TV Official Embed (No 10-Min Limit)',
+        name: `FrameX ${type === 'movie' ? 'Movie' : 'TV'} | Full Embed`,
+        skipProxy: true
+    });
+
     if (gatheredSources.length > 0) {
         const rankedSources = await probeAndRankFrameXSources(gatheredSources);
         const finalSources = rankedSources.length > 0 ? rankedSources : gatheredSources;

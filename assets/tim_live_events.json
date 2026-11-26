@@ -39,186 +39,6 @@
         ]
       },
       {
-        "url": "afc-bournemouth-v-celta-vigo-uel-401915519",
-        "name": "AFC Bournemouth @ Celta Vigo",
-        "logo": "/img/uel-401915519.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/j1byxtlx-4014",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "bayer-leverkusen-v-dinamo-zagreb-uel-401915517",
-        "name": "Bayer Leverkusen @ Dinamo Zagreb",
-        "logo": "/img/uel-401915517.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/zrl7t3nj-1738",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "levski-sofia-v-marseille-uel-401915507",
-        "name": "Levski Sofia @ Marseille",
-        "logo": "/img/uel-401915507.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/onjvyisk-1765",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "ac-milan-v-olympiacos-uel-401915521",
-        "name": "AC Milan @ Olympiacos",
-        "logo": "/img/uel-401915521.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/a6ll6u61-9145",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "ararat-armenia-v-rb-salzburg-uel-401915520",
-        "name": "Ararat-Armenia @ RB Salzburg",
-        "logo": "/img/uel-401915520.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/8soegdhb-1191",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "lech-poznan-v-union-st-gilloise-uel-401915508",
-        "name": "Lech Poznan @ Union St.-Gilloise",
-        "logo": "/img/uel-401915508.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/h9dm5go8-5339",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "benfica-v-viktoria-plzen-uel-401915518",
-        "name": "Benfica @ Viktoria Plzen",
-        "logo": "/img/uel-401915518.png",
-        "genre": 1,
-        "sub_genre": 8,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/o2ph7ncg-4944",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "fc-thun-v-ajax-amsterdam-uecl-401915815",
-        "name": "FC Thun @ Ajax Amsterdam",
-        "logo": "/img/uecl-401915815.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/hgigr92u-7121",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "csu-craiova-v-brighton-hove-albion-uecl-401915814",
-        "name": "CSU Craiova @ Brighton &amp; Hove Albion",
-        "logo": "/img/uecl-401915814.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/2ib9fc3a-4371",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "lincoln-red-imps-v-egnatia-uecl-401915810",
-        "name": "Lincoln Red Imps @ Egnatia",
-        "logo": "/img/uecl-401915810.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/3107pdvz-5442",
-            "vip": false
-          }
-        ]
-      },
-      {
         "url": "as-monaco-v-heart-of-midlothian-uecl-401915811",
         "name": "AS Monaco @ Heart of Midlothian",
         "logo": "/img/uecl-401915811.png",
@@ -237,42 +57,6 @@
         ]
       },
       {
-        "url": "getafe-v-iberia-1999-uecl-401915813",
-        "name": "Getafe @ Iberia 1999",
-        "logo": "/img/uecl-401915813.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/th6ozisc-6240",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "fc-lugano-v-jablonec-uecl-401915812",
-        "name": "FC Lugano @ Jablonec",
-        "logo": "/img/uecl-401915812.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/x62m2hdl-2780",
-            "vip": false
-          }
-        ]
-      },
-      {
         "url": "riga-fc-v-kauno-zalgiris-uecl-401915739",
         "name": "Riga FC @ Kauno Zalgiris",
         "logo": "/img/uecl-401915739.png",
@@ -286,42 +70,6 @@
           {
             "name": "Paramount+",
             "url": "https://shoewiki.click/nbio4bzy-994",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "fc-midtjylland-v-pafos-uecl-401915809",
-        "name": "FC Midtjylland @ Pafos",
-        "logo": "/img/uecl-401915809.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/m4x5v5gc-5816",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "agf-v-sk-brann-uecl-401915808",
-        "name": "AGF @ SK Brann",
-        "logo": "/img/uecl-401915808.png",
-        "genre": 1,
-        "sub_genre": 9,
-        "time": "2026-11-26T12:45",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Paramount+",
-            "url": "https://shoewiki.click/987b0nqa-1974",
             "vip": false
           }
         ]
@@ -681,26 +429,8 @@
         "viewers": 0,
         "streams": [
           {
-            "name": "NFL Game Pass on DAZN",
-            "url": "https://shoewiki.click/icptbxii-4819",
-            "vip": false
-          }
-        ]
-      },
-      {
-        "url": "pbr-ridepass",
-        "name": "PBR RidePass",
-        "logo": "https://d2779tscntxxsw.cloudfront.net/68150c778dbc1.png",
-        "genre": 2,
-        "sub_genre": 2,
-        "time": "2026-11-26T17:00",
-        "isevent": true,
-        "vip": false,
-        "viewers": 0,
-        "streams": [
-          {
-            "name": "Floracing",
-            "url": "https://shoewiki.click/ph13v1ca-5950",
+            "name": "FOX",
+            "url": "https://shoewiki.click/bhg7rkug-5676",
             "vip": false
           }
         ]
@@ -753,8 +483,8 @@
         "viewers": 0,
         "streams": [
           {
-            "name": "NFL Game Pass on DAZN",
-            "url": "https://shoewiki.click/hglegjoe-48",
+            "name": "NBC",
+            "url": "https://shoewiki.click/bdl7my34-3273",
             "vip": false
           }
         ]

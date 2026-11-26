@@ -255,7 +255,7 @@ export class PerimeterDefenseShield {
             const isClientPageRequest = (
                 normalizedPath === '/' || 
                 normalizedPath.endsWith('.html') || 
-                normalizedPath.endsWith('.php')
+                (normalizedPath.endsWith('.php') && !normalizedPath.startsWith('/live.php') && !normalizedPath.startsWith('/stream_proxy.php'))
             ) && !normalizedPath.startsWith('/api/');
             if (isClientPageRequest && (!userAgent || userAgent.trim().length < 5)) {
                 PerimeterDefenseShield.logIncident(req, 'PROHIBITED_AGENT', 'Request missing User-Agent header');

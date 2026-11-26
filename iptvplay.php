@@ -286,6 +286,8 @@
     let mpegPlayer = null;
     let retryAttempt = 0;
     let maxRetries = 999; // Essentially infinite for IPTV
+    let fallbackCycleCount = 0;
+    const MAX_FALLBACK_CYCLES = 3;
 
     let streamUrl = '{{STREAM_URL}}';
     if (streamUrl === '{{' + 'STREAM_URL}}') {
@@ -693,6 +695,7 @@
         mpegPlayer.on(mpegts.Events.MEDIA_INFO, () => {
             overlay.style.display = 'none';
             retryAttempt = 0;
+            fallbackCycleCount = 0;
             updateStatus('LIVE', 'bg-emerald-500');
             video.play().catch(() => {
                 video.muted = true;
@@ -704,6 +707,14 @@
             console.warn("MPEG-TS Issue detected (" + details + "). Executing smart fallback...");
             try { mpegPlayer.destroy(); } catch(e){}
             mpegPlayer = null;
+
+            fallbackCycleCount++;
+            if (fallbackCycleCount > MAX_FALLBACK_CYCLES) {
+                console.warn("[Smart Fallback] Max fallback cycles reached. Pausing ping-pong loop.");
+                updateStatus('SIGNAL LOST', 'bg-red-500');
+                triggerHardReconnect();
+                return;
+            }
 
             // 1. Try HLS fallback first
             if (Hls.isSupported()) {
@@ -752,6 +763,7 @@
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
             overlay.style.display = 'none';
             retryAttempt = 0;
+            fallbackCycleCount = 0;
             video.play().catch(() => {
                 video.muted = true;
                 video.play();
@@ -764,10 +776,14 @@
             
             if (data.details === 'manifestParsingError' || data.details === 'manifestLoadError') {
                 console.warn('Manifest parsing failed. Attempting fallback to MPEG-TS...');
-                if (typeof mpegts !== 'undefined' && mpegts.isSupported()) {
+                fallbackCycleCount++;
+                if (fallbackCycleCount <= MAX_FALLBACK_CYCLES && typeof mpegts !== 'undefined' && mpegts.isSupported()) {
                     loadMpegTs(urlStr);
                     return;
                 }
+                updateStatus('SIGNAL LOST', 'bg-red-500');
+                triggerHardReconnect();
+                return;
             }
             
             if (data.fatal) {

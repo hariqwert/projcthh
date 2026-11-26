@@ -2489,7 +2489,16 @@ export async function handleLiveStream(req: Request, res: Response) {
         }
 
         if (!stream) {
-            console.log('Fell through! req_id=', req_id, 'wanda=', wanda, 'stream=', stream); return res.status(404).send('Stream not found');
+            const fallbackTarget = channelName || channelId || (req_id && isNaN(Number(req_id)) ? req_id : '');
+            if (fallbackTarget) {
+                const fallback = findFallbackFromChannelsJson(fallbackTarget);
+                if (fallback && fallback.stream_url && fallback.stream_url !== req.originalUrl && !req.originalUrl.includes(encodeURIComponent(fallback.stream_url))) {
+                    console.log(`[Stalker Smart Fallback] Resolved failed stream for "${fallbackTarget}" to authoritative fallback: ${fallback.stream_url}`);
+                    return res.redirect(302, fallback.stream_url);
+                }
+            }
+            console.log('Fell through! req_id=', req_id, 'wanda=', wanda, 'stream=', stream);
+            return res.status(404).send('Stream not found');
         }
 
         if (stream.includes('epiembeds.online/embed/') || stream.includes('embedindia.st/embed/')) {
@@ -2882,6 +2891,14 @@ export async function handleLiveStream(req: Request, res: Response) {
                 return res.status(finalStatus).send(`Stream source temporarily offline or undergoing maintenance (Upstream HTTP ${finalStatus}).`);
             }
         } else {
+            const fallbackTarget = channelName || channelId || (req_id && isNaN(Number(req_id)) ? req_id : '');
+            if (fallbackTarget) {
+                const fallback = findFallbackFromChannelsJson(fallbackTarget);
+                if (fallback && fallback.stream_url && fallback.stream_url !== req.originalUrl && !req.originalUrl.includes(encodeURIComponent(fallback.stream_url))) {
+                    console.log(`[Stalker Smart Fallback] Resolved failed stream for "${fallbackTarget}" to authoritative fallback: ${fallback.stream_url}`);
+                    return res.redirect(302, fallback.stream_url);
+                }
+            }
             console.log('Fell through! req_id=', req_id, 'wanda=', wanda, 'stream=', stream); return res.status(404).send('Stream not found');
         }
     }
@@ -2892,6 +2909,14 @@ export async function handleLiveStream(req: Request, res: Response) {
 
     if (!req_id && !wanda && !cassie) {
         return res.status(400).send('Missing ID or query parameters');
+    }
+    const finalFallback = channelName || channelId || (req_id && isNaN(Number(req_id)) ? req_id : '');
+    if (finalFallback) {
+        const fallback = findFallbackFromChannelsJson(finalFallback);
+        if (fallback && fallback.stream_url && fallback.stream_url !== req.originalUrl && !req.originalUrl.includes(encodeURIComponent(fallback.stream_url))) {
+            console.log(`[Stalker Smart Fallback] Resolved final fell-through for "${finalFallback}" to authoritative fallback: ${fallback.stream_url}`);
+            return res.redirect(302, fallback.stream_url);
+        }
     }
     console.log('Fell through! req_id=', req_id, 'wanda=', wanda, 'stream=', stream); return res.status(404).send('Stream not found');
 }

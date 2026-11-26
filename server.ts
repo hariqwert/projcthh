@@ -13180,7 +13180,9 @@ app.get('/iptvplay.php', async (req, res) => {
         else if (id.includes('_avi')) extension = 'avi';
         else if (id.includes('_flv')) extension = 'flv';
 
-        stream_url = isXtream ? `xtream.php?id=${encodeURIComponent(id)}` : `live.php?id=${encodeURIComponent(id)}`;
+        stream_url = isXtream
+            ? `xtream.php?id=${encodeURIComponent(id)}`
+            : `live.php?id=${encodeURIComponent(id)}${name ? `&name=${encodeURIComponent(name)}` : ''}`;
         if (isXtream) {
             stream_url += '.' + extension;
         }
@@ -13296,7 +13298,9 @@ app.get('/play.php', async (req, res) => {
         else if (id.includes('_avi')) extension = 'avi';
         else if (id.includes('_flv')) extension = 'flv';
 
-        stream_url = isXtream ? `xtream.php?id=${encodeURIComponent(id)}` : `live.php?id=${encodeURIComponent(id)}`;
+        stream_url = isXtream
+            ? `xtream.php?id=${encodeURIComponent(id)}`
+            : `live.php?id=${encodeURIComponent(id)}${name ? `&name=${encodeURIComponent(name)}` : ''}`;
         if (isXtream) {
             stream_url += '.' + extension;
         }

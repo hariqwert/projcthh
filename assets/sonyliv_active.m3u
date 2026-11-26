@@ -1,30 +1,9 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="sonyliv_1090556383" tvg-name="ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029928/1795591484279654_ACC_Rising_Star_SF_SRI_vs_IND_live_landscape_thumb.jpg" group-title="SonyLIV-Cricket",ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026
-https://sonymtmnew-akamaized.pages.dev/hls/live/2119931/cricodi_2611/ENG/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556383_bk1" tvg-name="ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 [Zyphora Sony Backup M3U (Hindi)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029928/1795591484279654_ACC_Rising_Star_SF_SRI_vs_IND_live_landscape_thumb.jpg" group-title="SonyLIV-Cricket Backup",ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 (Zyphora Sony Backup M3U (Hindi))
-https://sonymtmnew-akamaized.pages.dev/hls/live/2119921/cricodi_2611/HIN/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556383_bk2" tvg-name="ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 [Zyphora Sony Backup M3U (Tamil)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029928/1795591484279654_ACC_Rising_Star_SF_SRI_vs_IND_live_landscape_thumb.jpg" group-title="SonyLIV-Cricket Backup",ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 (Zyphora Sony Backup M3U (Tamil))
-https://sonymtmnew-akamaized.pages.dev/hls/live/2119951/cricodi_2611/TAM/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556383_bk3" tvg-name="ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 [Zyphora Sony Backup M3U (Telugu)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029928/1795591484279654_ACC_Rising_Star_SF_SRI_vs_IND_live_landscape_thumb.jpg" group-title="SonyLIV-Cricket Backup",ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 (Zyphora Sony Backup M3U (Telugu))
-https://sonymtmnew-akamaized.pages.dev/hls/live/2119941/cricodi_2611/TEL/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556383_bk4" tvg-name="ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 [Zyphora Sony Backup M3U (Kannada)]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029928/1795591484279654_ACC_Rising_Star_SF_SRI_vs_IND_live_landscape_thumb.jpg" group-title="SonyLIV-Cricket Backup",ENG | Sri Lanka A vs India A - Semi-Final - 26 Nov 2026 (Zyphora Sony Backup M3U (Kannada))
-https://sonymtmnew-akamaized.pages.dev/hls/live/2119782/cricodi_2611/KAN/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556385" tvg-name="ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793601374540623_UEL26_MD5_Olympiacos-vs-Milan_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026
-https://sonymtmnew-akamaized.pages.dev/hls/live/2120301/Footlive2611/ENG/master.m3u8
-
-#EXTINF:-1 tvg-id="sonyliv_1090556385_bk1" tvg-name="ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026 [DRMLive SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793601374540623_UEL26_MD5_Olympiacos-vs-Milan_live_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026 (DRMLive SonyLIV JSON)
-https://sonyeventsglobal.akamaized.net/hls/live/2120301/Footlive2611/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795760116~acl=/*~id=98860169504029120146860723339249~hmac=ca904b3e4741e8933fb9d7a8c70424f5f915da15a2302c358ffb1b26fc517c7e
-
 #EXTINF:-1 tvg-id="sonyliv_1090556391" tvg-name="ENG | Celta vs Bournemouth - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793611880670259_UEL26_MD5_Real-Club-Celta-vs-AFC-Bournemouth_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Celta vs Bournemouth - 26 Nov 2026
 https://sonymtmnew-akamaized.pages.dev/hls/live/2120308/Footlive2611/ENG/master.m3u8
 
-#EXTINF:-1 tvg-id="sonyliv_1090556391_bk1" tvg-name="ENG | Celta vs Bournemouth - 26 Nov 2026 [DRMLive SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793611880670259_UEL26_MD5_Real-Club-Celta-vs-AFC-Bournemouth_live_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Celta vs Bournemouth - 26 Nov 2026 (DRMLive SonyLIV JSON)
-https://sonyeventsglobal.akamaized.net/hls/live/2120308/Footlive2611/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795760116~acl=/*~id=98860169504029120146860723339249~hmac=ca904b3e4741e8933fb9d7a8c70424f5f915da15a2302c358ffb1b26fc517c7e
+#EXTINF:-1 tvg-id="sonyliv_1090556385" tvg-name="ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793601374540623_UEL26_MD5_Olympiacos-vs-Milan_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Olympiacos FC vs AC Milan - MD 5 - 26 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2120301/Footlive2611/ENG/master.m3u8
 
 #EXTINF:-1 tvg-id="sonyliv_1090556389" tvg-name="ENG | GNK Dinamo vs Leverkusen - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793610450337622_UEL26_MD5_GNK-Dinamo-vs-Bayer-04-Leverkusen_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | GNK Dinamo vs Leverkusen - 26 Nov 2026
 https://sonymtmnew-akamaized.pages.dev/hls/live/2120307/Footlive2611/ENG/master.m3u8
@@ -64,4 +43,49 @@ https://sonymtmnew-akamaized.pages.dev/hls/live/2005444/Footlive2611/ENG/master.
 
 #EXTINF:-1 tvg-id="sonyliv_1090556401" tvg-name="ENG | FK Jablonec vs FC Lugano - 26 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029781/1794894826670394_UECL_26_FC-FK-Jablonec-vs-FC-Lugano_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | FK Jablonec vs FC Lugano - 26 Nov 2026
 https://sonymtmnew-akamaized.pages.dev/hls/live/2094587/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556412" tvg-name="ENG | Crystal Palace vs Real Sociedad - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793779906534259_UEL26_MD5_Crystal-Palace-vs-Real-Sociedad_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Crystal Palace vs Real Sociedad - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037141/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556413" tvg-name="ENG | Sunderland AFC vs Jagiellonia Białystok - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793780399797259_UEL26_MD5_Sunderland-AFC-vs-Jagiellonia-Bialystok_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Sunderland AFC vs Jagiellonia Białystok - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037142/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556408" tvg-name="ENG | Juventus vs Omonia FC - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793613197482623_UEL26_MD5_Juventus-vs-Omonia-FC_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Juventus vs Omonia FC - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2022320/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556408_bk1" tvg-name="ENG | Juventus vs Omonia FC - 27 Nov 2026 [DRMLive SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793613197482623_UEL26_MD5_Juventus-vs-Omonia-FC_live_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Juventus vs Omonia FC - 27 Nov 2026 (DRMLive SonyLIV JSON)
+https://sonyeventsglobal.akamaized.net/hls/live/2022320/Footlive2611/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795766780~acl=/*~id=48031255122704895718404620485927~hmac=d4bbac77e3d2864a55b733692f62b7ed99f528acbd07de78f92ddc79e6baf08a
+
+#EXTINF:-1 tvg-id="sonyliv_1090556408_bk2" tvg-name="ENG | Juventus vs Omonia FC - 27 Nov 2026 [SportLive18 SonyLIV JSON]" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028403/1793613197482623_UEL26_MD5_Juventus-vs-Omonia-FC_live_landscape_thumb.jpg" group-title="SonyLIV-Football Backup",ENG | Juventus vs Omonia FC - 27 Nov 2026 (SportLive18 SonyLIV JSON)
+https://sonyeventsglobal.akamaized.net/hls/live/2022320/Footlive2611/ENG/std_lrh-800300010.m3u8?hdnea=exp=1795766175~acl=/*~id=83553057263831922592930592987342~hmac=50dd8eeb6328993a17a0a39d5bdeadfa7058db9da66c117ef56c681b8d6b02ef
+
+#EXTINF:-1 tvg-id="sonyliv_1090556409" tvg-name="ENG | Olympique Lyonnais vs Lillestrøm SK - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793614796757259_UEL26_MD5_Olympique-Lyonnais-vs-Lillestrom-SK_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Olympique Lyonnais vs Lillestrøm SK - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2022322/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556414" tvg-name="ENG | TSG 1899 Hoffenheim vs SK Sturm Graz - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029119/1793781614305417_UEL26_MD5_TSG-1899-Hoffenheim-vs-SK-Sturm-Graz_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | TSG 1899 Hoffenheim vs SK Sturm Graz - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037143/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556415" tvg-name="ENG | SCU Torreense vs Celtic FC - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029119/1793784262258417_UEL26_MD5_SCU-Torreense-vs-Celtic-FC_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | SCU Torreense vs Celtic FC - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2105080/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556411" tvg-name="ENG | Sparta Praha vs AZ Alkmaar - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029126/1793778333547259_UEL26_MD5_AC-Sparta-Praha-vs-AZ-Alkmaar_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Sparta Praha vs AZ Alkmaar - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037140/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556416" tvg-name="ENG | N.E.C. Nijmegen vs Stade Rennais FC - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029119/1793799168043417_UEL26_MD5_NEC-Nijmegen-vs-Stade-Rennais-FC_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | N.E.C. Nijmegen vs Stade Rennais FC - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2094590/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556410" tvg-name="ENG | Ferencvárosi vs Celje - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000028237/179361934555267_UEL26_MD5_Ferencvarosi-TC-vs-NK-Celje_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | Ferencvárosi vs Celje - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2037139/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556430" tvg-name="ENG | SC Freiburg vs FC Twente - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029781/1794898163489394_UECL_26_SC-Freiburg-vs-FC-Twente_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | SC Freiburg vs FC Twente - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2118672/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556431" tvg-name="ENG | KAA Gent vs FK Crvena Zvezda - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029937/1794909521792281_UECL_26_KAA-Gent-vs-FK-Crvena-Zvezda_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | KAA Gent vs FK Crvena Zvezda - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2118669/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556433" tvg-name="ENG | HNK Hajduk Split vs K. Sint-Truidense VV - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029937/1794986835115281_UECL_26_HNK-Hajduk-Split-vs-K-Sint-Truidense-VV_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | HNK Hajduk Split vs K. Sint-Truidense VV - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2118668/Footlive2611/ENG/master.m3u8
+
+#EXTINF:-1 tvg-id="sonyliv_1090556417" tvg-name="ENG | OFI Crete FC vs RSC Anderlecht - 27 Nov 2026" tvg-logo="https://origin-staticv2.sonyliv.com/videoasset_images/manage_file/1000029119/1793857943834417_UEL26_MD5_OFI-Crete-FC-vs-RSC-Anderlecht_live_landscape_thumb.jpg" group-title="SonyLIV-Football",ENG | OFI Crete FC vs RSC Anderlecht - 27 Nov 2026
+https://sonymtmnew-akamaized.pages.dev/hls/live/2043696/Footlive2611/ENG/master.m3u8
 

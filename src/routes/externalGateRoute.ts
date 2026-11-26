@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import express, { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { 
@@ -13,12 +13,32 @@ import {
 } from '../services/deviceBindingService';
 import { ensureFourHourPinRotation, getActivePin, getPinMetadata } from '../services/pinRotationService';
 import { logServerEvent } from '../services/loggerService';
+import { consumeNonceAtomically } from '../services/firestoreSyncService';
 
 const router = Router();
+
+// Route-specific raw buffer body parser (max 64KB, strict application/json)
+router.use(express.raw({ type: 'application/json', limit: '64kb' }));
+router.use((req: any, res: Response, next: Function) => {
+    if (Buffer.isBuffer(req.body)) {
+        req.rawBody = req.body;
+        try {
+            req.body = JSON.parse(req.body.toString('utf8'));
+        } catch {
+            req.body = {};
+        }
+    } else if (!req.rawBody) {
+        req.rawBody = Buffer.alloc(0);
+    }
+    next();
+});
 
 // =========================================================================
 // 1. CRYPTOGRAPHIC KEYS & ASYMMETRIC VERIFICATION SETUP
 // =========================================================================
+
+export const DEFAULT_KEY_ID = 'ed25519-2026-v1';
+export const DEFAULT_DESTINATION = 'ellamoonu.ai.studio';
 
 // Embedded Ed25519 Public Key: Main Server holds ONLY this public key.
 // Even if the main server is compromised, an attacker CANNOT forge or sign requests.
@@ -27,7 +47,8 @@ MCowBQYDK2VwAyEAANU9OoyXGY3AInVFjMn6+ROnXB9ciRZrULiT+yWQo3A=
 -----END PUBLIC KEY-----`;
 
 const GATE_PUBLIC_KEY = (process.env.GATE_PUBLIC_KEY || DEFAULT_GATE_ED25519_PUBLIC_KEY).trim();
-const GATE_BRIDGE_SECRET = (process.env.GATE_BRIDGE_SECRET || 'aetheris_gate_secret_super_secure_2026').trim();
+const EXPECTED_KEY_ID = (process.env.GATE_KEY_ID || DEFAULT_KEY_ID).trim();
+const EXPECTED_DESTINATION = (process.env.GATE_DESTINATION || DEFAULT_DESTINATION).trim();
 const JWT_SECRET = (process.env.JWT_SECRET || 'aetheris_quantum_jwt_secret_2026').trim();
 
 // =========================================================================
@@ -35,11 +56,14 @@ const JWT_SECRET = (process.env.JWT_SECRET || 'aetheris_quantum_jwt_secret_2026'
 // =========================================================================
 
 function getClientIp(req: Request): string {
+    // Respect Express trust-proxy computed req.ip to prevent fake X-Forwarded-For spoofing
+    if (req.ip) return req.ip.replace('::ffff:', '');
     const forwarded = req.headers['x-forwarded-for'];
     if (typeof forwarded === 'string') {
-        return forwarded.split(',')[0].trim();
+        const parts = forwarded.split(',');
+        return parts[parts.length - 1].trim().replace('::ffff:', '');
     }
-    return req.socket.remoteAddress || '127.0.0.1';
+    return req.socket.remoteAddress?.replace('::ffff:', '') || '127.0.0.1';
 }
 
 // Route-scoped rate limiter (prevents resource exhaustion without blanket IP banning across proxies)
@@ -66,10 +90,10 @@ setInterval(() => {
 }, 5000).unref();
 
 // =========================================================================
-// 3. HARDENED ASYMMETRIC VERIFICATION MIDDLEWARE (Ed25519 / HMAC)
+// 3. HARDENED ASYMMETRIC VERIFICATION MIDDLEWARE (Pure Ed25519)
 // =========================================================================
 
-function verifyGateBridgeSignature(req: Request, res: Response, next: Function) {
+async function verifyGateBridgeSignature(req: Request, res: Response, next: Function) {
     const clientIp = getClientIp(req);
 
     // 1. Route-scoped rate limiter check
@@ -80,6 +104,8 @@ function verifyGateBridgeSignature(req: Request, res: Response, next: Function) 
         });
     }
 
+    const keyId = (req.headers['x-gate-key-id'] as string) ?? '';
+    const destination = (req.headers['x-gate-destination'] as string) ?? '';
     const tsStr = (req.headers['x-gate-timestamp'] as string) ?? '';
     const nonce = (req.headers['x-gate-nonce'] as string) ?? '';
     const sig = (req.headers['x-gate-signature'] as string) ?? '';
@@ -93,14 +119,20 @@ function verifyGateBridgeSignature(req: Request, res: Response, next: Function) 
     };
 
     // 2. Strict format validation
+    if (!/^[a-zA-Z0-9_\-\.]{3,32}$/.test(keyId) || keyId !== EXPECTED_KEY_ID) {
+        return deny(`Invalid or mismatched x-gate-key-id (expected: ${EXPECTED_KEY_ID})`);
+    }
+    if (!destination || destination !== EXPECTED_DESTINATION) {
+        return deny(`Invalid or mismatched x-gate-destination (expected: ${EXPECTED_DESTINATION})`);
+    }
     if (!/^\d{10}$/.test(tsStr)) {
         return deny('Invalid or missing x-gate-timestamp (must be 10-digit Unix timestamp in seconds)');
     }
     if (!/^[a-f0-9]{32}$/i.test(nonce)) {
         return deny('Invalid or missing x-gate-nonce (must be 32-character hex)');
     }
-    if (!/^[a-f0-9]{64,128}$/i.test(sig)) {
-        return deny('Invalid or missing x-gate-signature (must be hex-encoded signature)');
+    if (!/^[a-f0-9]{128}$/i.test(sig)) {
+        return deny('Invalid or missing x-gate-signature (must be 128-hex Ed25519 signature)');
     }
 
     // 3. Timestamp freshness check (strict ±10 seconds window, rejects past and far-future times)
@@ -110,50 +142,44 @@ function verifyGateBridgeSignature(req: Request, res: Response, next: Function) 
         return deny(`Request timestamp expired or skewed (${Math.abs(nowSec - reqTs)}s offset > 10s limit)`);
     }
 
-    // 4. Construct canonical data: [timestamp, nonce, method, pathWithQuery, bodyHash].join('\n')
-    // Uses rawBody buffer if available for byte-for-byte exactness
-    const rawBody = (req as any).rawBody || (req.body && Object.keys(req.body).length > 0 ? JSON.stringify(req.body) : '');
-    const bodyBuffer = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(typeof rawBody === 'string' ? rawBody : '', 'utf8');
-    const bodyHash = crypto.createHash('sha256').update(bodyBuffer).digest('hex');
-    const targetPath = req.originalUrl || req.url || '';
-    const dataToVerify = [tsStr, nonce, req.method.toUpperCase(), targetPath, bodyHash].join('\n');
+    // 4. Construct canonical data: [keyId, destination, ts, nonce, method, pathWithQuery, bodyHash].join('\n')
+    // targetPath strictly built from req.originalUrl (never from headers or body)
+    const targetPath = req.originalUrl;
+    const rawBuffer = Buffer.isBuffer((req as any).rawBody) ? (req as any).rawBody : Buffer.alloc(0);
+    const bodyHash = crypto.createHash('sha256').update(rawBuffer).digest('hex');
+    const dataToVerify = [keyId, destination, tsStr, nonce, req.method.toUpperCase(), targetPath, bodyHash].join('\n');
 
-    // 5. Cryptographic signature check BEFORE nonce insertion to prevent cache exhaustion DoS
+    // 5. Cryptographic Ed25519 signature check BEFORE nonce insertion to prevent cache exhaustion DoS
     let isValid = false;
-
-    // Asymmetric Ed25519 signature (128 hex chars)
-    if (sig.length === 128) {
-        try {
-            isValid = crypto.verify(
-                null,
-                Buffer.from(dataToVerify, 'utf8'),
-                GATE_PUBLIC_KEY,
-                Buffer.from(sig, 'hex')
-            );
-        } catch (e: any) {
-            isValid = false;
-        }
-    } 
-    // Symmetric HMAC-SHA256 signature (64 hex chars fallback)
-    else if (sig.length === 64) {
-        try {
-            const expected = crypto.createHmac('sha256', GATE_BRIDGE_SECRET).update(dataToVerify).digest();
-            const clientSigBuf = Buffer.from(sig, 'hex');
-            isValid = expected.length === clientSigBuf.length && crypto.timingSafeEqual(expected, clientSigBuf);
-        } catch (e: any) {
-            isValid = false;
-        }
+    try {
+        isValid = crypto.verify(
+            null,
+            Buffer.from(dataToVerify, 'utf8'),
+            GATE_PUBLIC_KEY,
+            Buffer.from(sig, 'hex')
+        );
+    } catch (e: any) {
+        isValid = false;
     }
 
     if (!isValid) {
-        return deny('Cryptographic signature verification failed. Message was tampered with or key is unauthorized.');
+        return deny('Cryptographic Ed25519 signature verification failed. Message was tampered with or key is unauthorized.');
     }
 
     // 6. Anti-replay nonce check: MUST happen AFTER signature is cryptographically valid
+    const expiresAtMs = (reqTs + 15) * 1000;
+    
+    // SYNCHRONOUS RESERVATION: Lock immediately in RAM to prevent concurrent in-flight race conditions
     if (recentNonces.has(nonce)) {
         return deny('Nonce already consumed (replay attack detected)');
     }
-    recentNonces.set(nonce, (reqTs + 15) * 1000);
+    recentNonces.set(nonce, expiresAtMs);
+
+    // Check shared persistence across instances / restarts via Firestore
+    const atomicSuccess = await consumeNonceAtomically(nonce, expiresAtMs);
+    if (!atomicSuccess) {
+        return deny('Nonce already consumed on another instance (cross-instance replay detected)');
+    }
 
     next();
 }

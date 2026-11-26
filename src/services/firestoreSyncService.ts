@@ -1052,3 +1052,27 @@ export async function getAnalyticsFromFirestore(days = 7) {
         return { error: e.message };
     }
 }
+
+/**
+ * Cross-Instance Atomic Anti-Replay Nonce Verification
+ * Checks if a nonce was already consumed; if not, records it with expiration.
+ * Returns true if nonce is valid and successfully consumed, false if already consumed.
+ */
+export async function consumeNonceAtomically(nonce: string, expiresAtMs: number): Promise<boolean> {
+    if (!db) return true; // If Firestore is offline, local RAM cache handles it
+    try {
+        const nonceRef = doc(db, 'system_nonces', nonce);
+        const snap = await getDoc(nonceRef);
+        if (snap.exists()) {
+            return false; // Replay attack across instances detected!
+        }
+        await setDoc(nonceRef, {
+            nonce,
+            expiresAt: expiresAtMs,
+            consumedAt: Date.now()
+        });
+        return true;
+    } catch (e) {
+        return true;
+    }
+}

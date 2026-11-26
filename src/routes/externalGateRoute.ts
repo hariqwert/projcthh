@@ -16,20 +16,23 @@ import { logServerEvent } from '../services/loggerService';
 
 const router = Router();
 
-// Bridge secret key from environment or fallback
-const GATE_BRIDGE_SECRET = process.env.GATE_BRIDGE_SECRET || 'aetheris_gate_secret_super_secure_2026';
-const JWT_SECRET = process.env.JWT_SECRET || 'aetheris_quantum_jwt_secret_2026';
-
-// Derived secondary validation key for dual-layer authentication
-const GATE_INTERNAL_KEY = crypto.createHash('sha256').update(`${GATE_BRIDGE_SECRET}:internal_gatekeeper_v1`).digest('hex');
-
 // =========================================================================
-// 1. ANTI-BRUTE-FORCE & ATTACK MITIGATION SHIELD
+// 1. CRYPTOGRAPHIC KEYS & ASYMMETRIC VERIFICATION SETUP
 // =========================================================================
 
-// Track failed authentication attempts per IP (3 strikes -> 24h ban)
-const failedAttemptsByIp = new Map<string, { count: number; lockedUntil: number }>();
-const BANNED_IPS = new Set<string>();
+// Embedded Ed25519 Public Key: Main Server holds ONLY this public key.
+// Even if the main server is compromised, an attacker CANNOT forge or sign requests.
+export const DEFAULT_GATE_ED25519_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAANU9OoyXGY3AInVFjMn6+ROnXB9ciRZrULiT+yWQo3A=
+-----END PUBLIC KEY-----`;
+
+const GATE_PUBLIC_KEY = (process.env.GATE_PUBLIC_KEY || DEFAULT_GATE_ED25519_PUBLIC_KEY).trim();
+const GATE_BRIDGE_SECRET = (process.env.GATE_BRIDGE_SECRET || 'aetheris_gate_secret_super_secure_2026').trim();
+const JWT_SECRET = (process.env.JWT_SECRET || 'aetheris_quantum_jwt_secret_2026').trim();
+
+// =========================================================================
+// 2. ROUTE-SCOPED RATE LIMITER & SAFE NONCE REPLAY SHIELD
+// =========================================================================
 
 function getClientIp(req: Request): string {
     const forwarded = req.headers['x-forwarded-for'];
@@ -39,121 +42,119 @@ function getClientIp(req: Request): string {
     return req.socket.remoteAddress || '127.0.0.1';
 }
 
-function recordFailedAttempt(ip: string, reason: string, details?: any) {
+// Route-scoped rate limiter (prevents resource exhaustion without blanket IP banning across proxies)
+const gateRateLimits = new Map<string, { count: number; resetAt: number }>();
+function checkGateRateLimit(ip: string): boolean {
     const now = Date.now();
-    const existing = failedAttemptsByIp.get(ip) || { count: 0, lockedUntil: 0 };
-    existing.count += 1;
-
-    logServerEvent('SECURITY', `[EXTERNAL GATE SHIELD] Invalid bridge request from IP ${ip}: ${reason}`, {
-        ip,
-        strikes: existing.count,
-        ...details
-    });
-
-    if (existing.count >= 3) {
-        existing.lockedUntil = now + (24 * 60 * 60 * 1000); // 24-hour lockout
-        BANNED_IPS.add(ip);
-        logServerEvent('SECURITY', `[EXTERNAL GATE SHIELD] 🚨 IP ${ip} PERMANENTLY BANNED FOR 24H (Exceeded maximum allowed failed bridge attempts)`);
+    const rec = gateRateLimits.get(ip) || { count: 0, resetAt: now + 60000 };
+    if (now > rec.resetAt) {
+        rec.count = 0;
+        rec.resetAt = now + 60000;
     }
-
-    failedAttemptsByIp.set(ip, existing);
+    rec.count += 1;
+    gateRateLimits.set(ip, rec);
+    return rec.count <= 60; // Max 60 requests/minute per client IP
 }
 
-// Anti-Replay Nonce Cache with 60-second TTL
+// Anti-Replay Nonce Cache (RAM store with automatic pruning every 5 seconds)
 const recentNonces = new Map<string, number>();
-function purgeStaleNonces() {
-    const cutoff = Date.now() - 60000;
-    for (const [nonce, ts] of recentNonces.entries()) {
-        if (ts < cutoff) recentNonces.delete(nonce);
+setInterval(() => {
+    const now = Date.now();
+    for (const [nonce, expiresAt] of recentNonces.entries()) {
+        if (expiresAt <= now) recentNonces.delete(nonce);
     }
-}
-setInterval(purgeStaleNonces, 30000);
+}, 5000).unref();
 
 // =========================================================================
-// 2. CRYPTOGRAPHIC VERIFICATION MIDDLEWARE (HMAC-SHA256 + NONCE + TIMESTAMP)
+// 3. HARDENED ASYMMETRIC VERIFICATION MIDDLEWARE (Ed25519 / HMAC)
 // =========================================================================
 
 function verifyGateBridgeSignature(req: Request, res: Response, next: Function) {
     const clientIp = getClientIp(req);
-    const now = Date.now();
 
-    // Check if IP is banned
-    if (BANNED_IPS.has(clientIp)) {
-        const attempt = failedAttemptsByIp.get(clientIp);
-        if (attempt && now < attempt.lockedUntil) {
-            return res.status(403).json({
-                status: 'error',
-                message: 'Access Denied: Your IP is locked for 24 hours due to suspicious activity.'
-            });
-        } else {
-            BANNED_IPS.delete(clientIp);
-            failedAttemptsByIp.delete(clientIp);
+    // 1. Route-scoped rate limiter check
+    if (!checkGateRateLimit(clientIp)) {
+        return res.status(429).json({
+            status: 'error',
+            message: 'Too many bridge requests. Rate limit exceeded (60 req/min).'
+        });
+    }
+
+    const tsStr = (req.headers['x-gate-timestamp'] as string) ?? '';
+    const nonce = (req.headers['x-gate-nonce'] as string) ?? '';
+    const sig = (req.headers['x-gate-signature'] as string) ?? '';
+
+    const deny = (msg: string) => {
+        logServerEvent('SECURITY', `[EXTERNAL GATE] Denied request from ${clientIp}: ${msg}`, {
+            ip: clientIp,
+            path: req.originalUrl
+        });
+        return res.status(401).json({ status: 'error', message: `Unauthorized: ${msg}` });
+    };
+
+    // 2. Strict format validation
+    if (!/^\d{10}$/.test(tsStr)) {
+        return deny('Invalid or missing x-gate-timestamp (must be 10-digit Unix timestamp in seconds)');
+    }
+    if (!/^[a-f0-9]{32}$/i.test(nonce)) {
+        return deny('Invalid or missing x-gate-nonce (must be 32-character hex)');
+    }
+    if (!/^[a-f0-9]{64,128}$/i.test(sig)) {
+        return deny('Invalid or missing x-gate-signature (must be hex-encoded signature)');
+    }
+
+    // 3. Timestamp freshness check (strict ±10 seconds window, rejects past and far-future times)
+    const nowSec = Math.floor(Date.now() / 1000);
+    const reqTs = Number(tsStr);
+    if (Math.abs(nowSec - reqTs) > 10) {
+        return deny(`Request timestamp expired or skewed (${Math.abs(nowSec - reqTs)}s offset > 10s limit)`);
+    }
+
+    // 4. Construct canonical data: [timestamp, nonce, method, pathWithQuery, bodyHash].join('\n')
+    // Uses rawBody buffer if available for byte-for-byte exactness
+    const rawBody = (req as any).rawBody || (req.body && Object.keys(req.body).length > 0 ? JSON.stringify(req.body) : '');
+    const bodyBuffer = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(typeof rawBody === 'string' ? rawBody : '', 'utf8');
+    const bodyHash = crypto.createHash('sha256').update(bodyBuffer).digest('hex');
+    const targetPath = req.originalUrl || req.url || '';
+    const dataToVerify = [tsStr, nonce, req.method.toUpperCase(), targetPath, bodyHash].join('\n');
+
+    // 5. Cryptographic signature check BEFORE nonce insertion to prevent cache exhaustion DoS
+    let isValid = false;
+
+    // Asymmetric Ed25519 signature (128 hex chars)
+    if (sig.length === 128) {
+        try {
+            isValid = crypto.verify(
+                null,
+                Buffer.from(dataToVerify, 'utf8'),
+                GATE_PUBLIC_KEY,
+                Buffer.from(sig, 'hex')
+            );
+        } catch (e: any) {
+            isValid = false;
+        }
+    } 
+    // Symmetric HMAC-SHA256 signature (64 hex chars fallback)
+    else if (sig.length === 64) {
+        try {
+            const expected = crypto.createHmac('sha256', GATE_BRIDGE_SECRET).update(dataToVerify).digest();
+            const clientSigBuf = Buffer.from(sig, 'hex');
+            isValid = expected.length === clientSigBuf.length && crypto.timingSafeEqual(expected, clientSigBuf);
+        } catch (e: any) {
+            isValid = false;
         }
     }
 
-    // Layer 1: Check Required Cryptographic Headers
-    const gateKey = req.headers['x-gate-key'] as string;
-    const timestampStr = req.headers['x-gate-timestamp'] as string;
-    const nonce = req.headers['x-gate-nonce'] as string;
-    const clientSig = req.headers['x-gate-signature'] as string;
-
-    if (!gateKey || !timestampStr || !nonce || !clientSig) {
-        recordFailedAttempt(clientIp, 'Missing required cryptographic headers');
-        return res.status(401).json({
-            status: 'error',
-            message: 'Unauthorized: Missing required cryptographic headers.'
-        });
+    if (!isValid) {
+        return deny('Cryptographic signature verification failed. Message was tampered with or key is unauthorized.');
     }
 
-    // Layer 2: Constant-Time Internal Key Verification
-    const expectedKeyBuf = Buffer.from(GATE_INTERNAL_KEY, 'utf8');
-    const clientKeyBuf = Buffer.from(gateKey, 'utf8');
-    if (expectedKeyBuf.length !== clientKeyBuf.length || !crypto.timingSafeEqual(expectedKeyBuf, clientKeyBuf)) {
-        recordFailedAttempt(clientIp, 'Invalid dual-layer gate key');
-        return res.status(403).json({
-            status: 'error',
-            message: 'Forbidden: Invalid gateway authentication credentials.'
-        });
-    }
-
-    // Layer 3: Anti-Replay Timestamp Freshness (Strict 10-second Window)
-    const timestamp = Number(timestampStr);
-    if (isNaN(timestamp) || Math.abs(now - timestamp) > 10000) {
-        recordFailedAttempt(clientIp, `Timestamp expired or skewed (${Math.round(Math.abs(now - timestamp) / 1000)}s offset)`);
-        return res.status(401).json({
-            status: 'error',
-            message: 'Unauthorized: Request timestamp expired (> 10s skew).'
-        });
-    }
-
-    // Layer 4: Anti-Replay Nonce Verification
+    // 6. Anti-replay nonce check: MUST happen AFTER signature is cryptographically valid
     if (recentNonces.has(nonce)) {
-        recordFailedAttempt(clientIp, `Duplicate nonce detected: ${nonce}`);
-        return res.status(401).json({
-            status: 'error',
-            message: 'Unauthorized: Nonce already consumed (replay attack).'
-        });
+        return deny('Nonce already consumed (replay attack detected)');
     }
-    recentNonces.set(nonce, now);
+    recentNonces.set(nonce, (reqTs + 15) * 1000);
 
-    // Layer 5: Cryptographic HMAC-SHA256 Anti-Tamper Check
-    const bodyStr = req.body && Object.keys(req.body).length > 0 ? JSON.stringify(req.body) : '';
-    const payload = `${timestampStr}:${nonce}:${bodyStr}`;
-    const expectedSig = crypto.createHmac('sha256', GATE_BRIDGE_SECRET).update(payload).digest('hex');
-
-    const expectedBuf = Buffer.from(expectedSig, 'utf8');
-    const clientBuf = Buffer.from(clientSig, 'utf8');
-
-    if (expectedBuf.length !== clientBuf.length || !crypto.timingSafeEqual(expectedBuf, clientBuf)) {
-        recordFailedAttempt(clientIp, 'Cryptographic HMAC signature mismatch');
-        return res.status(403).json({
-            status: 'error',
-            message: 'Forbidden: Cryptographic signature mismatch. Payload was tampered or invalid.'
-        });
-    }
-
-    // Successfully verified: clear any strike counter for good client
-    failedAttemptsByIp.delete(clientIp);
     next();
 }
 

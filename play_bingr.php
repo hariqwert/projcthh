@@ -1115,6 +1115,19 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
         <!-- Embed Touch Sensor (For showing controls over iframe) -->
         <div id="embedTouchSensor" class="absolute inset-0 z-20 hidden" onmousemove="resetControlsTimer()" ontouchstart="resetControlsTimer()" onclick="resetControlsTimer()"></div>
 
+        <!-- Persistent Embed Fallback Bar (Displayed when direct streams fail or in embed mode) -->
+        <div id="embedActiveBanner" class="absolute top-16 left-1/2 -translate-x-1/2 z-35 hidden flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-[#090a0f]/90 backdrop-blur-md border border-white/20 text-xs text-zinc-300 shadow-2xl transition-all max-w-[95vw]">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="embedBannerText" class="font-medium text-white/90">Playing via HD Embed</span>
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="embedQuickButtons">
+                <button onclick="switchPlayerMode('embed', 'vidlink_pro', false); if(event) event.stopPropagation();" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200 transition-all font-semibold">VidLink</button>
+                <button onclick="switchPlayerMode('embed', 'vaplayer_embed', false); if(event) event.stopPropagation();" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200 transition-all font-semibold">VAPlayer</button>
+                <button onclick="switchPlayerMode('embed', 'framex_embed', false); if(event) event.stopPropagation();" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200 transition-all font-semibold">FrameX</button>
+                <button onclick="switchPlayerMode('embed', 'autoembed', false); if(event) event.stopPropagation();" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200 transition-all font-semibold">AutoEmbed</button>
+                <button onclick="switchPlayerMode('direct'); if(event) event.stopPropagation();" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-[10px] font-bold border border-amber-500/30 transition-all">Retry Direct</button>
+            </div>
+        </div>
+
         <!-- High-Precision Custom Subtitle Overlay Layer -->
         <div id="customSubtitleOverlay" class="absolute inset-x-0 bottom-12 sm:bottom-16 md:bottom-20 z-25 pointer-events-none flex flex-col items-center justify-end px-4 text-center select-none transition-all duration-100">
             <div id="customSubtitleText" class="inline-block py-1.5 px-4 rounded-xl max-w-[94%] sm:max-w-[85%] md:max-w-[75%] font-semibold tracking-wide leading-snug transition-all duration-150 hidden shadow-2xl" style="font-size: var(--sub-font-size, 1.15rem); color: var(--sub-color, #ffffff); background-color: var(--sub-bg, rgba(0,0,0,0.55)); text-shadow: var(--sub-shadow, 1px 1px 2px black, 0 0 1em black);"></div>
@@ -3125,8 +3138,14 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             } else {
                 showLoading(false);
                 console.warn("[Fallback] Direct streams unavailable across primary clusters. Switching to embed mode...");
-                showToast("Direct stream unavailable. Switching to High-Definition Embed...", 'info');
+                showToast("All direct servers checked. Switched to High-Definition Embed Player.", 'info');
                 switchPlayerMode('embed', 'vidlink_pro', true);
+                const banner = document.getElementById('embedActiveBanner');
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    const bannerText = document.getElementById('embedBannerText');
+                    if (bannerText) bannerText.textContent = 'All direct servers checked • Playing via HD Embed';
+                }
             }
         }
 
@@ -3403,6 +3422,38 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                     console.log('[Video Player] Direct Progressive Video routed through reverse proxy for CDN headers & CORS:', effectiveUrl);
                 }
                 window.bingrActiveStreamUrl = effectiveUrl;
+
+                // HEVC (H.265) hardware/decoder capability check: prevent MEDIA_ERR_SRC_NOT_SUPPORTED (code: 4) on standard browsers
+                const isHevcStream = Boolean(
+                    (currentSrcObj && (currentSrcObj.isHevc || currentSrcObj.codec === 'hevc')) ||
+                    effectiveUrl.includes('/h265/') ||
+                    effectiveUrl.includes('hevc') ||
+                    (rawUrl && (rawUrl.includes('/h265/') || rawUrl.includes('hevc')))
+                );
+                if (isHevcStream) {
+                    const canPlayHevc = Boolean(document.createElement('video').canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'));
+                    if (!canPlayHevc) {
+                        console.warn('[Video Player] HEVC (H.265 10-Bit) detected from CDN, but browser lacks native HEVC decoder. Auto-switching to compatible stream or embed fallback...');
+                        if (!window._failedSourcesSet) window._failedSourcesSet = new Set();
+                        window._failedSourcesSet.add(effectiveUrl);
+                        window._failedSourcesSet.add(streamUrl);
+                        if (rawUrl) window._failedSourcesSet.add(rawUrl);
+
+                        const allSrcs = window.bingrSources || [];
+                        const nextSrc = allSrcs.find(s => s && s.url && !window._failedSourcesSet.has(s.url) && !window._failedSourcesSet.has(s.rawUrl));
+                        if (nextSrc) {
+                            initHlsPlayer(nextSrc.url);
+                            return;
+                        }
+                        const embedFallback = allSrcs.find(s => s && (s.type === 'embed' || s.isEmbed));
+                        if (embedFallback && embedFallback.url) {
+                            switchPlayerMode('embed', 'vidlink_pro', false, embedFallback.url);
+                            return;
+                        }
+                        cascadeFallback(CURRENT_SERVER);
+                        return;
+                    }
+                }
 
                 const statusTitle = isTokyoInsider ? 'TokyoInsider 1080p MP4 Ready — Playing!' : 'Direct Stream Ready — Playing in a Moment!';
                 const statusDesc = isTokyoInsider ? 'Direct 1080p stream from TokyoInsider CDN • High-speed progressive video' : 'Buffering initial high-bitrate video frames...';
@@ -7308,11 +7359,19 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 if (btnEmbedMob) btnEmbedMob.className = 'px-2 py-0.5 rounded bg-white text-black font-extrabold transition-all shadow';
                 
                 showToast(`Switched to Embed: ${prov.name}`);
+                const banner = document.getElementById('embedActiveBanner');
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    const bannerText = document.getElementById('embedBannerText');
+                    if (bannerText) bannerText.textContent = `Playing via ${prov.name}`;
+                }
                 populateEmbedProviders();
                 toggleQualityServerModal(false);
                 resetControlsTimer();
             } else {
                 window.IS_EMBED_ACTIVE = false;
+                const banner = document.getElementById('embedActiveBanner');
+                if (banner) banner.classList.add('hidden');
                 embedFrame.classList.add('hidden');
                 embedFrame.src = '';
                 embedFrame.style.zIndex = '0';

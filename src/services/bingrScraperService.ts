@@ -558,6 +558,8 @@ export async function scrapeVidlinkStream(params: {
                         directUrl: item.url,
                         quality: q + 'p',
                         type: 'video/mp4',
+                        codec: isHevc ? 'hevc' : 'h264',
+                        isHevc,
                         label: `VidLink ${q}p (${isHevc ? 'HEVC 10-Bit' : 'H.264 HD'})`,
                         provider: 'vidlink',
                         isDub: false,
@@ -585,6 +587,22 @@ export async function scrapeVidlinkStream(params: {
 
         // Put universal direct MP4 files first so players immediately start without HLS manifest parsing errors
         sources.push(...mp4Sources, ...dashSources);
+
+        // Include official VidLink embed fallback so if Hakunamatata direct MP4/DASH fails or requires CloudFront cookies, the player can seamlessly failover to embed
+        const vidlinkEmbedUrl = isSeries
+            ? `https://vidlink.pro/tv/${targetId}/${s}/${e}?multiLang=true`
+            : `https://vidlink.pro/movie/${targetId}?multiLang=true`;
+        sources.push({
+            url: vidlinkEmbedUrl,
+            rawUrl: vidlinkEmbedUrl,
+            directUrl: vidlinkEmbedUrl,
+            quality: 'Official Embed',
+            type: 'embed',
+            isEmbed: true,
+            label: 'VidLink Pro (Official Embed)',
+            provider: 'vidlink',
+            skipProxy: true
+        });
 
         return { success: sources.length > 0, sources, subtitles };
     } catch (e: any) {

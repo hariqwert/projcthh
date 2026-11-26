@@ -295,7 +295,7 @@ export async function probeAndRankFrameXSources(sources: FrameXSource[]): Promis
         if (!isHls) {
             return {
                 source: { ...src, skipProxy: src.skipProxy ?? true },
-                rank: 80,
+                rank: src.type === 'embed' ? 100 : 80,
                 healthy: true
             };
         }
@@ -610,12 +610,12 @@ async function scrapeFrameXMovieTvInternal(params: {
         if (gatheredSources.length >= 2) break;
     }
 
-    // Include official FrameX TV Embed so stream never cuts off at 10 minutes
+    // Prioritize official FrameX TV Embed so stream never cuts off at 10 minutes
     const framexEmbedUrl = type === 'tv'
         ? `https://framextv.cc/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://framextv.cc/embed/movie/${tmdbId}`;
 
-    gatheredSources.push({
+    gatheredSources.unshift({
         url: framexEmbedUrl,
         rawUrl: framexEmbedUrl,
         quality: '1080p Embed (Full Duration)',
@@ -623,8 +623,9 @@ async function scrapeFrameXMovieTvInternal(params: {
         server: 'FrameX Web Player',
         label: 'FrameX TV Official Embed (No 10-Min Limit)',
         name: `FrameX ${type === 'movie' ? 'Movie' : 'TV'} | Full Embed`,
+        isEmbed: true,
         skipProxy: true
-    });
+    } as any);
 
     if (gatheredSources.length > 0) {
         const rankedSources = await probeAndRankFrameXSources(gatheredSources);

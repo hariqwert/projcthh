@@ -1,30 +1,21 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
-
-// Automatically generate a secure secret on startup to keep sessions safe
-
 import fs from 'fs';
 import path from 'path';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const SECRET_FILE = path.join(process.cwd(), 'doctor_strange', 'jwt_secret.txt');
-let secret = process.env.JWT_SECRET;
-if (!secret) {
-    if (fs.existsSync(SECRET_FILE)) {
-        secret = fs.readFileSync(SECRET_FILE, 'utf8').trim();
-    }
-    if (!secret || secret.length < 32) {
-        secret = crypto.randomBytes(48).toString('hex');
-        try {
-            if (!fs.existsSync(path.join(process.cwd(), 'doctor_strange'))) {
-                fs.mkdirSync(path.join(process.cwd(), 'doctor_strange'), { recursive: true });
-            }
-            fs.writeFileSync(SECRET_FILE, secret, 'utf8');
-        } catch (e) {}
-    }
+let rawSecret = (process.env.JWT_SECRET || '').trim();
+if (!rawSecret && fs.existsSync(SECRET_FILE)) {
+    rawSecret = fs.readFileSync(SECRET_FILE, 'utf8').trim();
 }
-export const JWT_SECRET = secret;
-
+if (!rawSecret || rawSecret.length < 32) {
+    throw new Error('FATAL: JWT_SECRET environment variable is missing or insecure (min 32 chars required). Set JWT_SECRET in environment.');
+}
+export const JWT_SECRET = rawSecret;
 
 export interface AdminPayload {
     ip: string;
@@ -34,15 +25,13 @@ export interface AdminPayload {
 }
 
 /**
- * Retrieves the client's actual IP address, respecting reverse proxies.
+ * Retrieves the client's actual IP address, respecting reverse proxies and Cloud Run hops.
  */
 export const getClientIp = (req: Request): string => {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (forwarded) {
-        const ip = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-        return ip.split(',')[0].trim();
-    }
-    return req.socket.remoteAddress || '127.0.0.1';
+    // When Express trust-proxy is enabled (e.g. 1 hop behind Cloud Run / GFE),
+    // Express safely derives req.ip from the trusted socket/upstream hop, ignoring client-forged leftmost values.
+    if (req.ip) return req.ip.replace('::ffff:', '');
+    return req.socket.remoteAddress?.replace('::ffff:', '') || '127.0.0.1';
 };
 
 /**

@@ -2041,7 +2041,13 @@ app.get('/.well-known/security.txt', (req, res) => {
 import { WeatherService, NewsService, SportsScoreService } from './src/services/liveDataService';
 import { EpgService } from './src/services/epgService';
 
-app.set('trust proxy', true);
+const trustProxyEnv = process.env.TRUST_PROXY;
+if (trustProxyEnv) {
+    const hops = parseInt(trustProxyEnv, 10);
+    app.set('trust proxy', isNaN(hops) ? trustProxyEnv : hops);
+} else {
+    app.set('trust proxy', false);
+}
 const port = 3000;
 
 const httpsAgent = new https.Agent({
@@ -2077,8 +2083,13 @@ app.use((req, res, next) => {
 });
 
 app.use(cors());
+
+// Mount External Gatekeeper Bridge router FIRST before any body parsers to enforce 64KB raw buffer
+app.use('/api/gate', externalGateRouter);
+
+// Global body parsers with strict 1MB limits
 app.use(express.json({
-    limit: '100mb',
+    limit: '1mb',
     verify: (req: any, _res, buf) => {
         req.rawBody = buf;
     }
@@ -2093,7 +2104,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.urlencoded({ extended: true, limit: '100mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // User ID and Cookie Initialization Middleware
 app.use((req, res, next) => {
@@ -11231,7 +11242,6 @@ app.get(['/api/music/background-tracks', '/api/system/background-music'], (req: 
 });
 
 app.use('/api/admin', adminRouter);
-app.use('/api/gate', externalGateRouter);
 app.use('/api/hybrid-m3u', hybridM3uRouter);
 app.use('/api/m3u', m3uHubRouter);
 app.use('/m3u', m3uHubRouter);

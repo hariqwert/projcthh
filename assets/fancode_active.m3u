@@ -1,6 +1,9 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="fancode-4249022" tvg-name="ENG | Al Taawoun Fc Vs Al Nahda Club" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4249022_53057_ALTW_ALN_fc-web_1789025065804.jpg" group-title="Fancode-Football",ENG | Al Taawoun Fc Vs Al Nahda Club
-https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4249022_english_hls_7969fe8d0114348_1ta-di_h264%2Findex.m3u8
+#EXTINF:-1 tvg-id="fancode-4251055" tvg-name="ENG | Mi Emirates Vs Abu Dhabi Knight Riders" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4251055_53162_ADKR_MIE_FC-APP.jpg" group-title="Fancode-Cricket",ENG | Mi Emirates Vs Abu Dhabi Knight Riders
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251055_english_hls_b4b255f9cb46377_1ta-di_h264%2Findex.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4251087" tvg-name="ENG | Ias Invincibles Vs Yalla Shabab Giants" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4251087_53163_IAI_YSG_fc-App.jpg" group-title="Fancode-Cricket",ENG | Ias Invincibles Vs Yalla Shabab Giants
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251087_english_hls_58107faec355684_1ta-di_h264%2Findex.m3u8
 
 #EXTINF:-1 tvg-id="fancode-4249065" tvg-name="Mussoorie Thunder Vs Selaqui Strikers" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4249065_53058_MT_SS_fc-Web_fc-webtvbg.jpg" group-title="Fancode-Cricket",Mussoorie Thunder Vs Selaqui Strikers
 https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-flive.fancode.com%2Fmumbai%2F4249065_english_hls_25a1a01cab66933_1ta-di_h264%2Findex.m3u8

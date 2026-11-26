@@ -44,10 +44,10 @@ const httpAgent = new http.Agent({
 
 import { XtreamAPI } from './xtream/XtreamAPI';
 import { LogoService } from './services/logoService';
+import { JWT_SECRET } from './middleware/auth';
 
 const DARK_SIDE = path.join(process.cwd(), 'doctor_strange');
 const LIGHT_SIDE = path.join(process.cwd(), 'cache_stalker');
-const JWT_SECRET = process.env.JWT_SECRET || 'stalker_pro_ultra_secure_secret_token_2026';
 
 // Create folders if they do not exist
 if (!fs.existsSync(DARK_SIDE)) {

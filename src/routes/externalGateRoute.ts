@@ -14,24 +14,12 @@ import {
 import { ensureFourHourPinRotation, getActivePin, getPinMetadata } from '../services/pinRotationService';
 import { logServerEvent } from '../services/loggerService';
 import { consumeNonceAtomically } from '../services/firestoreSyncService';
+import { JWT_SECRET, getClientIp } from '../middleware/auth';
 
 const router = Router();
 
-// Route-specific raw buffer body parser (max 64KB, strict application/json)
-router.use(express.raw({ type: 'application/json', limit: '64kb' }));
-router.use((req: any, res: Response, next: Function) => {
-    if (Buffer.isBuffer(req.body)) {
-        req.rawBody = req.body;
-        try {
-            req.body = JSON.parse(req.body.toString('utf8'));
-        } catch {
-            req.body = {};
-        }
-    } else if (!req.rawBody) {
-        req.rawBody = Buffer.alloc(0);
-    }
-    next();
-});
+// Route-specific raw buffer body parser (max 64KB, catches ALL content-types before global parsers)
+router.use(express.raw({ type: () => true, limit: '64kb', inflate: false }));
 
 // =========================================================================
 // 1. CRYPTOGRAPHIC KEYS & ASYMMETRIC VERIFICATION SETUP
@@ -40,31 +28,23 @@ router.use((req: any, res: Response, next: Function) => {
 export const DEFAULT_KEY_ID = 'ed25519-2026-v1';
 export const DEFAULT_DESTINATION = 'ellamoonu.ai.studio';
 
-// Embedded Ed25519 Public Key: Main Server holds ONLY this public key.
-// Even if the main server is compromised, an attacker CANNOT forge or sign requests.
-export const DEFAULT_GATE_ED25519_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAANU9OoyXGY3AInVFjMn6+ROnXB9ciRZrULiT+yWQo3A=
------END PUBLIC KEY-----`;
+function parseKey(keyStr?: string): string {
+    if (!keyStr) return '';
+    return keyStr.trim().replace(/\\n/g, '\n');
+}
 
-const GATE_PUBLIC_KEY = (process.env.GATE_PUBLIC_KEY || DEFAULT_GATE_ED25519_PUBLIC_KEY).trim();
+const rawPubKey = parseKey(process.env.GATE_PUBLIC_KEY);
+if (!rawPubKey || !rawPubKey.includes('PUBLIC KEY')) {
+    throw new Error('FATAL: GATE_PUBLIC_KEY environment variable is missing. Set a valid Ed25519 public key in PEM format.');
+}
+export const GATE_PUBLIC_KEY = rawPubKey;
+
 const EXPECTED_KEY_ID = (process.env.GATE_KEY_ID || DEFAULT_KEY_ID).trim();
 const EXPECTED_DESTINATION = (process.env.GATE_DESTINATION || DEFAULT_DESTINATION).trim();
-const JWT_SECRET = (process.env.JWT_SECRET || 'aetheris_quantum_jwt_secret_2026').trim();
 
 // =========================================================================
 // 2. ROUTE-SCOPED RATE LIMITER & SAFE NONCE REPLAY SHIELD
 // =========================================================================
-
-function getClientIp(req: Request): string {
-    // Respect Express trust-proxy computed req.ip to prevent fake X-Forwarded-For spoofing
-    if (req.ip) return req.ip.replace('::ffff:', '');
-    const forwarded = req.headers['x-forwarded-for'];
-    if (typeof forwarded === 'string') {
-        const parts = forwarded.split(',');
-        return parts[parts.length - 1].trim().replace('::ffff:', '');
-    }
-    return req.socket.remoteAddress?.replace('::ffff:', '') || '127.0.0.1';
-}
 
 // Route-scoped rate limiter (prevents resource exhaustion without blanket IP banning across proxies)
 const gateRateLimits = new Map<string, { count: number; resetAt: number }>();
@@ -79,6 +59,14 @@ function checkGateRateLimit(ip: string): boolean {
     gateRateLimits.set(ip, rec);
     return rec.count <= 60; // Max 60 requests/minute per client IP
 }
+
+// Memory-leak prevention: prune stale rate limit entries every 60 seconds
+setInterval(() => {
+    const now = Date.now();
+    for (const [ip, rec] of gateRateLimits.entries()) {
+        if (now > rec.resetAt) gateRateLimits.delete(ip);
+    }
+}, 60000).unref();
 
 // Anti-Replay Nonce Cache (RAM store with automatic pruning every 5 seconds)
 const recentNonces = new Map<string, number>();
@@ -115,7 +103,7 @@ async function verifyGateBridgeSignature(req: Request, res: Response, next: Func
             ip: clientIp,
             path: req.originalUrl
         });
-        return res.status(401).json({ status: 'error', message: `Unauthorized: ${msg}` });
+        return res.status(401).json({ status: 'error', message: 'Unauthorized' });
     };
 
     // 2. Strict format validation
@@ -145,7 +133,7 @@ async function verifyGateBridgeSignature(req: Request, res: Response, next: Func
     // 4. Construct canonical data: [keyId, destination, ts, nonce, method, pathWithQuery, bodyHash].join('\n')
     // targetPath strictly built from req.originalUrl (never from headers or body)
     const targetPath = req.originalUrl;
-    const rawBuffer = Buffer.isBuffer((req as any).rawBody) ? (req as any).rawBody : Buffer.alloc(0);
+    const rawBuffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
     const bodyHash = crypto.createHash('sha256').update(rawBuffer).digest('hex');
     const dataToVerify = [keyId, destination, tsStr, nonce, req.method.toUpperCase(), targetPath, bodyHash].join('\n');
 
@@ -175,10 +163,25 @@ async function verifyGateBridgeSignature(req: Request, res: Response, next: Func
     }
     recentNonces.set(nonce, expiresAtMs);
 
-    // Check shared persistence across instances / restarts via Firestore
-    const atomicSuccess = await consumeNonceAtomically(nonce, expiresAtMs);
-    if (!atomicSuccess) {
-        return deny('Nonce already consumed on another instance (cross-instance replay detected)');
+    // Check shared persistence across instances / restarts via Firestore transaction (fail-closed)
+    try {
+        const atomicSuccess = await consumeNonceAtomically(nonce, expiresAtMs);
+        if (!atomicSuccess) {
+            return deny('Nonce already consumed on another instance (cross-instance replay detected)');
+        }
+    } catch (err: any) {
+        logServerEvent('SECURITY', `[EXTERNAL GATE] Shared nonce store error: ${err?.message || err}`, {
+            ip: clientIp,
+            path: req.originalUrl
+        });
+        return res.status(503).json({ status: 'error', message: 'Temporarily unavailable' });
+    }
+
+    // Parse JSON body ONLY after authentication has succeeded
+    try {
+        req.body = rawBuffer.length ? JSON.parse(rawBuffer.toString('utf8')) : {};
+    } catch {
+        return res.status(400).json({ status: 'error', message: 'Invalid JSON' });
     }
 
     next();

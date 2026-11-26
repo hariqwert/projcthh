@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, disableNetwork, enableNetwork, onSnapshot, setLogLevel } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, disableNetwork, enableNetwork, onSnapshot, setLogLevel, runTransaction } from 'firebase/firestore';
 
 const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
 let db: any = null;
@@ -1055,24 +1055,24 @@ export async function getAnalyticsFromFirestore(days = 7) {
 
 /**
  * Cross-Instance Atomic Anti-Replay Nonce Verification
- * Checks if a nonce was already consumed; if not, records it with expiration.
- * Returns true if nonce is valid and successfully consumed, false if already consumed.
+ * Uses Firestore runTransaction for an atomic check-and-create across instances.
+ * Fail-closed: Throws on Firestore failure/offline so the gate verifier returns HTTP 503.
  */
 export async function consumeNonceAtomically(nonce: string, expiresAtMs: number): Promise<boolean> {
-    if (!db) return true; // If Firestore is offline, local RAM cache handles it
-    try {
-        const nonceRef = doc(db, 'system_nonces', nonce);
-        const snap = await getDoc(nonceRef);
+    if (!db) {
+        throw new Error('Firestore shared nonce database is not initialized');
+    }
+    const nonceRef = doc(db, 'system_nonces', nonce);
+    return await runTransaction(db, async (txn) => {
+        const snap = await txn.get(nonceRef);
         if (snap.exists()) {
-            return false; // Replay attack across instances detected!
+            return false; // Replay attack across instances detected
         }
-        await setDoc(nonceRef, {
+        txn.set(nonceRef, {
             nonce,
             expiresAt: expiresAtMs,
             consumedAt: Date.now()
         });
         return true;
-    } catch (e) {
-        return true;
-    }
+    });
 }

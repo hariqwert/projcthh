@@ -91,11 +91,11 @@ const HONEYPOT_PATHS = new Set([
     '/vendor/phpunit'
 ]);
 
-// Known aggressive crawlers, scraping bots, and vulnerability scanners
-const BLOCKED_BOT_REGEX = /\b(sqlmap|nikto|masscan|zgrab|nmap|nuclei|gobuster|dirbuster|acunetix|nessus|headlesschrome|phantomjs|selenium|puppeteer|playwright|scrapy|python-requests|aiohttp|urllib|libwww-perl|go-http-client|httpclient|packrat|harvest|emailcollector|cmsdetector|auto-scraper|site-grabber)\b/i;
+// Known aggressive crawlers, scraping bots, and vulnerability scanners (excluding legitimate IPTV and media players)
+const BLOCKED_BOT_REGEX = /\b(sqlmap|nikto|masscan|zgrab|nmap|nuclei|gobuster|dirbuster|acunetix|nessus|headlesschrome|phantomjs|selenium|puppeteer|playwright|scrapy|libwww-perl|packrat|harvest|emailcollector|cmsdetector|auto-scraper|site-grabber)\b/i;
 
-// Dangerous exploit signatures in URL / parameters
-const EXPLOIT_PAYLOAD_REGEX = /(\.\.[\/\\]|\bunion\s+select\b|\bselect\s+.*\s+from\b|<script\b|\bjavascript:|\beval\(|\bbase64_decode|\/etc\/passwd|\/proc\/self|\bchmod\s+[0-7]+|\b(cat|nc|curl|wget)\s+.*http)/i;
+// Dangerous exploit signatures in URL / parameters (targeted specifically at SQLi, RCE and LFI attacks without false positives on channel titles or category parameters)
+const EXPLOIT_PAYLOAD_REGEX = /(\.\.[\/\\]|\bunion\s+select\b|\bselect\s+[\w\s,*]+\s+from\s+[a-zA-Z0-9_.]+\s+(?:where|group|order|limit)\b|<script\b|\bjavascript:|\beval\(|\bbase64_decode\s*\(|\/etc\/passwd|\/proc\/self|\bchmod\s+[0-7]+|[;&|`]\s*(?:cat|nc|curl|wget)\s+.*http)/i;
 
 // Rate limit: 250 API requests per 1-second burst window for automated scrapers (excluding static/media assets)
 const BURST_LIMIT = 250;
@@ -244,26 +244,62 @@ export class PerimeterDefenseShield {
                 return res.status(403).send("403 Forbidden: Malicious reconnaissance detected and quarantined.");
             }
 
-            // 3. Known Automated Attack Tooling / Malicious Bot User-Agents
-            if (userAgent && BLOCKED_BOT_REGEX.test(userAgent)) {
+            // Check if this request is a media stream, segment, manifest or M3U playlist
+            const isMediaOrStreamRequest =
+                STATIC_OR_MEDIA_EXT_REGEX.test(normalizedPath) ||
+                normalizedPath.startsWith('/live.php') ||
+                normalizedPath.startsWith('/stream_proxy.php') ||
+                normalizedPath.startsWith('/sports.m3u') ||
+                normalizedPath.startsWith('/playlist.php') ||
+                normalizedPath.startsWith('/iptvplay.php') ||
+                normalizedPath.startsWith('/play.php') ||
+                normalizedPath.startsWith('/play_consumet.php') ||
+                normalizedPath.startsWith('/play_bingr.php') ||
+                normalizedPath.startsWith('/custom_m3u_proxy.php') ||
+                normalizedPath.startsWith('/stalker_api.php') ||
+                normalizedPath.startsWith('/xtream.php') ||
+                normalizedPath.startsWith('/api/sports/') ||
+                normalizedPath.startsWith('/api/play_stream/') ||
+                normalizedPath.startsWith('/api/resolve_stream/') ||
+                normalizedPath.startsWith('/api/mdtv/') ||
+                normalizedPath.endsWith('.m3u') ||
+                normalizedPath.endsWith('.m3u8') ||
+                normalizedPath.endsWith('.mpd') ||
+                normalizedPath.endsWith('.ts');
+
+            // 3. Known Automated Attack Tooling / Malicious Bot User-Agents (never block legitimate media players)
+            if (userAgent && !isMediaOrStreamRequest && BLOCKED_BOT_REGEX.test(userAgent)) {
                 PerimeterDefenseShield.banIp(ip, `Prohibited Scraper/Attack Bot UA: ${userAgent.slice(0, 40)}`, TEMP_BAN_DURATION_MS);
                 PerimeterDefenseShield.logIncident(req, 'MALICIOUS_BOT', `Blocked attack bot UA: ${userAgent}`);
                 return res.status(403).send("403 Forbidden: Automated scrapers and scanning tools are strictly prohibited.");
             }
 
-            // 4. Missing User-Agent on Web Client Pages (Block raw headless probes)
+            // 4. Missing User-Agent on Web Client Pages (Block raw headless probes, exempt all stream/player endpoints)
+            const isExemptPhpEndpoint = 
+                normalizedPath.startsWith('/live.php') ||
+                normalizedPath.startsWith('/stream_proxy.php') ||
+                normalizedPath.startsWith('/iptvplay.php') ||
+                normalizedPath.startsWith('/play.php') ||
+                normalizedPath.startsWith('/play_consumet.php') ||
+                normalizedPath.startsWith('/play_bingr.php') ||
+                normalizedPath.startsWith('/playlist.php') ||
+                normalizedPath.startsWith('/custom_m3u_proxy.php') ||
+                normalizedPath.startsWith('/stalker_api.php') ||
+                normalizedPath.startsWith('/xtream.php');
+
             const isClientPageRequest = (
                 normalizedPath === '/' || 
                 normalizedPath.endsWith('.html') || 
-                (normalizedPath.endsWith('.php') && !normalizedPath.startsWith('/live.php') && !normalizedPath.startsWith('/stream_proxy.php'))
-            ) && !normalizedPath.startsWith('/api/');
+                (normalizedPath.endsWith('.php') && !isExemptPhpEndpoint)
+            ) && !normalizedPath.startsWith('/api/') && !isMediaOrStreamRequest;
+
             if (isClientPageRequest && (!userAgent || userAgent.trim().length < 5)) {
                 PerimeterDefenseShield.logIncident(req, 'PROHIBITED_AGENT', 'Request missing User-Agent header');
                 return res.status(403).send("403 Forbidden: Legitimate browser client signature required.");
             }
 
-            // 5. Exploit / Injection Payload Scanner in URL & Query String
-            if (EXPLOIT_PAYLOAD_REGEX.test(fullUrl)) {
+            // 5. Exploit / Injection Payload Scanner in URL & Query String (exempt safe media/stream routes)
+            if (!isMediaOrStreamRequest && EXPLOIT_PAYLOAD_REGEX.test(fullUrl)) {
                 PerimeterDefenseShield.banIp(ip, `Exploit Signature Detected in Request URL`, TEMP_BAN_DURATION_MS);
                 PerimeterDefenseShield.logIncident(req, 'EXPLOIT_PAYLOAD', `Dangerous payload in URL: ${fullUrl.slice(0, 80)}`);
                 return res.status(403).send("403 Forbidden: Dangerous request signature prohibited by Perimeter Defense Shield.");
@@ -339,5 +375,15 @@ export class PerimeterDefenseShield {
         const deleted = bannedIps.delete(ip.trim().replace(/^::ffff:/, ''));
         if (deleted) saveBansToDisk();
         return deleted;
+    }
+
+    /**
+     * Clear all dynamic IP bans
+     */
+    static clearAllBans(): void {
+        loadBansFromDiskOnce();
+        bannedIps.clear();
+        saveBansToDisk();
+        console.log('[PERIMETER DEFENSE] All active IP bans cleared.');
     }
 }

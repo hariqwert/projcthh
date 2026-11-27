@@ -4,8 +4,38 @@ import http2 from 'http2';
 import fs from 'fs';
 import path from 'path';
 import { URL } from 'url';
+import dns, { Resolver } from 'dns';
 import axios from 'axios';
 import nacl from 'tweetnacl';
+
+export const secureDnsResolver = new Resolver();
+secureDnsResolver.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4', '1.0.0.1']);
+
+export function dnsBypassLookup(hostname: string, options: any, cb: any) {
+    const callback = typeof options === 'function' ? options : cb;
+    const opts = typeof options === 'object' ? options : {};
+    if (hostname.includes('themoviedb.org') || hostname.includes('tmdb')) {
+        secureDnsResolver.resolve4(hostname, (err, addrs) => {
+            if (!err && addrs && addrs.length > 0) {
+                if (opts.all) {
+                    return callback(null, addrs.map(a => ({ address: a, family: 4 })));
+                }
+                return callback(null, addrs[0], 4);
+            }
+            dns.lookup(hostname, options, cb);
+        });
+    } else {
+        dns.lookup(hostname, options, cb);
+    }
+}
+
+export const tmdbAgent = new https.Agent({
+    keepAlive: true,
+    maxSockets: 50,
+    keepAliveMsecs: 20000,
+    rejectUnauthorized: true,
+    lookup: dnsBypassLookup
+});
 import { scrapeAnimeEpisode, resolveMalIdFromTitle, fetchAniListEpisodes, fetchAniSkipTimes, resolveZokoStream, resolveRavokStream } from './animeScraperService';
 import { resolveTokyoInsiderStream } from './tokyoInsiderService';
 import { resolveRareAnimeStream } from './rareAnimesService';
@@ -36,12 +66,6 @@ import {
     recordPoisonedStream
 } from './poisonStreamGuard';
 
-export const tmdbAgent = new https.Agent({
-    keepAlive: true,
-    maxSockets: 50,
-    keepAliveMsecs: 20000,
-    rejectUnauthorized: true
-});
 
 export interface BingrServerCluster {
     id: string;

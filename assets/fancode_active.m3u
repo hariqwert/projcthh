@@ -1,6 +1,25 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="fancode-4251203" tvg-name="Doncaster Rovers F.c. Vs Huddersfield Town A.f.c." tvg-logo="https://images.fancode.com/aig/match/v1795506739477/4251203_CASACARDS_SPORTY_APP.png" group-title="Fancode-Football",Doncaster Rovers F.c. Vs Huddersfield Town A.f.c.
-https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251203_english_hls_009971867012513_1ta-di_h264%2Findex.m3u8
+#EXTINF:-1 tvg-id="fancode-4251056" tvg-name="Dubai Capitals Vs Sharjah Warriorz" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4251056_53162_SW_DC_FC-APP.jpg" group-title="Fancode-Cricket",Dubai Capitals Vs Sharjah Warriorz
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251056_english_hls_012c5e0d0159881_1ta-di_h264%2F1080p.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4251056_bk1" tvg-name="Dubai Capitals Vs Sharjah Warriorz [SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN)]" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4251056_53162_SW_DC_FC-APP.jpg" group-title="Fancode-Cricket Backup",Dubai Capitals Vs Sharjah Warriorz (SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN))
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251056_english_hls_012c5e0d0159881_1ta-di_h264%2Findex.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4250912" tvg-name="Wadi Kabir Royals Women Vs Muscat Shaheens  Women" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/IMG_7278.jpeg" group-title="Fancode-Cricket",Wadi Kabir Royals Women Vs Muscat Shaheens  Women
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4250912_english_hls_ec5b6fa4b856063_1ta-di_h264%2F1080p.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4250912_bk1" tvg-name="Wadi Kabir Royals Women Vs Muscat Shaheens  Women [SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN)]" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/IMG_7278.jpeg" group-title="Fancode-Cricket Backup",Wadi Kabir Royals Women Vs Muscat Shaheens  Women (SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN))
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4250912_english_hls_ec5b6fa4b856063_1ta-di_h264%2Findex.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4250970" tvg-name="Al Ittihad Vs Neom Sc" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4250970_53025_ITT_NEOM_FC-App_1795077050706.png" group-title="Fancode-Football",Al Ittihad Vs Neom Sc
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4250970_english_hls_5c8f2d6b0231805_1ta-di_h264%2F1080p.m3u8
+
+#EXTINF:-1 tvg-id="fancode-4250970_bk1" tvg-name="Al Ittihad Vs Neom Sc [SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN)]" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4250970_53025_ITT_NEOM_FC-App_1795077050706.png" group-title="Fancode-Football Backup",Al Ittihad Vs Neom Sc (SportLink Dedicated FanCode JSON (kajju027) (FanCode CDN))
+https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4250970_english_hls_5c8f2d6b0231805_1ta-di_h264%2Findex.m3u8
+
+#EXTINF:-1 tvg-id="fancode-139523" tvg-name="[DRM] ENG | Practice 2" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/F1-QATAR_fc-web_1795503370459.jpg" group-title="Fancode-Formula 1",[DRM] ENG | Practice 2
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+https://in-mc-flive.fancode.com/mumbai/139523_english_dash_69256_1drmta-di_h264/index.mpd
 
 #EXTINF:-1 tvg-id="fancode-4249065" tvg-name="Mussoorie Thunder Vs Selaqui Strikers" tvg-logo="https://www.fancode.com/skillup-uploads/cms-media/4249065_53058_MT_SS_fc-Web_fc-webtvbg.jpg" group-title="Fancode-Cricket",Mussoorie Thunder Vs Selaqui Strikers
 https://proxy-web-sage.vercel.app/api/live-proxy?url=https%3A%2F%2Fin-mc-flive.fancode.com%2Fmumbai%2F4249065_english_hls_25a1a01cab66933_1ta-di_h264%2Findex.m3u8

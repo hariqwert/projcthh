@@ -19,7 +19,9 @@ import {
     getTmdbKeys,
     getRotatingTmdbKey,
     getCdnHeaders,
-    requiresReferer
+    requiresReferer,
+    tmdbAgent,
+    dnsBypassLookup
 } from '../services/bingrScraperService';
 import { resolveMalIdFromTitle, fetchAniSkipTimes, fetchAniListEpisodes } from '../services/animeScraperService';
 import { scrapeMegaPlayAnime } from '../services/megaPlayService';
@@ -45,7 +47,12 @@ import {
 } from '../services/movies4uService';
 
 const router = Router();
-const tmdbHttpsAgent = new https.Agent({ keepAlive: true, family: 4, maxSockets: 100 });
+const tmdbHttpsAgent = new https.Agent({
+    keepAlive: true,
+    family: 4,
+    maxSockets: 100,
+    lookup: dnsBypassLookup
+});
 const poisonReportRateMap = new Map<string, { count: number; resetAt: number }>();
 
 /**

@@ -2817,8 +2817,8 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                     anilistId: ANILIST_ID || undefined
                 };
 
-                // Generous timeout for manual server selection (16s), fast 11s cascade in auto mode
-                const serverTimeoutMs = isManual ? 16000 : 11000;
+                // Generous timeout allowing multi-source scraping to complete without early abort
+                const serverTimeoutMs = isManual ? 28000 : 22000;
                 const timeoutTimer = setTimeout(() => {
                     isTimedOut = true;
                     try { fetchCtrl.abort('timeout'); } catch(_) {}
@@ -3065,6 +3065,24 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             // Specific check: NetMirror serves an exact 600s (10-minute) "STOP Abuse: Too Many Requests" punishment video (file 220884) when rate-limited upstream
             const isNetMirrorRateLimit = (CURRENT_SERVER === 'netmirror' && Math.round(actual) === 600 && expected >= 1200);
 
+            // Specific check: FrameX/WASM 10-minute preview clip (actual ~600s when expected >= 1200s)
+            const isFramexTenMinutePreview = ((CURRENT_SERVER === 'framex' || CURRENT_SERVER === 'vaplayer') && Math.round(actual) >= 590 && Math.round(actual) <= 610 && expected >= 1200);
+            if (isFramexTenMinutePreview) {
+                console.warn(`[FrameX Preview Guard] Server "${CURRENT_SERVER}" served 10-minute preview (${Math.round(actual)}s vs expected ~${Math.round(expected)}s). Switching to official full-duration HD embed!`);
+                hasValidatedDurationForCurrentStream = true;
+                durationCheckedServers.add(CURRENT_SERVER);
+                showToast(`${getServerName(CURRENT_SERVER)} served 10-min preview. Switched to full-duration HD embed...`, 'info');
+                const targetEmbed = (CURRENT_SERVER === 'framex') ? 'framex_embed' : 'vaplayer_embed';
+                switchPlayerMode('embed', targetEmbed, true);
+                const banner = document.getElementById('embedActiveBanner');
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    const bannerText = document.getElementById('embedBannerText');
+                    if (bannerText) bannerText.textContent = `${getServerName(CURRENT_SERVER)} 10-Min Preview Detected • Playing Full Stream via HD Embed`;
+                }
+                return false;
+            }
+
             if (isAdClip || isNetMirrorRateLimit) {
                 hasValidatedDurationForCurrentStream = true;
                 durationCheckedServers.add(CURRENT_SERVER);
@@ -3139,7 +3157,8 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
                 showLoading(false);
                 console.warn("[Fallback] Direct streams unavailable across primary clusters. Switching to embed mode...");
                 showToast("All direct servers checked. Switched to High-Definition Embed Player.", 'info');
-                switchPlayerMode('embed', 'vidlink_pro', true);
+                const targetEmbed = (failedServerId === 'framex') ? 'framex_embed' : ((failedServerId === 'vaplayer') ? 'vaplayer_embed' : 'vidlink_pro');
+                switchPlayerMode('embed', targetEmbed, true);
                 const banner = document.getElementById('embedActiveBanner');
                 if (banner) {
                     banner.classList.remove('hidden');
@@ -4526,7 +4545,9 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
 
         async function fetchExternalSubtitles() {
             try {
-                const sParam = (MEDIA_TYPE === 'tv' || MEDIA_TYPE === 'anime' || isTvMode || isAnimeMode || MEDIA_SEASON || MEDIA_EPISODE) ? `&season=${encodeURIComponent(MEDIA_SEASON || 1)}&episode=${encodeURIComponent(MEDIA_EPISODE || 1)}` : '';
+                const isAnime = (typeof MEDIA_TYPE !== 'undefined' && MEDIA_TYPE === 'anime') || (MEDIA_TYPE !== 'movie' && (Boolean(window.MAL_ID) || Boolean(window.ANILIST_ID)));
+                const isTv = isAnime || MEDIA_TYPE === 'tv' || Boolean(MEDIA_SEASON) || Boolean(MEDIA_EPISODE);
+                const sParam = isTv ? `&season=${encodeURIComponent(MEDIA_SEASON || 1)}&episode=${encodeURIComponent(MEDIA_EPISODE || 1)}` : '';
                 const imdbParam = IMDB_ID ? `&imdb=${encodeURIComponent(IMDB_ID)}` : '';
                 const tmdbParam = (MEDIA_ID && MEDIA_ID !== '{{ID}}') ? `&tmdb=${encodeURIComponent(MEDIA_ID)}` : '';
                 const res = await fetch(`/api/subtitles/fetch?title=${encodeURIComponent(MEDIA_TITLE)}${tmdbParam}${imdbParam}${sParam}`);
@@ -5703,6 +5724,26 @@ $imdbId = isset($_GET['imdbId']) ? $_GET['imdbId'] : (isset($_GET['imdb_id']) ? 
             });
 
             mainVideo.addEventListener('ended', () => {
+                const currentTime = mainVideo.currentTime || 0;
+                const dur = mainVideo.duration || 0;
+                const expectedSec = window.bingrExpectedDurationSec || (MEDIA_TYPE === 'movie' ? 5400 : 1300);
+
+                // Truncation Guard: Detect early cutoff (e.g. FrameX/WASM 10-minute preview token limit or CDN stream death)
+                if (currentTime > 45 && currentTime < 950 && (expectedSec > 1000 || dur < 950)) {
+                    console.warn(`[Bingr Truncation Guard] Stream ended prematurely at ${Math.round(currentTime)}s (expected ~${Math.round(expectedSec)}s). Switching to full-length HD embed player...`);
+                    showToast('Direct stream ended prematurely (10-min preview limit). Switching to full HD embed...', 'info');
+                    
+                    const embedProvider = (CURRENT_SERVER === 'framex') ? 'framex_embed' : ((CURRENT_SERVER === 'vaplayer') ? 'vaplayer_embed' : 'vidlink_pro');
+                    switchPlayerMode('embed', embedProvider, true);
+                    const banner = document.getElementById('embedActiveBanner');
+                    if (banner) {
+                        banner.classList.remove('hidden');
+                        const bannerText = document.getElementById('embedBannerText');
+                        if (bannerText) bannerText.textContent = 'Preview ended (10 min) • Playing full duration via HD Embed';
+                    }
+                    return;
+                }
+
                 // Clear saved progress on completion so user starts fresh next time
                 try {
                     const resumeKey = `bingr_resume_${MEDIA_TYPE}_${MEDIA_ID}`;

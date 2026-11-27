@@ -7,7 +7,7 @@ import axios from 'axios';
 
 const router = Router();
 
-export const DEFAULT_TORRSERVER_URL = 'https://torrserver-render-2afo.onrender.com';
+export const DEFAULT_TORRSERVER_URL = 'https://ellamkeeper.ai.studio';
 
 export const getTorrServerBaseUrl = (): string => {
     return (process.env.TORRSERVER_URL || DEFAULT_TORRSERVER_URL).replace(/\/+$/, '');

@@ -62,6 +62,9 @@ export class SecurityGateKeeper {
      */
     static recordFailure(ip: string, action: string, identifier?: string): { attempts: number; isLockedOut: boolean; lockoutSeconds: number } {
         const cleanIp = (ip || '').replace('::ffff:', '').trim();
+        if (cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost') {
+            return { attempts: 0, isLockedOut: false, lockoutSeconds: 0 };
+        }
         const now = Date.now();
         let record = ipAttempts.get(cleanIp);
 
@@ -119,6 +122,15 @@ export class SecurityGateKeeper {
     static recordSuccess(ip: string): void {
         const cleanIp = (ip || '').replace('::ffff:', '').trim();
         ipAttempts.delete(cleanIp);
+        PerimeterDefenseShield.unbanIp(cleanIp);
+    }
+
+    /**
+     * Resets all in-memory lockout attempts and clears perimeter bans
+     */
+    static clearAllLockouts(): void {
+        ipAttempts.clear();
+        PerimeterDefenseShield.clearAllBans();
     }
 
     /**
